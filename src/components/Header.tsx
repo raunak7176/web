@@ -11,7 +11,7 @@ const navLinks = [
   { name: 'Jobs', href: '/jobs' },
   { name: 'Results', href: '/results' },
   { name: 'Admit Cards', href: '/admit-cards' },
-  { name: 'Syllabus', href: '/syllabi' },
+  { name: 'Syllabus', href: '/syllabus' },
   { name: 'Scholarships', href: '/scholarships' },
 ];
 

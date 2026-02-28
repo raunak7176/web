@@ -37,7 +37,7 @@ export function Footer() {
                 { name: 'Exam Results', href: '/results' },
                 { name: 'Admit Cards', href: '/admit-cards' },
                 { name: 'Answer Keys', href: '/answer-keys' },
-                { name: 'Syllabus', href: '/syllabi' },
+                { name: 'Syllabus', href: '/syllabus' },
                 { name: 'Scholarships', href: '/scholarships' }
               ].map((link) => (
                 <li key={link.name}>
