@@ -1,0 +1,84 @@
+
+'use client';
+
+import { useParams } from 'next/navigation';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
+import { JobPosting } from '@/lib/types';
+import { JobCard } from '@/components/JobCard';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Filter } from 'lucide-react';
+
+export default function CategoryFilterPage() {
+  const params = useParams();
+  const slug = params.slug as string;
+  const db = useFirestore();
+
+  const catQuery = useMemoFirebase(() => {
+    if (!db || !slug) return null;
+    // Map URL slug back to entity categories if needed
+    const categoryMap: Record<string, string> = {
+      'ssc': 'SSC',
+      'railway': 'Railway',
+      'banking': 'Banking',
+      'defence': 'Defence',
+      'police': 'Police',
+      'state-govt': 'State Govt'
+    };
+    const targetCat = categoryMap[slug] || slug;
+    
+    return query(
+      collection(db, 'job_postings'), 
+      where('category', '==', targetCat),
+      orderBy('postedDate', 'desc')
+    );
+  }, [db, slug]);
+
+  const { data: jobs, isLoading } = useCollection<JobPosting>(catQuery);
+
+  return (
+    <div className="py-12 bg-gray-50 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-4 mb-12">
+          <div className="p-3 bg-primary rounded-2xl text-white shadow-lg">
+            <Filter className="w-8 h-8" />
+          </div>
+          <div>
+            <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight capitalize">
+              {slug.replace('-', ' ')} Vacancies
+            </h1>
+            <p className="text-gray-500 font-medium">Filtered results for your selected category</p>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-64 rounded-2xl" />
+            ))}
+          </div>
+        ) : jobs && jobs.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {jobs.map((job) => (
+              <JobCard 
+                key={job.id} 
+                job={{
+                  id: job.id,
+                  title: job.title,
+                  organization: job.organization,
+                  lastDate: job.applicationEndDate,
+                  qualification: "Check Details"
+                }} 
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-24 bg-white rounded-3xl border border-dashed border-gray-300">
+            <p className="text-gray-500 text-xl font-medium">No jobs found in this category.</p>
+            <p className="text-gray-400 mt-2">Try browsing other categories or search for specific keywords.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
