@@ -1,24 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useRouter } from 'next/navigation';
 
 export function Hero() {
   const [query, setQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const router = useRouter();
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
     
     setIsSearching(true);
-    // Standard search logic would go here
-    setTimeout(() => {
-      setIsSearching(false);
-    }, 1000);
+    // Standard keyword search redirect
+    router.push(`/search?q=${encodeURIComponent(query)}`);
+    setTimeout(() => setIsSearching(false), 500);
   };
 
   return (

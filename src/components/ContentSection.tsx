@@ -36,6 +36,7 @@ export function ContentSection({ title, category }: ContentSectionProps) {
   const [items, setItems] = useState<PortalItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Determine icon internally to avoid serialization errors from Server Components
   const Icon = categoryIcons[category] || HelpCircle;
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export function ContentSection({ title, category }: ContentSectionProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
           Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-48 space-y-3" shadow-sm>
+            <div key={i} className="h-48 space-y-3">
               <Skeleton className="h-8 w-1/4" />
               <Skeleton className="h-20 w-full" />
               <Skeleton className="h-10 w-full" />
