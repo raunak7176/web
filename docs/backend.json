@@ -1,0 +1,446 @@
+{
+  "entities": {
+    "BreakingNews": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BreakingNews",
+      "type": "object",
+      "description": "Represents urgent news updates displayed in a ticker on the portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BreakingNews entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The headline or brief summary of the breaking news."
+        },
+        "content": {
+          "type": "string",
+          "description": "The full content or detailed message of the breaking news."
+        },
+        "publicationDate": {
+          "type": "string",
+          "description": "The date and time when the news was published.",
+          "format": "date-time"
+        },
+        "priority": {
+          "type": "number",
+          "description": "A numerical value indicating the urgency or display priority of the news item (e.g., higher number means more urgent)."
+        },
+        "url": {
+          "type": "string",
+          "description": "An optional URL linking to more detailed information about the news.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "publicationDate"
+      ]
+    },
+    "JobPosting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobPosting",
+      "type": "object",
+      "description": "Represents a single job advertisement or vacancy available on the portal.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobPosting entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The official title of the job position."
+        },
+        "organization": {
+          "type": "string",
+          "description": "The name of the company or organization offering the job."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief summary or overview of the job role and responsibilities."
+        },
+        "detailsUrl": {
+          "type": "string",
+          "description": "A URL linking to the complete job description and application page.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the job (e.g., 'Government', 'Private', 'Banking')."
+        },
+        "applicationStartDate": {
+          "type": "string",
+          "description": "The date from which applications for this job are accepted.",
+          "format": "date-time"
+        },
+        "applicationEndDate": {
+          "type": "string",
+          "description": "The last date by which applications for this job must be submitted.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location where the job is based."
+        },
+        "salaryRange": {
+          "type": "string",
+          "description": "An optional string indicating the salary range for the position (e.g., '₹25,000 - ₹35,000 per month')."
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the job posting was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "organization",
+        "description",
+        "detailsUrl",
+        "category",
+        "applicationEndDate",
+        "location",
+        "postedDate"
+      ]
+    },
+    "JobResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobResult",
+      "type": "object",
+      "description": "Represents the results announcement for an examination or recruitment process.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobResult entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the result announcement (e.g., 'SSC CGL Tier 1 Result 2023')."
+        },
+        "examName": {
+          "type": "string",
+          "description": "The name of the examination or recruitment process."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the result (e.g., 'Government Exam', 'Entrance Exam')."
+        },
+        "resultDate": {
+          "type": "string",
+          "description": "The official date when the results were declared.",
+          "format": "date-time"
+        },
+        "detailsUrl": {
+          "type": "string",
+          "description": "A URL linking to the official result page or downloadable PDF.",
+          "format": "uri"
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the result announcement was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "examName",
+        "category",
+        "resultDate",
+        "detailsUrl",
+        "postedDate"
+      ]
+    },
+    "AdmitCard": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdmitCard",
+      "type": "object",
+      "description": "Represents information about admit cards for upcoming examinations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AdmitCard entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the admit card announcement (e.g., 'UPSC Civil Services Prelims Admit Card')."
+        },
+        "examName": {
+          "type": "string",
+          "description": "The name of the examination for which the admit card is issued."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the admit card (e.g., 'Government Exam', 'Entrance Exam')."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "The date from which the admit card is available for download.",
+          "format": "date-time"
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "A URL linking to the official admit card download page.",
+          "format": "uri"
+        },
+        "examDate": {
+          "type": "string",
+          "description": "The scheduled date of the examination, if available.",
+          "format": "date-time"
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the admit card announcement was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "examName",
+        "category",
+        "releaseDate",
+        "downloadUrl",
+        "postedDate"
+      ]
+    },
+    "AnswerKey": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AnswerKey",
+      "type": "object",
+      "description": "Represents official answer keys released for various examinations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AnswerKey entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the answer key (e.g., 'JEE Main Session 1 Answer Key')."
+        },
+        "examName": {
+          "type": "string",
+          "description": "The name of the examination for which the answer key is provided."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the answer key (e.g., 'Government Exam', 'Entrance Exam')."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "The date when the answer key was officially released.",
+          "format": "date-time"
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "A URL linking to the official answer key download page or PDF.",
+          "format": "uri"
+        },
+        "examDate": {
+          "type": "string",
+          "description": "The date of the examination to which the answer key pertains, if available.",
+          "format": "date-time"
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the answer key was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "examName",
+        "category",
+        "releaseDate",
+        "downloadUrl",
+        "postedDate"
+      ]
+    },
+    "Syllabus": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Syllabus",
+      "type": "object",
+      "description": "Represents the syllabus or curriculum details for various examinations and courses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Syllabus entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the syllabus (e.g., 'IBPS PO Syllabus 2024')."
+        },
+        "examName": {
+          "type": "string",
+          "description": "The name of the examination or course to which the syllabus belongs."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the syllabus (e.g., 'Government Exam', 'Entrance Exam', 'Course')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description or overview of the syllabus content."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "A URL linking to the official syllabus document or detailed page.",
+          "format": "uri"
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the syllabus was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "examName",
+        "category",
+        "description",
+        "downloadUrl",
+        "postedDate"
+      ]
+    },
+    "Scholarship": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scholarship",
+      "type": "object",
+      "description": "Represents information about available scholarships for students.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Scholarship entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The name of the scholarship (e.g., 'National Scholarship Scheme')."
+        },
+        "organization": {
+          "type": "string",
+          "description": "The organization or institution offering the scholarship."
+        },
+        "eligibility": {
+          "type": "string",
+          "description": "A brief description of the eligibility criteria for the scholarship."
+        },
+        "detailsUrl": {
+          "type": "string",
+          "description": "A URL linking to the full scholarship details and application portal.",
+          "format": "uri"
+        },
+        "applicationDeadline": {
+          "type": "string",
+          "description": "The last date by which scholarship applications must be submitted.",
+          "format": "date-time"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the scholarship (e.g., 'Merit-based', 'Need-based', 'Minority')."
+        },
+        "postedDate": {
+          "type": "string",
+          "description": "The date and time when the scholarship information was added to the portal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "organization",
+        "eligibility",
+        "detailsUrl",
+        "applicationDeadline",
+        "category",
+        "postedDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/breaking_news",
+        "definition": {
+          "entityName": "BreakingNews",
+          "schema": {
+            "$ref": "#/backend/entities/BreakingNews"
+          },
+          "description": "Top-level collection for urgent news updates. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/job_postings",
+        "definition": {
+          "entityName": "JobPosting",
+          "schema": {
+            "$ref": "#/backend/entities/JobPosting"
+          },
+          "description": "Top-level collection for job advertisements and vacancies. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/job_results",
+        "definition": {
+          "entityName": "JobResult",
+          "schema": {
+            "$ref": "#/backend/entities/JobResult"
+          },
+          "description": "Top-level collection for examination and recruitment results. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/admit_cards",
+        "definition": {
+          "entityName": "AdmitCard",
+          "schema": {
+            "$ref": "#/backend/entities/AdmitCard"
+          },
+          "description": "Top-level collection for admit card information. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/answer_keys",
+        "definition": {
+          "entityName": "AnswerKey",
+          "schema": {
+            "$ref": "#/backend/entities/AnswerKey"
+          },
+          "description": "Top-level collection for official answer keys for examinations. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/syllabi",
+        "definition": {
+          "entityName": "Syllabus",
+          "schema": {
+            "$ref": "#/backend/entities/Syllabus"
+          },
+          "description": "Top-level collection for examination and course syllabi. All documents are publicly readable. No authentication required."
+        }
+      },
+      {
+        "path": "/scholarships",
+        "definition": {
+          "entityName": "Scholarship",
+          "schema": {
+            "$ref": "#/backend/entities/Scholarship"
+          },
+          "description": "Top-level collection for scholarship information. All documents are publicly readable. No authentication required."
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for JobCompass Pro prioritizes simplicity, performance, and public accessibility, aligning perfectly with the 'No User Login' requirement. Each primary content type (Breaking News, Job Postings, Results, Admit Cards, Answer Keys, Syllabus, Scholarships) is housed in its own top-level collection. This design strategy ensures maximum efficiency for data retrieval, especially for list operations, which are central to the portal's UI.\n\nAuthorization Independence is inherently achieved because the entire portal is read-only for public consumption. There are no users, roles, or private data segments. Consequently, security rules will not rely on `get()` calls to check parent document attributes or user permissions, as all data is globally readable. This eliminates complexity, potential rule evaluation overhead, and makes the system trivially debuggable from an authorization perspective.\n\nQAPs (Queries Are Not Permissions) are fully supported. Since all collections maintain a homogeneous security posture (public read-only), any read query on these collections (including `list` operations) will fetch data without requiring complex rule-based filtering. The client application can directly query any collection, and the results returned will be exactly what the user is authorized to see (i.e., everything). This allows the 'Latest Updates Grid' and 'Smart Search Bar' features to query and display data efficiently, as there are no authorization filters to bypass or implement within the security rules beyond a simple `allow read: if true;` for all documents. The naming convention for collections (plural, descriptive) combined with the public nature of the data, further enhances clarity and predictability for both developers and future maintenance."
+  }
+}
