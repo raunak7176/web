@@ -47,7 +47,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Trust banner */}
       <section className="mt-20 py-16 bg-primary text-white text-center">
         <div className="max-w-3xl mx-auto px-4">
           <h2 className="text-3xl font-headline font-bold mb-6">Join Over 500,000+ Students</h2>
