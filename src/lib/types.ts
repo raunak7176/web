@@ -1,6 +1,65 @@
 
 export type Category = 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'scholarships';
 
+export interface BaseEntity {
+  id: string;
+  title: string;
+  postedDate: string;
+  category: string;
+}
+
+export interface JobPosting extends BaseEntity {
+  organization: string;
+  description: string;
+  detailsUrl: string;
+  applicationStartDate?: string;
+  applicationEndDate: string;
+  location: string;
+  salaryRange?: string;
+}
+
+export interface JobResult extends BaseEntity {
+  examName: string;
+  resultDate: string;
+  detailsUrl: string;
+}
+
+export interface AdmitCard extends BaseEntity {
+  examName: string;
+  releaseDate: string;
+  downloadUrl: string;
+  examDate?: string;
+}
+
+export interface AnswerKey extends BaseEntity {
+  examName: string;
+  releaseDate: string;
+  downloadUrl: string;
+  examDate?: string;
+}
+
+export interface Syllabus extends BaseEntity {
+  examName: string;
+  description: string;
+  downloadUrl: string;
+}
+
+export interface Scholarship extends BaseEntity {
+  organization: string;
+  eligibility: string;
+  detailsUrl: string;
+  applicationDeadline: string;
+}
+
+export interface BreakingNews {
+  id: string;
+  title: string;
+  content: string;
+  publicationDate: string;
+  priority?: number;
+  url?: string;
+}
+
 export interface PortalItem {
   id: string;
   title: string;
@@ -10,11 +69,4 @@ export interface PortalItem {
   link: string;
   organization?: string;
   location?: string;
-}
-
-export interface BreakingNews {
-  id: string;
-  text: string;
-  link?: string;
-  timestamp: string;
 }
