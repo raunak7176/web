@@ -1,80 +1,92 @@
+
 'use client';
 
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Mic } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+
+const filterPills = [
+  { id: 'ssc', label: 'SSC' },
+  { id: 'railway', label: 'Railway' },
+  { id: 'banking', label: 'Banking' },
+  { id: 'defence', label: 'Defence' },
+  { id: 'police', label: 'Police' },
+  { id: 'state', label: 'State Govt' },
+];
 
 export function Hero() {
   const [query, setQuery] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
   const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
-    
-    setIsSearching(true);
-    // Standard keyword search redirect
     router.push(`/search?q=${encodeURIComponent(query)}`);
-    setTimeout(() => setIsSearching(false), 500);
   };
 
   return (
-    <section className="relative py-20 overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none overflow-hidden -z-10">
-        <div className="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] bg-accent/10 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px]" />
+    <section className="relative h-[80vh] min-h-[600px] flex items-center justify-center bg-gradient-to-br from-blue-700 via-blue-600 to-blue-800 overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 pointer-events-none opacity-20">
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white rounded-full blur-[150px] -mr-48 -mt-48" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-400 rounded-full blur-[150px] -ml-48 -mb-48" />
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 text-center">
-        <Badge variant="secondary" className="mb-6 py-1.5 px-4 font-semibold text-primary border-primary/20 bg-primary/5">
-          Fast & Accurate Updates
-        </Badge>
-        
-        <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary mb-6 leading-tight">
-          Your Direct Compass to <br />
-          <span className="text-accent">Career Success</span>
-        </h1>
-        
-        <p className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-          The most reliable portal for latest government jobs, exam results, admit cards, and scholarships. Faster, cleaner, and better.
-        </p>
-
-        <form onSubmit={handleSearch} className="relative max-w-2xl mx-auto group">
-          <div className="relative flex items-center">
-            <Search className="absolute left-4 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for jobs, results, or admit cards..."
-              className="pl-12 pr-32 h-14 md:h-16 text-lg rounded-2xl border-2 border-primary/10 bg-white shadow-xl focus-visible:ring-accent group-hover:border-primary/20 transition-all"
-            />
-            <Button 
-              type="submit" 
-              className="absolute right-2 h-10 md:h-12 rounded-xl px-6 bg-primary hover:bg-primary/90 font-bold"
-              disabled={isSearching}
-            >
-              {isSearching ? 'Searching...' : 'Search'}
-            </Button>
-          </div>
+      <div className="relative z-10 max-w-5xl mx-auto px-4 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+        >
+          <h1 className="text-4xl md:text-7xl font-headline font-extrabold text-white mb-4 tracking-tight leading-[1.1]">
+            भारत का सबसे भरोसेमंद <br />
+            <span className="text-yellow-300">सरकारी नौकरी पोर्टल</span>
+          </h1>
           
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <span className="text-sm text-muted-foreground mr-2">Try:</span>
-            {['SSC CGL Results', 'UPSC Admit Card', 'Engineering Scholarships', 'Latest Railway Jobs'].map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setQuery(tag)}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-border hover:border-accent hover:text-accent transition-all shadow-sm"
+          <p className="text-xl md:text-2xl text-blue-50/90 font-medium mb-12">
+            50,000+ Jobs | 10Lakh+ Users | 100% Free
+          </p>
+
+          <form onSubmit={handleSearch} className="relative max-w-3xl mx-auto mb-8">
+            <div className="bg-white rounded-[2rem] p-2 shadow-2xl flex items-center border border-white/20">
+              <div className="pl-4 pr-2 text-gray-400">
+                <Search className="w-6 h-6" />
+              </div>
+              <label htmlFor="job-search" className="sr-only">Search jobs, results, or admit cards</label>
+              <Input
+                id="job-search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search for jobs, results, or admit cards..."
+                className="border-none shadow-none focus-visible:ring-0 text-lg h-12 w-full placeholder:text-gray-400 text-gray-900"
+              />
+              <div className="px-4 text-gray-400 cursor-pointer hover:text-blue-600 transition-colors">
+                <Mic className="w-6 h-6" />
+              </div>
+              <Button 
+                type="submit" 
+                className="bg-orange-600 hover:bg-orange-700 text-white font-bold h-12 md:h-14 px-8 rounded-2xl transition-all shadow-lg text-lg ml-2"
               >
-                {tag}
+                Search
+              </Button>
+            </div>
+          </form>
+
+          <div className="flex flex-wrap justify-center gap-3">
+            {filterPills.map((pill) => (
+              <button
+                key={pill.id}
+                onClick={() => setQuery(pill.label)}
+                className="bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-6 py-2.5 rounded-full backdrop-blur-md transition-all border border-white/10 hover:border-white/30"
+              >
+                {pill.label}
               </button>
             ))}
           </div>
-        </form>
+        </motion.div>
       </div>
     </section>
   );
