@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Hero } from '@/components/Hero';
@@ -10,16 +9,32 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-
-// Mock jobs for the showcase
-const latestJobs = [
-  { id: '1', title: 'SSC Combined Graduate Level Exam 2025 Tier 1', organization: 'Staff Selection Commission', vacancies: '15,000+', lastDate: '2024-12-30', isNew: true, isUrgent: true, qualification: 'Graduate' },
-  { id: '2', title: 'Railway Recruitment Board NTPC Graduate Vacancies', organization: 'Ministry of Railways', vacancies: '8,500+', lastDate: '2024-12-25', isNew: true, qualification: 'Graduate' },
-  { id: '3', title: 'UP Police Constable 60,000+ Direct Recruitment', organization: 'Uttar Pradesh Police', vacancies: '60,244', lastDate: '2024-12-10', isNew: false, isUrgent: true, qualification: '12th Pass' },
-  { id: '4', title: 'IBPS Clerk 2025 Preliminary Exam Application', organization: 'IBPS', vacancies: '6,000+', lastDate: '2025-01-05', isNew: true, qualification: 'Graduate' },
-];
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { JobPosting } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
+  const db = useFirestore();
+  const jobsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'job_postings'), orderBy('postedDate', 'desc'), limit(4));
+  }, [db]);
+
+  const { data: latestJobs, isLoading } = useCollection<JobPosting>(jobsQuery);
+
+  const isJobNew = (postedDate: string) => {
+    try {
+      const postDate = new Date(postedDate);
+      const now = new Date();
+      const diffTime = Math.abs(now.getTime() - postDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays <= 7;
+    } catch (e) {
+      return false;
+    }
+  };
+
   return (
     <div className="pb-0 overflow-x-hidden">
       <Hero />
@@ -47,9 +62,29 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {latestJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))}
+            {isLoading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-[320px] rounded-2xl" />
+              ))
+            ) : latestJobs && latestJobs.length > 0 ? (
+                latestJobs.map((job) => (
+                  <JobCard 
+                    key={job.id} 
+                    job={{
+                      id: job.id,
+                      title: job.title,
+                      organization: job.organization,
+                      lastDate: job.applicationEndDate,
+                      isNew: isJobNew(job.postedDate),
+                      qualification: "Check Details"
+                    }} 
+                  />
+                ))
+            ) : (
+                <div className="col-span-4 text-center py-20 bg-gray-50 rounded-3xl border border-dashed border-gray-300">
+                    <p className="text-gray-500 font-medium">No jobs available right now.</p>
+                </div>
+            )}
           </div>
         </div>
       </section>
