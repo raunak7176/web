@@ -4,137 +4,25 @@ service cloud.firestore {
 
     /**
      * CORE PHILOSOPHY:
-     * This ruleset implements a public-facing informational portal model for "True Jobs India".
+     * This ruleset implements a public-facing informational portal model for "JobCompass Pro".
      * The primary goal is high accessibility for end-users while maintaining a locked-down
-     * posture for data modification.
-     *
-     * DATA STRUCTURE:
-     * The data is organized into flat, top-level collections for different content types:
-     * breaking news, job postings, results, admit cards, answer keys, syllabi, and scholarships.
+     * posture for data modification. All collections are publicly readable.
      *
      * KEY SECURITY DECISIONS:
-     * 1. Public Read Access: All content collections are globally readable (get and list)
-     *    to support the "No User Login" requirement for the portal's visitors.
-     * 2. Restricted Writes: Since the current schema lacks ownership fields (e.g., authorId),
-     *    client-side writes are strictly disabled by default. Data management is expected
-     *    to happen via administrative tools or service accounts that bypass these rules.
-     * 3. Prototyping Flexibility: While access is strictly controlled, the rules do not
-     *    enforce specific data types or full object shapes, allowing for rapid schema
-     *    evolution during development.
-     *
-     * DENORMALIZATION FOR AUTHORIZATION:
-     * No complex joins or lookups are required for this ruleset as the access pattern
-     * is purely public-read/admin-write.
+     * 1. Public Read Access: All content collections are globally readable. This is
+     *    achieved by setting `allow read: if true;` for all collections, which supports
+     *    the "No User Login" requirement.
+     * 2. Restricted Writes: All client-side writes are disabled (`allow write: if false;`).
+     *    Data management is expected to happen via administrative tools or service accounts.
      */
-
-    // --- Helper Functions ---
 
     /**
-     * @description Checks if the request is authenticated.
-     * @param {object} req The 'request' object from Firestore context.
+     * @description Generic rule to grant public read access to all collections
+     * and block all client-side writes.
      */
-    function isSignedIn(req) {
-      return req.auth != null;
+    match /{path=**} {
+      allow read: if true;
+      allow write: if false;
     }
-
-    // The 'isOwner' function was removed as it was identified as unused by the firebaserules API.
-    // Similar to 'isExistingOwner' (which was already removed), it was intended for future use,
-    // but client-side writes are currently disabled, and the necessary 'ownerId' field
-    // is not yet present in the data schema. It can be re-added when these conditions change
-    // and client-side modification is enabled.
-
-    // --- Collection Rules ---
-
-    /**
-     * @description Rules for the Breaking News ticker.
-     * @path /breaking_news/{newsId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /breaking_news/{newsId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'BreakingNews' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for job advertisement postings.
-     * @path /job_postings/{jobId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /job_postings/{jobId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'JobPosting' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for recruitment and exam result announcements.
-     * @path /job_results/{resultId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /job_results/{resultId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'JobResult' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for admit card download information.
-     * @path /admit_cards/{cardId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /admit_cards/{cardId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'AdmitCard' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for official examination answer keys.
-     * @path /answer_keys/{keyId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /answer_keys/{keyId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'AnswerKey' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for exam and course syllabi documents.
-     * @path /syllabi/{syllabusId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /syllabi/{syllabusId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Syllabus' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
-    /**
-     * @description Rules for student scholarship opportunities.
-     * @path /scholarships/{scholarshipId}
-     * @allow Public read (get, list).
-     * @deny Any client-side write (create, update, delete) due to missing ownership metadata.
-     * @principle Public consumption with restricted authoring.
-     */
-    match /scholarships/{scholarshipId} {
-      allow get, list: if true;
-      // CRITICAL: Cannot implement owner-only writes. The 'Scholarship' entity is missing an 'ownerId' or 'authorId' field.
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
-    }
-
   }
 }
