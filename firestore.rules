@@ -1,28 +1,107 @@
+
 rules_version = '2';
+
 service cloud.firestore {
-  match /databases/{database}/documents {
 
-    /**
-     * CORE PHILOSOPHY:
-     * This ruleset implements a public-facing informational portal model for "JobCompass Pro".
-     * The primary goal is high accessibility for end-users while maintaining a locked-down
-     * posture for data modification. All collections are publicly readable.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Public Read Access: All content collections are globally readable. This is
-     *    achieved by setting `allow read: if true;` for all collections, which supports
-     *    the "No User Login" requirement.
-     * 2. Restricted Writes: All client-side writes are disabled (`allow write: if false;`).
-     *    Data management is expected to happen via administrative tools or service accounts.
-     */
+ match /databases/{database}/documents {
 
-    /**
-     * @description Generic rule to grant public read access to all collections
-     * and block all client-side writes.
-     */
-    match /{path=**} {
-      allow read: if true;
-      allow write: if false;
-    }
-  }
+ // ===== ADMIN AUTHENTICATION =====
+ 
+ function isAuthenticated() {
+ return request.auth != null;
+ }
+ 
+ function isAdmin() {
+ return isAuthenticated() && 
+ exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+ }
+
+ // ===== COLLECTIONS (Read All, Write Admin) =====
+ 
+ match /jobs/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /results/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /admit_cards/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /answer_keys/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /syllabus/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /scholarships/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /notifications/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ // ✅ ADDED: Breaking News Collection (with underscore)
+ match /breaking_news/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /feed/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /feedback/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /payments/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /categories/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ match /job_postings/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+ 
+ match /job_results/{docId} {
+ allow read: if true;
+ allow create, update, delete: if isAdmin();
+ }
+
+ // ===== ADMIN ROLES MANAGEMENT =====
+ 
+ match /roles_admin/{uid} {
+ allow read: if isAuthenticated() && request.auth.uid == uid;
+ allow create: if isAuthenticated() && request.auth.uid == uid && !exists(/databases/$(database)/documents/roles_admin/$(uid));
+ allow update: if isAuthenticated() && request.auth.uid == uid;
+ allow delete: if isAuthenticated() && request.auth.uid != uid && isAdmin();
+ }
+
+ // ===== DEFAULT DENY is NOT needed with explicit matches =====
+ // It's better to ensure all collections are explicitly matched.
+ // The previous wildcard deny could cause issues if a new collection is added without a rule.
+
+ }
+
 }
