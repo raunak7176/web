@@ -93,6 +93,14 @@
           "type": "string",
           "description": "The date and time when the job posting was added to the portal.",
           "format": "date-time"
+        },
+        "qualification": {
+          "type": "string",
+          "description": "The minimum educational qualification required for the job."
+        },
+        "vacancies": {
+          "type": "number",
+          "description": "The number of available vacancies for the job posting."
         }
       },
       "required": [
@@ -444,5 +452,3 @@
     "reasoning": "The recommended Firestore structure for JobCompass Pro prioritizes simplicity, performance, and public accessibility, aligning perfectly with the 'No User Login' requirement. Each primary content type (Breaking News, Job Postings, Results, Admit Cards, Answer Keys, Syllabus, Scholarships) is housed in its own top-level collection. This design strategy ensures maximum efficiency for data retrieval, especially for list operations, which are central to the portal's UI.\n\nAuthorization Independence is inherently achieved because the entire portal is read-only for public consumption. There are no users, roles, or private data segments. Consequently, security rules will not rely on `get()` calls to check parent document attributes or user permissions, as all data is globally readable. This eliminates complexity, potential rule evaluation overhead, and makes the system trivially debuggable from an authorization perspective.\n\nQAPs (Queries Are Not Permissions) are fully supported. Since all collections maintain a homogeneous security posture (public read-only), any read query on these collections (including `list` operations) will fetch data without requiring complex rule-based filtering. The client application can directly query any collection, and the results returned will be exactly what the user is authorized to see (i.e., everything). This allows the 'Latest Updates Grid' and 'Smart Search Bar' features to query and display data efficiently, as there are no authorization filters to bypass or implement within the security rules beyond a simple `allow read: if true;` for all documents. The naming convention for collections (plural, descriptive) combined with the public nature of the data, further enhances clarity and predictability for both developers and future maintenance."
   }
 }
-
-    

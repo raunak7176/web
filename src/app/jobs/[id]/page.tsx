@@ -18,7 +18,9 @@ import {
     ExternalLink,
     Wallet,
     CalendarCheck,
-    CalendarPlus
+    CalendarPlus,
+    GraduationCap,
+    Users
 } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
@@ -150,13 +152,31 @@ export default function JobDetailPage() {
                                 <p className="font-bold text-red-800 text-lg">{job.applicationEndDate}</p>
                             </div>
                         </div>
-                         <div className="bg-indigo-50/70 border border-indigo-200/50 rounded-xl p-5 flex items-start gap-4 sm:col-span-2 lg:col-span-3">
+                         <div className="bg-indigo-50/70 border border-indigo-200/50 rounded-xl p-5 flex items-start gap-4">
                             <Wallet className="w-7 h-7 text-indigo-500 mt-1" />
                             <div>
                                 <p className="text-sm font-bold text-indigo-700">Salary</p>
                                 <p className="font-bold text-indigo-800 text-lg">{job.salaryRange || 'As per government norms'}</p>
                             </div>
                         </div>
+                        {job.qualification && (
+                            <div className="bg-cyan-50/70 border border-cyan-200/50 rounded-xl p-5 flex items-start gap-4">
+                                <GraduationCap className="w-7 h-7 text-cyan-500 mt-1" />
+                                <div>
+                                    <p className="text-sm font-bold text-cyan-700">Qualification</p>
+                                    <p className="font-bold text-cyan-800 text-lg">{job.qualification}</p>
+                                </div>
+                            </div>
+                        )}
+                        {job.vacancies && (
+                            <div className="bg-pink-50/70 border border-pink-200/50 rounded-xl p-5 flex items-start gap-4">
+                                <Users className="w-7 h-7 text-pink-500 mt-1" />
+                                <div>
+                                    <p className="text-sm font-bold text-pink-700">Vacancies</p>
+                                    <p className="font-bold text-pink-800 text-lg">{job.vacancies}</p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                     
                     <h2 className="text-2xl font-bold text-gray-800 mb-6">Job Description</h2>
@@ -175,5 +195,3 @@ export default function JobDetailPage() {
     </div>
   );
 }
-
-    

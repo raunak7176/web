@@ -16,6 +16,8 @@ export interface JobPosting extends BaseEntity {
   applicationEndDate: string;
   location: string;
   salaryRange?: string;
+  qualification?: string;
+  vacancies?: number;
 }
 
 export interface JobResult extends BaseEntity {
