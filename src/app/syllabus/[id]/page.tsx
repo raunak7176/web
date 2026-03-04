@@ -15,7 +15,7 @@ export default function SyllabusDetailPage() {
   const db = useFirestore();
   const syllabusRef = useMemoFirebase(() => {
     if (!db || !params.id) return null;
-    return doc(db, 'syllabi', params.id as string);
+    return doc(db, 'syllabus', params.id as string);
   }, [db, params.id]);
 
   const { data: syllabus, isLoading } = useDoc<Syllabus>(syllabusRef);
@@ -128,3 +128,5 @@ export default function SyllabusDetailPage() {
     </div>
   );
 }
+
+    

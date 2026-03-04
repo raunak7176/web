@@ -12,7 +12,7 @@ export default function ResultsPage() {
   const db = useFirestore();
   const resultsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'job_results'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'results'), orderBy('postedDate', 'desc'));
   }, [db]);
 
   const { data: results, isLoading } = useCollection<JobResult>(resultsQuery);
@@ -61,3 +61,5 @@ export default function ResultsPage() {
     </div>
   );
 }
+
+    

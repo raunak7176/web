@@ -15,7 +15,7 @@ export default function JobDetailPage() {
   const db = useFirestore();
   const jobRef = useMemoFirebase(() => {
     if (!db || !params.id) return null;
-    return doc(db, 'job_postings', params.id as string);
+    return doc(db, 'jobs', params.id as string);
   }, [db, params.id]);
 
   const { data: job, isLoading } = useDoc<JobPosting>(jobRef);
@@ -87,3 +87,5 @@ export default function JobDetailPage() {
     </div>
   );
 }
+
+    

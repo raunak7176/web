@@ -28,7 +28,7 @@ export default function CategoryFilterPage() {
     const targetCat = categoryMap[slug] || slug;
     
     return query(
-      collection(db, 'job_postings'), 
+      collection(db, 'jobs'), 
       where('category', '==', targetCat),
       orderBy('postedDate', 'desc')
     );
@@ -82,3 +82,5 @@ export default function CategoryFilterPage() {
     </div>
   );
 }
+
+    

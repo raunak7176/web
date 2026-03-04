@@ -19,7 +19,7 @@ export default function SearchPage() {
   // We'll fetch all and filter client-side for this MVP.
   const searchQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'job_postings'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'));
   }, [db]);
 
   const { data: allJobs, isLoading } = useCollection<JobPosting>(searchQuery);
@@ -86,3 +86,5 @@ export default function SearchPage() {
     </div>
   );
 }
+
+    

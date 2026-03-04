@@ -12,7 +12,7 @@ export default function JobsPage() {
   const db = useFirestore();
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'job_postings'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'));
   }, [db]);
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
@@ -72,3 +72,5 @@ export default function JobsPage() {
     </div>
   );
 }
+
+    

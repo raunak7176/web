@@ -16,8 +16,7 @@ export default function SyllabusPage() {
   
   const syllabiQuery = useMemoFirebase(() => {
     if (!db) return null;
-    // Keeping collection name 'syllabi' to match backend.json but page is 'syllabus'
-    return query(collection(db, 'syllabi'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'syllabus'), orderBy('postedDate', 'desc'));
   }, [db]);
 
   const { data: syllabi, isLoading } = useCollection<Syllabus>(syllabiQuery);
@@ -86,3 +85,5 @@ export default function SyllabusPage() {
     </div>
   );
 }
+
+    
