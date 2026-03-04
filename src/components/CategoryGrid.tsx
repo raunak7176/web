@@ -13,12 +13,12 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 const categories = [
-  { id: 'jobs', hindi: 'सरकारी नौकरियां', english: 'Govt Jobs', count: '12k', icon: Briefcase, color: 'bg-blue-100 text-blue-600' },
-  { id: 'results', hindi: 'परीक्षा परिणाम', english: 'Results', count: '450', icon: FileCheck, color: 'bg-emerald-100 text-emerald-600' },
-  { id: 'admit-cards', hindi: 'प्रवेश पत्र', english: 'Admit Cards', count: '280', icon: CreditCard, color: 'bg-purple-100 text-purple-600' },
-  { id: 'answer-keys', hindi: 'उत्तर कुंजी', english: 'Answer Keys', count: '120', icon: Key, color: 'bg-orange-100 text-orange-600' },
-  { id: 'syllabus', hindi: 'पाठ्यक्रम', english: 'Syllabus', count: '800', icon: BookOpen, color: 'bg-amber-100 text-amber-600' },
-  { id: 'scholarships', hindi: 'छात्रवृत्ति', english: 'Scholarships', count: '65', icon: GraduationCap, color: 'bg-indigo-100 text-indigo-600' },
+  { id: 'jobs', hindi: 'सरकारी नौकरियां', english: 'Govt Jobs', icon: Briefcase, color: 'bg-blue-100 text-blue-600' },
+  { id: 'results', hindi: 'परीक्षा परिणाम', english: 'Results', icon: FileCheck, color: 'bg-emerald-100 text-emerald-600' },
+  { id: 'admit-cards', hindi: 'प्रवेश पत्र', english: 'Admit Cards', icon: CreditCard, color: 'bg-purple-100 text-purple-600' },
+  { id: 'answer-keys', hindi: 'उत्तर कुंजी', english: 'Answer Keys', icon: Key, color: 'bg-orange-100 text-orange-600' },
+  { id: 'syllabus', hindi: 'पाठ्यक्रम', english: 'Syllabus', icon: BookOpen, color: 'bg-amber-100 text-amber-600' },
+  { id: 'scholarships', hindi: 'छात्रवृत्ति', english: 'Scholarships', icon: GraduationCap, color: 'bg-indigo-100 text-indigo-600' },
 ];
 
 export function CategoryGrid() {
@@ -48,9 +48,6 @@ export function CategoryGrid() {
                   </div>
                   <h3 className="font-bold text-gray-900 mb-1 leading-tight">{cat.hindi}</h3>
                   <p className="text-xs text-gray-500 font-medium mb-3">{cat.english}</p>
-                  <span className="mt-auto bg-gray-100 text-gray-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                    {cat.count} Available
-                  </span>
                 </div>
               </Link>
             </motion.div>

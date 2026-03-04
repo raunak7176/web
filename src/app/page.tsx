@@ -1,7 +1,6 @@
 'use client';
 
 import { Hero } from '@/components/Hero';
-import { StatsBar } from '@/components/StatsBar';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { JobCard } from '@/components/JobCard';
 import { WhyChooseUs } from '@/components/WhyChooseUs';
@@ -38,7 +37,6 @@ export default function Home() {
   return (
     <div className="pb-0 overflow-x-hidden">
       <Hero />
-      <StatsBar />
       <CategoryGrid />
       
       {/* Latest Jobs Section */}
@@ -76,7 +74,6 @@ export default function Home() {
                       organization: job.organization,
                       lastDate: job.applicationEndDate,
                       isNew: isJobNew(job.postedDate),
-                      qualification: "Check Details"
                     }} 
                   />
                 ))

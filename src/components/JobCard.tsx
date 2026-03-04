@@ -16,7 +16,6 @@ interface JobCardProps {
     lastDate: string;
     isNew?: boolean;
     isUrgent?: boolean;
-    qualification?: string;
   };
 }
 
@@ -54,9 +53,6 @@ export function JobCard({ job }: JobCardProps) {
           <span className={isUrgentSoon ? 'text-red-600' : 'text-gray-600'}>
             Last Date: {job.lastDate}
           </span>
-        </div>
-        <div className="text-xs text-gray-400 font-bold uppercase tracking-tighter">
-          Qualification: {job.qualification || 'As per norms'}
         </div>
       </div>
 

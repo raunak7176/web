@@ -17,6 +17,18 @@ export default function JobsPage() {
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
 
+  const isJobNew = (postedDate: string) => {
+    try {
+      const postDate = new Date(postedDate);
+      const now = new Date();
+      const diffTime = Math.abs(now.getTime() - postDate.getTime());
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays <= 7;
+    } catch (e) {
+      return false;
+    }
+  };
+
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -46,8 +58,7 @@ export default function JobsPage() {
                   title: job.title,
                   organization: job.organization,
                   lastDate: job.applicationEndDate,
-                  isNew: true, // Logic could be added based on date
-                  qualification: "Check Details"
+                  isNew: isJobNew(job.postedDate),
                 }} 
               />
             ))}
