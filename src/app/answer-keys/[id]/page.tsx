@@ -51,8 +51,8 @@ export default function AnswerKeyDetailPage() {
               <p className="text-gray-500 text-center max-w-sm mb-8">
                 Download the official {key.examName} answer key to verify your responses.
               </p>
-              <Button size="lg" className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl h-14 px-10" asChild>
-                <Link href={key.downloadUrl} target="_blank">
+              <Button size="lg" className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl h-14 px-10" asChild disabled={!key.downloadUrl}>
+                <Link href={key.downloadUrl || '#'} target="_blank">
                   <Download className="w-5 h-5 mr-2" /> Download Key (PDF)
                 </Link>
               </Button>

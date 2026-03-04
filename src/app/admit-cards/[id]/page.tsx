@@ -60,8 +60,8 @@ export default function AdmitCardDetailPage() {
             </div>
 
             <div className="text-center mb-12">
-              <Button size="lg" className="bg-purple-600 hover:bg-purple-700 text-white font-bold h-16 px-12 rounded-2xl text-lg shadow-xl" asChild>
-                <Link href={card.downloadUrl} target="_blank">
+              <Button size="lg" className="bg-purple-600 hover:bg-purple-700 text-white font-bold h-16 px-12 rounded-2xl text-lg shadow-xl" asChild disabled={!card.downloadUrl}>
+                <Link href={card.downloadUrl || '#'} target="_blank">
                   <Download className="w-6 h-6 mr-3" /> Download Admit Card Now
                 </Link>
               </Button>

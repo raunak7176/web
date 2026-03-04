@@ -46,7 +46,7 @@ export default function ScholarshipsPage() {
                   title: sch.title,
                   category: 'scholarships',
                   publishDate: sch.postedDate,
-                  link: sch.detailsUrl,
+                  link: sch.detailsUrl || '#',
                   organization: sch.organization,
                   description: sch.eligibility
                 }} 

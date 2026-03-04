@@ -76,8 +76,8 @@ export default function SyllabusDetailPage() {
                       <p className="text-sm text-amber-700">Topic-wise weightage & exam pattern</p>
                     </div>
                   </div>
-                  <Button size="lg" className="bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl h-16 px-10 text-lg shadow-xl" asChild>
-                    <Link href={syllabus.downloadUrl} target="_blank">
+                  <Button size="lg" className="bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl h-16 px-10 text-lg shadow-xl" asChild disabled={!syllabus.downloadUrl}>
+                    <Link href={syllabus.downloadUrl || '#'} target="_blank">
                       Get Syllabus Now
                     </Link>
                   </Button>
@@ -128,5 +128,3 @@ export default function SyllabusDetailPage() {
     </div>
   );
 }
-
-    

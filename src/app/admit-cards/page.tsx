@@ -46,7 +46,7 @@ export default function AdmitCardsPage() {
                   title: card.title,
                   category: 'admit_cards',
                   publishDate: card.postedDate,
-                  link: card.downloadUrl,
+                  link: card.downloadUrl || `/admit-cards/${card.id}`,
                   organization: card.examName
                 }} 
               />

@@ -46,7 +46,7 @@ export default function ResultsPage() {
                   title: res.title,
                   category: 'results',
                   publishDate: res.postedDate,
-                  link: res.detailsUrl,
+                  link: res.detailsUrl || `/results/${res.id}`,
                   organization: res.examName
                 }} 
               />
@@ -61,5 +61,3 @@ export default function ResultsPage() {
     </div>
   );
 }
-
-    

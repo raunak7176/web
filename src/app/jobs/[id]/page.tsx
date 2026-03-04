@@ -70,8 +70,8 @@ export default function JobDetailPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-gray-100">
-              <Button size="lg" className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold h-16 rounded-2xl text-lg" asChild>
-                <Link href={job.detailsUrl}>Apply Online Now</Link>
+              <Button size="lg" className="flex-1 bg-orange-600 hover:bg-orange-700 text-white font-bold h-16 rounded-2xl text-lg" asChild disabled={!job.detailsUrl}>
+                <Link href={job.detailsUrl || '#'}>Apply Online Now</Link>
               </Button>
               <Button variant="outline" size="lg" className="flex-1 h-16 rounded-2xl font-bold text-lg border-blue-200 text-blue-600" asChild>
                 <Link href="/jobs">Back to All Jobs</Link>
@@ -87,5 +87,3 @@ export default function JobDetailPage() {
     </div>
   );
 }
-
-    

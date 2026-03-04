@@ -53,8 +53,8 @@ export default function ResultDetailPage() {
               <p className="text-emerald-700 mb-8 max-w-md mx-auto">
                 The results for {result.examName} have been officially declared. You can download the PDF or view the scorecard using the button below.
               </p>
-              <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-14 px-10 rounded-2xl shadow-xl" asChild>
-                <Link href={result.detailsUrl} target="_blank">
+              <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-14 px-10 rounded-2xl shadow-xl" asChild disabled={!result.detailsUrl}>
+                <Link href={result.detailsUrl || '#'} target="_blank">
                   <Download className="w-5 h-5 mr-2" /> Download Result PDF
                 </Link>
               </Button>
@@ -81,5 +81,3 @@ export default function ResultDetailPage() {
     </div>
   );
 }
-
-    
