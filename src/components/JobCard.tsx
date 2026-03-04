@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +11,6 @@ interface JobCardProps {
     id: string;
     title: string;
     organization: string;
-    vacancies?: string;
     lastDate: string;
     isNew?: boolean;
     isUrgent?: boolean;
@@ -44,10 +42,6 @@ export function JobCard({ job }: JobCardProps) {
       <p className="text-sm text-gray-500 font-medium mb-6">{job.organization}</p>
 
       <div className="space-y-3 mb-8">
-        <div className="flex items-center text-sm font-semibold">
-          <Users className="w-4 h-4 mr-2 text-green-600" />
-          <span className="text-green-700">{job.vacancies || 'Multiple'} Vacancies</span>
-        </div>
         <div className="flex items-center text-sm font-semibold">
           <Calendar className="w-4 h-4 mr-2 text-gray-400" />
           <span className={isUrgentSoon ? 'text-red-600' : 'text-gray-600'}>

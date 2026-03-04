@@ -1,10 +1,9 @@
-
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/JobCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,16 +18,26 @@ export default function SearchPage() {
   // We'll fetch all and filter client-side for this MVP.
   const searchQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'jobs'));
   }, [db]);
 
   const { data: allJobs, isLoading } = useCollection<JobPosting>(searchQuery);
   
-  const filteredJobs = allJobs?.filter(job => 
-    job.title.toLowerCase().includes(queryText.toLowerCase()) ||
-    job.organization.toLowerCase().includes(queryText.toLowerCase()) ||
-    job.location.toLowerCase().includes(queryText.toLowerCase())
-  );
+  const filteredAndSortedJobs = useMemo(() => {
+    if (!allJobs) return [];
+    const filtered = allJobs.filter(job => 
+      job.title.toLowerCase().includes(queryText.toLowerCase()) ||
+      job.organization.toLowerCase().includes(queryText.toLowerCase()) ||
+      job.location.toLowerCase().includes(queryText.toLowerCase())
+    );
+    return [...filtered].sort((a, b) => {
+        try {
+          return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+        } catch (e) {
+          return 0;
+        }
+      });
+  }, [allJobs, queryText]);
 
   const isJobNew = (postedDate: string) => {
     try {
@@ -61,9 +70,9 @@ export default function SearchPage() {
               <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
-        ) : filteredJobs && filteredJobs.length > 0 ? (
+        ) : filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {filteredJobs.map((job) => (
+            {filteredAndSortedJobs.map((job) => (
               <JobCard 
                 key={job.id} 
                 job={{
@@ -86,5 +95,3 @@ export default function SearchPage() {
     </div>
   );
 }
-
-    

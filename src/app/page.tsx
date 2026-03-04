@@ -9,18 +9,32 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useMemo } from 'react';
 
 export default function Home() {
   const db = useFirestore();
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(4));
+    return query(collection(db, 'jobs'), limit(50));
   }, [db]);
 
-  const { data: latestJobs, isLoading } = useCollection<JobPosting>(jobsQuery);
+  const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
+
+  const latestJobs = useMemo(() => {
+    if (!jobs) return [];
+    return [...jobs]
+      .sort((a, b) => {
+        try {
+          return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+        } catch (e) {
+          return 0;
+        }
+      })
+      .slice(0, 4);
+  }, [jobs]);
 
   const isJobNew = (postedDate: string) => {
     try {
@@ -119,5 +133,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
