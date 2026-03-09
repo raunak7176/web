@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useMemo, Suspense } from 'react';
 import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
@@ -9,7 +9,7 @@ import { JobCard } from '@/components/JobCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search as SearchIcon } from 'lucide-react';
 
-export default function SearchPage() {
+function SearchContent() {
   const searchParams = useSearchParams();
   const queryText = searchParams.get('q') || '';
   const db = useFirestore();
@@ -51,6 +51,29 @@ export default function SearchPage() {
     }
   };
 
+  if (isLoading) {
+      return (
+        <div className="py-12 bg-gray-50 min-h-screen">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-4 mb-12">
+              <div className="p-3 bg-orange-600 rounded-2xl text-white shadow-lg shadow-orange-200">
+                <SearchIcon className="w-8 h-8" />
+              </div>
+              <div>
+                <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight">Search Results</h1>
+                <p className="text-gray-500 font-medium">Loading...</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-2xl" />
+                ))}
+            </div>
+          </div>
+        </div>
+      )
+  }
+
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -64,13 +87,7 @@ export default function SearchPage() {
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
-          </div>
-        ) : filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
+        {filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {filteredAndSortedJobs.map((job) => (
               <JobCard 
@@ -93,5 +110,33 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  );
+}
+
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={
+        <div className="py-12 bg-gray-50 min-h-screen">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-4 mb-12">
+                <div className="p-3 bg-orange-600 rounded-2xl text-white shadow-lg shadow-orange-200">
+                    <SearchIcon className="w-8 h-8" />
+                </div>
+                <div>
+                    <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight">Search Results</h1>
+                    <p className="text-gray-500 font-medium">Loading...</p>
+                </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-64 rounded-2xl" />
+                ))}
+                </div>
+            </div>
+        </div>
+    }>
+        <SearchContent />
+    </Suspense>
   );
 }
