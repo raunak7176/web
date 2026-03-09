@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Compass, Menu, X, Bell } from 'lucide-react';
+import { Home, Menu, X, Bell } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -24,10 +24,10 @@ export function Header() {
         <div className="flex justify-between items-center h-16 md:h-20">
           <Link href="/" className="flex items-center space-x-2 group shrink-0">
             <div className="bg-primary p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-blue-100">
-              <Compass className="w-6 h-6 text-white" />
+              <Home className="w-6 h-6 text-white" />
             </div>
             <span className="font-headline font-bold text-xl md:text-2xl tracking-tight text-primary">
-              JobCompass <span className="text-accent">Pro</span>
+              True Jobs <span className="text-accent">India</span>
             </span>
           </Link>
 
@@ -47,7 +47,7 @@ export function Header() {
           <div className="hidden md:flex items-center gap-4">
             <Link href="/notifications" className="p-2 text-muted-foreground hover:text-primary transition-colors relative">
               <Bell className="w-6 h-6" />
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-white"></span>
+              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-urgent rounded-full border-2 border-white"></span>
             </Link>
             <Button size="lg" className="font-bold bg-primary hover:bg-primary/90 rounded-xl px-6 h-12 shadow-md" asChild>
               <Link href="/notifications">Live Alerts</Link>
@@ -55,11 +55,12 @@ export function Header() {
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="flex items-center gap-4 md:hidden">
+          <div className="flex items-center gap-4 xl:hidden">
              <Link href="/notifications" className="p-2 text-muted-foreground hover:text-primary transition-colors">
               <Bell className="w-5 h-5" />
             </Link>
             <button
+              aria-label="Toggle Menu"
               className="p-2 rounded-xl bg-gray-50 text-muted-foreground hover:bg-muted"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
@@ -71,7 +72,7 @@ export function Header() {
 
       {/* Mobile Nav */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b absolute w-full px-4 pt-2 pb-8 space-y-2 shadow-2xl animate-in fade-in slide-in-from-top-4">
+        <div className="xl:hidden bg-white border-b absolute w-full px-4 pt-2 pb-8 space-y-2 shadow-2xl animate-in fade-in slide-in-from-top-4">
           <div className="grid grid-cols-2 gap-2">
             {navLinks.map((link) => (
               <Link

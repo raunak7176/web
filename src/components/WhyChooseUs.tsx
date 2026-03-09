@@ -1,32 +1,32 @@
 
 'use client';
 
-import { ShieldCheck, Zap, Clock, Users } from 'lucide-react';
+import { ShieldCheck, Zap, Phone, CheckCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const features = [
   {
-    icon: ShieldCheck,
-    title: 'Verified Information',
-    desc: 'Every job posting is manually verified from official government sources.',
-    color: 'text-blue-600 bg-blue-50',
-  },
-  {
     icon: Zap,
-    title: 'Instant Alerts',
-    desc: 'Be the first to know about new results and vacancies with real-time push alerts.',
+    title: '⚡ Instant Alerts',
+    desc: 'Get real-time alerts via WhatsApp & Email so you never miss a deadline.',
     color: 'text-yellow-600 bg-yellow-50',
   },
   {
-    icon: Clock,
-    title: 'Detailed History',
-    desc: 'Access past question papers, answer keys, and syllabus from the last 10 years.',
+    icon: ShieldCheck,
+    title: '🔒 100% Genuine Links',
+    desc: 'Every link is verified from official government sources to protect you from fraud.',
+    color: 'text-blue-600 bg-blue-50',
+  },
+  {
+    icon: Phone,
+    title: '📱 Mobile Optimized',
+    desc: 'Our platform is designed to work perfectly on any device, even with slow internet.',
     color: 'text-purple-600 bg-purple-50',
   },
   {
-    icon: Users,
-    title: 'Active Community',
-    desc: 'Join 10L+ students sharing insights on exams and recruitment processes.',
+    icon: CheckCircle,
+    title: '🆓 Completely Free',
+    desc: 'All our services, from job alerts to study materials, are 100% free for all students.',
     color: 'text-emerald-600 bg-emerald-50',
   },
 ];
@@ -37,10 +37,10 @@ export function WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-20">
           <h2 className="text-3xl md:text-5xl font-headline font-bold text-gray-900 mb-6">
-            हमारे साथ क्यों जुड़ें?
+            Why Choose True Jobs India?
           </h2>
           <p className="text-gray-500 max-w-2xl mx-auto font-medium text-lg">
-            JobCompass Pro is designed for one thing: your success in government exams.
+            We are dedicated to one thing: your success in government exams.
           </p>
         </div>
 
