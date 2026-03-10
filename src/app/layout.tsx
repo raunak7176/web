@@ -7,6 +7,7 @@ import { Navbar } from '@/components/navbar';
 import { SiteFooter } from '@/components/site-footer';
 import { MobileBottomNav } from '@/components/mobile-bottom-nav';
 import { NewsTicker } from '@/components/news-ticker';
+import { ThemeProvider } from '@/components/theme-provider';
 import './globals.css';
 
 const poppins = Poppins({
@@ -42,21 +43,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${poppins.variable} ${inter.variable} font-sans antialiased`}
       >
-        <FirebaseClientProvider>
-          <div className="flex min-h-screen flex-col">
-            <NewsTicker />
-            <Navbar />
-            <main className="flex-grow">{children}</main>
-            <SiteFooter />
-          </div>
-          <MobileBottomNav />
-          <Toaster />
-        </FirebaseClientProvider>
-        <Analytics />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+          themes={['light', 'dark', 'warm']}
+        >
+          <FirebaseClientProvider>
+            <div className="flex min-h-screen flex-col">
+              <NewsTicker />
+              <Navbar />
+              <main className="flex-grow">{children}</main>
+              <SiteFooter />
+            </div>
+            <MobileBottomNav />
+            <Toaster />
+          </FirebaseClientProvider>
+          <Analytics />
+        </ThemeProvider>
       </body>
     </html>
   );
