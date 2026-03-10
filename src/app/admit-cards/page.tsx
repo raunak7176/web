@@ -6,6 +6,7 @@ import { AdmitCard } from '@/lib/types'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CreditCard } from 'lucide-react'
 import Link from 'next/link'
+import { PortalCard } from '@/components/PortalCard'
 
 export default function AdmitCardsPage() {
   const db = useFirestore()
@@ -18,8 +19,8 @@ export default function AdmitCardsPage() {
   const { data: cards, isLoading } = useCollection<AdmitCard>(cardsQuery)
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 py-10">
+    <main className="min-h-screen bg-gray-50 py-12">
+      <div className="max-w-6xl mx-auto px-4">
 
         {/* Header */}
         <div className="flex items-center gap-4 mb-10">
@@ -39,7 +40,7 @@ export default function AdmitCardsPage() {
         {isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-xl" />
+              <Skeleton key={i} className="h-48 rounded-xl" />
             ))}
           </div>
         )}
@@ -47,39 +48,25 @@ export default function AdmitCardsPage() {
         {/* Cards */}
         {!isLoading && cards && cards.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
             {cards.map((card) => (
-              <Link
+              <PortalCard
                 key={card.id}
-                href={`/admit-cards/${card.id}`}
-                className="group border rounded-xl p-5 bg-card hover:shadow-lg transition"
-              >
-                <h3 className="font-semibold text-lg group-hover:text-primary transition">
-                  {card.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mt-1">
-                  {card.examName}
-                </p>
-
-                <div className="flex items-center justify-between mt-4 text-xs text-muted-foreground">
-                  <span>
-                    {new Date(card.postedDate).toLocaleDateString("en-IN")}
-                  </span>
-
-                  <span className="text-primary font-semibold">
-                    View →
-                  </span>
-                </div>
-              </Link>
+                item={{
+                  id: card.id,
+                  title: card.title,
+                  category: 'admit_cards',
+                  publishDate: card.postedDate,
+                  link: card.downloadUrl ? card.downloadUrl : `/admit-cards/${card.id}`,
+                  organization: card.examName,
+                }}
+              />
             ))}
-
           </div>
         )}
 
         {/* Empty */}
         {!isLoading && (!cards || cards.length === 0) && (
-          <div className="text-center py-20 border border-dashed rounded-xl">
+          <div className="text-center py-20 border border-dashed rounded-xl bg-white">
             <p className="text-muted-foreground">
               No admit card updates available right now.
             </p>
