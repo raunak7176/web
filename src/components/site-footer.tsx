@@ -8,6 +8,7 @@ const footerLinks = {
     { name: 'Latest Jobs', href: '/jobs' },
     { name: 'Results', href: '/results' },
     { name: 'Admit Card', href: '/admit-cards' },
+    { name: 'Answer Keys', href: '/answer-keys' },
     { name: 'Syllabus', href: '/syllabus' },
     { name: 'Scholarships', href: '/scholarships' },
   ],

@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Briefcase, Award, GraduationCap } from 'lucide-react';
+import { Home, Briefcase, Award, KeySquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/jobs', icon: Briefcase, label: 'Jobs' },
   { href: '/results', icon: Award, label: 'Results' },
-  { href: '/scholarships', icon: GraduationCap, label: 'Scholarships' },
+  { href: '/answer-keys', icon: KeySquare, label: 'Keys' },
 ];
 
 export function MobileBottomNav() {

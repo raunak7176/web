@@ -13,6 +13,7 @@ const navLinks = [
   { label: 'Latest Jobs', href: '/jobs' },
   { label: 'Results', href: '/results' },
   { label: 'Admit Card', href: '/admit-cards' },
+  { label: 'Answer Keys', href: '/answer-keys' },
   { label: 'Syllabus', href: '/syllabus' },
   { label: 'Scholarships', href: '/scholarships' },
   { label: 'Contact', href: '/contact' },
