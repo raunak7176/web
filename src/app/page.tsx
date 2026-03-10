@@ -1,5 +1,4 @@
 'use client';
-import { HeroSection } from '@/components/home/hero';
 import { JobCategories } from '@/components/home/job-categories';
 import { LatestJobs } from '@/components/home/latest-jobs';
 import { LatestResults } from '@/components/home/latest-results';
@@ -59,7 +58,6 @@ export default function Home() {
 
   return (
     <>
-      <HeroSection />
       <JobCategories />
       <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
       <LatestResults results={results} isLoading={resultsLoading} />
