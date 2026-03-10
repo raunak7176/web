@@ -1,77 +1,101 @@
-
-export type Category = 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'scholarships';
+export type Category =
+  | 'jobs'
+  | 'results'
+  | 'admit_cards'
+  | 'answer_keys'
+  | 'syllabus'
+  | 'scholarships'
 
 export interface BaseEntity {
-  id: string;
-  title: string;
-  postedDate: string;
-  category: string;
+  id: string
+  title: string
+  postedDate: string
+  category: string
 }
 
 export interface JobPosting extends BaseEntity {
-  organization: string;
-  description: string;
-  detailsUrl: string;
-  applicationStartDate?: string;
-  applicationEndDate: string;
-  location: string;
-  salaryRange?: string;
-  qualification?: string;
-  vacancies?: number;
-  isNew?: boolean;
-  isFeatured?: boolean;
+  organization: string
+  description: string
+  detailsUrl: string
+  applicationStartDate?: string
+  applicationEndDate: string
+  location: string
+  salaryRange?: string
+  qualification?: string
+  vacancies?: number
+  isNew?: boolean
+  isFeatured?: boolean
+  applicationFee?: {
+    general?: number
+    sc_st?: number
+    female?: number
+    paymentMode?: string
+  }
+  ageLimit?: {
+    min?: number
+    max?: number
+    relaxation?: string
+  }
+  vacancyDetails?: {
+    postName: string
+    totalPosts: number
+    eligibility: string
+  }[]
+  selectionProcess?: string[]
+  howToApply?: string[]
+  applicationMode?: 'Online' | 'Offline'
 }
 
 export interface JobResult extends BaseEntity {
-  examName: string;
-  resultDate: string;
-  detailsUrl: string;
+  examName: string
+  resultDate: string
+  detailsUrl: string
 }
 
 export interface AdmitCard extends BaseEntity {
-  examName: string;
-  releaseDate: string;
-  downloadUrl: string;
-  examDate?: string;
+  examName: string
+  releaseDate: string
+  downloadUrl: string
+  examDate?: string
 }
 
 export interface AnswerKey extends BaseEntity {
-  examName: string;
-  description: string;
-  releaseDate: string;
-  downloadUrl: string;
-  examDate?: string;
+  examName: string
+  description: string
+  releaseDate: string
+  downloadUrl: string
+  examDate?: string
 }
 
 export interface Syllabus extends BaseEntity {
-  examName: string;
-  description: string;
-  downloadUrl: string;
+  examName: string
+  description: string
+  downloadUrl: string
 }
 
 export interface Scholarship extends BaseEntity {
-  organization: string;
-  eligibility: string;
-  detailsUrl: string;
-  applicationDeadline: string;
+  organization: string
+  eligibility: string
+  detailsUrl: string
+  applicationDeadline: string
 }
 
 export interface BreakingNews {
-  id: string;
-  title: string;
-  content: string;
-  publicationDate: string;
-  priority?: number;
-  url?: string;
+  id: string
+  title: string
+  content: string
+  publicationDate: string
+  priority?: number
+  url?: string
 }
 
 export interface PortalItem {
-  id: string;
-  title: string;
-  category: Category;
-  publishDate: string;
-  description?: string;
-  link: string;
-  organization?: string;
-  location?: string;
+  id: string
+  title: string
+  category: Category
+  publishDate: string
+  description?: string
+  link: string
+  organization?: string
+  location?: string
 }

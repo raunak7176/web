@@ -1,0 +1,73 @@
+"use client"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Briefcase,
+  MapPin,
+  Users,
+  GraduationCap,
+  ExternalLink,
+  FileDown,
+} from "lucide-react"
+import type { JobPosting } from "@/lib/types"
+
+interface JobHeaderProps {
+  job: JobPosting
+}
+
+export function JobHeader({ job }: JobHeaderProps) {
+  return (
+    <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8 mb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
+        <div>
+          <Badge className="mb-3">{job.category}</Badge>
+          <h1 className="text-2xl md:text-3xl font-bold text-foreground">{job.title}</h1>
+          <h2 className="text-base md:text-lg text-muted-foreground font-medium mt-1">{job.organization}</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
+          <Button size="lg" asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+            <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+              Apply Now <ExternalLink className="w-4 h-4 ml-2" />
+            </a>
+          </Button>
+          <Button size="lg" variant="outline" asChild>
+             <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+              Notification <FileDown className="w-4 h-4 ml-2" />
+            </a>
+          </Button>
+        </div>
+      </div>
+      <div className="border-t pt-6 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-6 text-sm">
+        <div className="flex items-start gap-3">
+          <Users className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+          <div>
+            <p className="text-muted-foreground">Vacancies</p>
+            <p className="font-bold text-foreground">{job.vacancies || 'Not Specified'}</p>
+          </div>
+        </div>
+        <div className="flex items-start gap-3">
+          <MapPin className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+          <div>
+            <p className="text-muted-foreground">Location</p>
+            <p className="font-bold text-foreground">{job.location}</p>
+          </div>
+        </div>
+         <div className="flex items-start gap-3">
+          <GraduationCap className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+          <div>
+            <p className="text-muted-foreground">Qualification</p>
+            <p className="font-bold text-foreground">{job.qualification || 'Varies'}</p>
+          </div>
+        </div>
+         <div className="flex items-start gap-3">
+          <Briefcase className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+          <div>
+            <p className="text-muted-foreground">Application Mode</p>
+            <p className="font-bold text-foreground">{job.applicationMode || 'Online'}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+  )
+}
