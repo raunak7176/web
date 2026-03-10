@@ -18,6 +18,8 @@ export interface JobPosting extends BaseEntity {
   salaryRange?: string;
   qualification?: string;
   vacancies?: number;
+  isNew?: boolean;
+  isFeatured?: boolean;
 }
 
 export interface JobResult extends BaseEntity {
@@ -35,6 +37,7 @@ export interface AdmitCard extends BaseEntity {
 
 export interface AnswerKey extends BaseEntity {
   examName: string;
+  description: string;
   releaseDate: string;
   downloadUrl: string;
   examDate?: string;

@@ -11,15 +11,21 @@ import { JobAlert } from '@/components/home/job-alert';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { JobPosting, JobResult, AdmitCard, BreakingNews } from '@/lib/types';
+import { useMemo } from 'react';
 
 export default function Home() {
   const db = useFirestore();
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(4));
+    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(8));
   }, [db]);
   const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
+  
+  const sortedJobs = useMemo(() => {
+    if (!jobs) return [];
+    return [...jobs].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime()).slice(0, 4);
+  }, [jobs]);
 
   const resultsQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -55,7 +61,7 @@ export default function Home() {
     <>
       <HeroSection />
       <JobCategories />
-      <LatestJobs jobs={jobs} isLoading={jobsLoading} isJobNew={isJobNew} />
+      <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
       <LatestResults results={results} isLoading={resultsLoading} />
       <AdmitCards admitCards={admitCards} isLoading={admitCardsLoading} />
       <ImportantUpdates updates={updates} isLoading={updatesLoading} />
