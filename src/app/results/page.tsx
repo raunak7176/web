@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -46,7 +45,7 @@ export default function ResultsPage() {
                   title: res.title,
                   category: 'results',
                   publishDate: res.postedDate,
-                  link: res.detailsUrl || `/results/${res.id}`,
+                  link: res.detailsUrl ? res.detailsUrl : `/results/${res.id}`,
                   organization: res.examName
                 }} 
               />

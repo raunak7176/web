@@ -1,4 +1,3 @@
-
 'use client';
 
 import { PortalItem } from '@/lib/types';
@@ -63,7 +62,7 @@ export function PortalCard({ item }: PortalCardProps) {
 
       <CardFooter className="p-5 pt-0">
         <Button asChild variant="outline" className="w-full group/btn font-bold text-xs border-primary/20 text-primary hover:bg-primary hover:text-white transition-all">
-          <Link href={item.link}>
+          <Link href={item.link || '#'}>
             View Details
             <ChevronRight className="w-4 h-4 ml-1 transition-transform group-hover/btn:translate-x-1" />
           </Link>

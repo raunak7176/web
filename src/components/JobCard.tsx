@@ -1,101 +1,147 @@
+"use client"
 
-'use client';
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import {
+  Calendar,
+  Users,
+  MapPin,
+  ExternalLink,
+  Clock,
+  Sparkles,
+  ArrowRight,
+  Building2,
+} from "lucide-react"
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Calendar, Users, ChevronRight, Bookmark, GraduationCap } from 'lucide-react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import React, { useState, useEffect } from 'react';
-import { JobPosting } from '@/lib/types';
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
+import type { JobPosting } from "@/lib/types"
 
 interface JobCardProps {
-  job: JobPosting & { isNew?: boolean };
+  job: Partial<JobPosting> & { isNew?: boolean; isFeatured?: boolean }
 }
 
-function Countdown({ toDate }: { toDate: string }) {
-  const [timeLeft, setTimeLeft] = useState('');
-  const [isUrgent, setIsUrgent] = useState(false);
+function getDaysRemaining(dateString: string): number {
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = date.getTime() - now.getTime();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
+  } catch (e) {
+    return 0;
+  }
+}
+
+function DeadlineCountdown({ dateString }: { dateString: string }) {
+  const [days, setDays] = useState(() => getDaysRemaining(dateString))
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const deadline = new Date(toDate).getTime();
-      const distance = deadline - now;
+      setDays(getDaysRemaining(dateString))
+    }, 60000)
 
-      if (distance < 0) {
-        setTimeLeft('Expired');
-        setIsUrgent(false);
-        clearInterval(interval);
-        return;
-      }
+    return () => clearInterval(interval)
+  }, [dateString])
 
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      
-      if (days < 3) {
-        setIsUrgent(true);
-      }
-
-      if (days > 0) {
-        setTimeLeft(`${days}d ${hours}h left`);
-      } else {
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        setTimeLeft(`${hours}h ${minutes}m left`);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [toDate]);
+  const isExpired = days === 0
+  const isUrgent = days > 0 && days <= 3
 
   return (
-    <span className={isUrgent ? 'text-urgent font-bold' : 'text-gray-600'}>
-      {timeLeft}
-    </span>
-  );
+    <div
+      className={cn(
+        "flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-bold",
+        isExpired && "bg-gray-100 text-gray-500",
+        isUrgent && "bg-red-100 text-red-600 animate-pulse",
+        !isExpired && !isUrgent && "bg-blue-100 text-blue-700"
+      )}
+    >
+      <Clock className="size-3" />
+      {isExpired ? "Expired" : `${days} days left`}
+    </div>
+  )
 }
 
 export function JobCard({ job }: JobCardProps) {
+  const daysLeft = job.applicationEndDate ? getDaysRemaining(job.applicationEndDate) : 0;
+  const isExpired = daysLeft === 0;
+
   return (
-    <motion.div
-      whileHover={{ y: -5 }}
-      className="bg-white rounded-2xl p-6 border-l-4 border-primary shadow-sm hover:shadow-lg transition-all flex flex-col h-full relative"
+    <article
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300",
+        "hover:shadow-lg hover:-translate-y-1",
+        job.isFeatured
+          ? "border-orange-300 ring-2 ring-orange-100"
+          : "border-gray-200"
+      )}
     >
-      <div className="flex justify-between items-start mb-4">
-        <div className="flex gap-2 flex-wrap">
-          {job.isNew && <Badge className="bg-green-100 text-green-800 border-green-200">New</Badge>}
-          {job.vacancies && <Badge className="bg-blue-100 text-primary border-blue-200">{job.vacancies} Posts</Badge>}
-        </div>
-        <button className="text-gray-400 hover:text-primary transition-colors" aria-label="Bookmark Job">
-          <Bookmark className="w-5 h-5" />
-        </button>
-      </div>
-
-      <h3 className="font-headline font-bold text-gray-900 text-lg mb-2 line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors">
-        <Link href={`/jobs/${job.id}`}>{job.title}</Link>
-      </h3>
+      <div className="absolute top-0 h-1.5 w-full bg-gradient-to-r from-primary to-orange-500" />
       
-      <p className="text-sm text-gray-500 font-medium mb-4">{job.organization}</p>
-      
-      <div className="flex flex-wrap gap-2 mb-6">
-        {job.qualification && <Badge variant="secondary">{job.qualification}</Badge>}
-      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2">
+            {job.isNew && (
+              <Badge className="bg-green-100 text-green-700 border-none text-xs">New</Badge>
+            )}
+             {job.isFeatured && (
+              <Badge className="bg-orange-100 text-orange-700 border-none text-xs flex items-center gap-1"><Sparkles className="size-3"/>Featured</Badge>
+            )}
+          </div>
+          {job.applicationEndDate && <DeadlineCountdown dateString={job.applicationEndDate} />}
+        </div>
+        
+        <h3 className="text-base font-bold text-gray-900 leading-snug flex-grow">
+          <Link href={`/jobs/${job.id}`}>{job.title}</Link>
+        </h3>
 
-      <div className="space-y-3 mb-6 mt-auto">
-        <div className="flex items-center text-sm font-semibold">
-          <Calendar className="w-4 h-4 mr-2 text-gray-400" />
-          <Countdown toDate={job.applicationEndDate} />
+        {job.organization && (
+          <div className="flex items-center gap-2 text-sm text-gray-500 mt-2">
+            <Building2 className="size-4 shrink-0" />
+            <span>{job.organization}</span>
+          </div>
+        )}
+        
+        {job.location && (
+          <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+            <MapPin className="size-4 shrink-0" />
+            <span>{job.location}</span>
+          </div>
+        )}
+
+        <div className="mt-4 pt-4 border-t border-gray-100 flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1 text-xs font-semibold"
+            asChild
+          >
+            <Link href={`/jobs/${job.id}`}>
+              Details
+              <ArrowRight className="size-3 ml-1" />
+            </Link>
+          </Button>
+
+          <Button
+            size="sm"
+            className={cn(
+              "flex-1 text-xs font-semibold",
+              isExpired && "opacity-50 pointer-events-none"
+            )}
+            asChild={!isExpired}
+            disabled={isExpired}
+          >
+            {isExpired ? (
+              <span>Closed</span>
+            ) : (
+              <a href={job.detailsUrl || '#'} target="_blank" rel="noopener noreferrer">
+                Apply Now
+                <ExternalLink className="size-3 ml-1" />
+              </a>
+            )}
+          </Button>
         </div>
       </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="border-gray-200 text-gray-700 hover:bg-gray-100 font-bold rounded-xl h-10" asChild>
-          <Link href={`/jobs/${job.id}`}>Details</Link>
-        </Button>
-        <Button asChild className="bg-accent hover:bg-orange-700 text-white font-bold rounded-xl h-10 shadow-md transition-all">
-          <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">Apply Now</a>
-        </Button>
-      </div>
-    </motion.div>
-  );
+    </article>
+  )
 }

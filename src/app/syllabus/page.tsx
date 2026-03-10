@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -67,7 +66,7 @@ export default function SyllabusPage() {
                   title: syl.title,
                   category: 'syllabus',
                   publishDate: syl.postedDate,
-                  link: `/syllabus/${syl.id}`,
+                  link: syl.downloadUrl ? syl.downloadUrl : `/syllabus/${syl.id}`,
                   organization: syl.examName,
                   description: syl.description
                 }} 
@@ -85,5 +84,3 @@ export default function SyllabusPage() {
     </div>
   );
 }
-
-    

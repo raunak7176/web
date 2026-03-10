@@ -14,8 +14,6 @@ function SearchContent() {
   const queryText = searchParams.get('q') || '';
   const db = useFirestore();
 
-  // Note: Client-side full-text search in Firestore is limited.
-  // We'll fetch all and filter client-side for this MVP.
   const searchQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'jobs'));
@@ -51,29 +49,6 @@ function SearchContent() {
     }
   };
 
-  if (isLoading) {
-      return (
-        <div className="py-12 bg-gray-50 min-h-screen">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-4 mb-12">
-              <div className="p-3 bg-orange-600 rounded-2xl text-white shadow-lg shadow-orange-200">
-                <SearchIcon className="w-8 h-8" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight">Search Results</h1>
-                <p className="text-gray-500 font-medium">Loading...</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-64 rounded-2xl" />
-                ))}
-            </div>
-          </div>
-        </div>
-      )
-  }
-
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,16 +62,19 @@ function SearchContent() {
           </div>
         </div>
 
-        {filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-64 rounded-2xl" />
+            ))}
+          </div>
+        ) : filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {filteredAndSortedJobs.map((job) => (
               <JobCard 
                 key={job.id} 
                 job={{
-                  id: job.id,
-                  title: job.title,
-                  organization: job.organization,
-                  lastDate: job.applicationEndDate,
+                  ...job,
                   isNew: isJobNew(job.postedDate)
                 }} 
               />

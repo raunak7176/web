@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -46,7 +45,7 @@ export default function AdmitCardsPage() {
                   title: card.title,
                   category: 'admit_cards',
                   publishDate: card.postedDate,
-                  link: card.downloadUrl || `/admit-cards/${card.id}`,
+                  link: card.downloadUrl ? card.downloadUrl : `/admit-cards/${card.id}`,
                   organization: card.examName
                 }} 
               />

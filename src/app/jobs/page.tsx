@@ -65,10 +65,7 @@ export default function JobsPage() {
               <JobCard 
                 key={job.id} 
                 job={{
-                  id: job.id,
-                  title: job.title,
-                  organization: job.organization,
-                  lastDate: job.applicationEndDate,
+                  ...job,
                   isNew: isJobNew(job.postedDate),
                 }} 
               />

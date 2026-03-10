@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -46,7 +45,7 @@ export default function AnswerKeysPage() {
                   title: key.title,
                   category: 'answer_keys',
                   publishDate: key.postedDate,
-                  link: `/answer-keys/${key.id}`,
+                  link: key.downloadUrl ? key.downloadUrl : `/answer-keys/${key.id}`,
                   organization: key.examName
                 }} 
               />
