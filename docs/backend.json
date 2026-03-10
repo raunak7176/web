@@ -101,6 +101,51 @@
         "vacancies": {
           "type": "number",
           "description": "The number of available vacancies for the job posting."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Whether the job is a featured listing."
+        },
+        "applicationFee": {
+          "type": "object",
+          "properties": {
+            "general": { "type": "number" },
+            "sc_st": { "type": "number" },
+            "female": { "type": "number" },
+            "paymentMode": { "type": "string" }
+          }
+        },
+        "ageLimit": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "relaxation": { "type": "string" }
+          }
+        },
+        "vacancyDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "postName": { "type": "string" },
+              "totalPosts": { "type": "number" },
+              "eligibility": { "type": "string" }
+            },
+            "required": ["postName", "totalPosts", "eligibility"]
+          }
+        },
+        "selectionProcess": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "howToApply": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "applicationMode": {
+          "type": "string",
+          "enum": ["Online", "Offline"]
         }
       },
       "required": [
@@ -121,36 +166,39 @@
       "type": "object",
       "description": "Represents the results announcement for an examination or recruitment process.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the JobResult entity."
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "examName": { "type": "string" },
+        "category": { "type": "string" },
+        "resultDate": { "type": "string", "format": "date-time" },
+        "detailsUrl": { "type": "string", "format": "uri" },
+        "postedDate": { "type": "string", "format": "date-time" },
+        "examDate": { "type": "string", "format": "date-time" },
+        "conductingAuthority": { "type": "string" },
+        "examMode": { "type": "string" },
+        "totalCandidatesAppeared": { "type": "number" },
+        "totalCandidatesSelected": { "type": "number" },
+        "cutOff": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": { "type": "string" },
+              "marks": { "type": "number" }
+            },
+            "required": ["category", "marks"]
+          }
         },
-        "title": {
-          "type": "string",
-          "description": "The title of the result announcement (e.g., 'SSC CGL Tier 1 Result 2023')."
-        },
-        "examName": {
-          "type": "string",
-          "description": "The name of the examination or recruitment process."
-        },
-        "category": {
-          "type": "string",
-          "description": "The category of the result (e.g., 'Government Exam', 'Entrance Exam')."
-        },
-        "resultDate": {
-          "type": "string",
-          "description": "The official date when the results were declared.",
-          "format": "date-time"
-        },
-        "detailsUrl": {
-          "type": "string",
-          "description": "A URL linking to the official result page or downloadable PDF.",
-          "format": "uri"
-        },
-        "postedDate": {
-          "type": "string",
-          "description": "The date and time when the result announcement was added to the portal.",
-          "format": "date-time"
+        "nextSteps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            },
+            "required": ["title", "description"]
+          }
         }
       },
       "required": [

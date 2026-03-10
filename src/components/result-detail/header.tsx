@@ -2,9 +2,8 @@
 
 import type { JobResult } from '@/lib/types'
 import { Badge } from '@/components/ui/badge'
-import { Calendar, Building2, ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
-import { Button } from '../ui/button'
+import { Calendar, Building2, Download, ExternalLink } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface ResultHeaderProps {
   result: JobResult
@@ -12,32 +11,49 @@ interface ResultHeaderProps {
 
 export function ResultHeader({ result }: ResultHeaderProps) {
   return (
-    <div className="mb-8">
-      <Button variant="ghost" asChild className="mb-4 -ml-4 text-muted-foreground hover:text-primary">
-        <Link href="/results">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to All Results
-        </Link>
-      </Button>
-      <div className="rounded-2xl bg-blue-600 text-white p-8 shadow-lg shadow-blue-500/20">
-        <Badge className="bg-white/10 text-white border-none uppercase text-xs tracking-wider mb-4">
-          Result Declared
-        </Badge>
-        <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-4">
-          {result.title}
-        </h1>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-blue-100/90 text-sm">
-          <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4" />
-            <span>{result.examName}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4" />
-            <span>
-              Declared on: {new Date(result.resultDate).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </span>
+    <div className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
+      <div className="flex flex-wrap gap-2 mb-4">
+        <Badge className="bg-green-100 text-green-700 border-green-200">RESULT OUT</Badge>
+        <Badge variant="outline">MERIT LIST AVAILABLE</Badge>
+        <Badge variant="outline">CUT OFF RELEASED</Badge>
+      </div>
+      <h1 className="text-2xl md:text-3xl font-bold text-slate-900 leading-tight mb-3">
+        {result.title}
+      </h1>
+      <p className="text-base text-slate-600 font-medium mb-6">
+        {result.examName}
+      </p>
+      
+      <div className="grid grid-cols-2 gap-4 text-sm mb-8">
+        <div className="flex items-center gap-2 text-slate-500">
+          <Calendar className="w-4 h-4 text-slate-400" />
+          <div>
+            <p className="font-semibold">Exam Date</p>
+            <p className="text-slate-900 font-bold">{result.examDate ? new Date(result.examDate).toLocaleDateString('en-IN') : 'N/A'}</p>
           </div>
         </div>
+        <div className="flex items-center gap-2 text-slate-500">
+          <Calendar className="w-4 h-4 text-slate-400" />
+          <div>
+            <p className="font-semibold">Result Date</p>
+            <p className="text-slate-900 font-bold">{new Date(result.resultDate).toLocaleDateString('en-IN')}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <Button size="lg" className="h-12 text-base bg-green-600 hover:bg-green-700" asChild>
+          <a href={result.detailsUrl || '#'} target="_blank">
+            <ExternalLink className="w-4 h-4 mr-2"/>
+            Check Result
+          </a>
+        </Button>
+        <Button size="lg" variant="outline" className="h-12 text-base border-primary/50 text-primary hover:bg-primary/5 hover:text-primary" asChild>
+           <a href={result.detailsUrl || '#'} target="_blank">
+            <Download className="w-4 h-4 mr-2"/>
+            Download PDF
+          </a>
+        </Button>
       </div>
     </div>
   )

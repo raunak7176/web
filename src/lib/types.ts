@@ -50,6 +50,13 @@ export interface JobResult extends BaseEntity {
   examName: string
   resultDate: string
   detailsUrl: string
+  examDate?: string
+  conductingAuthority?: string
+  examMode?: string
+  totalCandidatesAppeared?: number
+  totalCandidatesSelected?: number
+  cutOff?: { category: string; marks: number }[]
+  nextSteps?: { title: string; description: string }[]
 }
 
 export interface AdmitCard extends BaseEntity {

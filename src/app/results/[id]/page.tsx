@@ -10,13 +10,14 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
 import { ResultHeader } from '@/components/result-detail/header'
-import { ResultSummary } from '@/components/result-detail/summary'
+import { QuickResultCheck } from '@/components/result-detail/check-result'
+import { ResultOverview } from '@/components/result-detail/overview'
 import { CutoffTable } from '@/components/result-detail/cutoff-table'
 import { DownloadSection } from '@/components/result-detail/download-section'
-import { CheckResult } from '@/components/result-detail/check-result'
-import { Analysis } from '@/components/result-detail/analysis'
-import { RelatedResults } from '@/components/result-detail/related-results'
+import { NextSteps } from '@/components/result-detail/next-steps'
+import { ImportantLinks } from '@/components/result-detail/important-links'
 import { ShareSection } from '@/components/result-detail/share-section'
+import { RelatedResults } from '@/components/result-detail/related-results'
 
 export default function ResultDetailPage() {
   const params = useParams()
@@ -31,15 +32,15 @@ export default function ResultDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12 space-y-8">
-        <Skeleton className="h-48 w-full rounded-2xl" />
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
+            <Skeleton className="h-48 w-full rounded-2xl" />
             <Skeleton className="h-32 w-full rounded-2xl" />
             <Skeleton className="h-64 w-full rounded-2xl" />
           </div>
           <div className="lg:col-span-1">
-            <Skeleton className="h-48 w-full rounded-2xl" />
+            <Skeleton className="h-96 w-full rounded-2xl" />
           </div>
         </div>
       </div>
@@ -64,22 +65,34 @@ export default function ResultDetailPage() {
   }
 
   return (
-    <main className="bg-gray-50/50 min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12">
-        <ResultHeader result={result} />
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <main className="bg-slate-50 min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
+            <ResultHeader result={result} />
+            <QuickResultCheck />
             <DownloadSection result={result} />
-            <CutoffTable />
-            <CheckResult />
-            <Analysis />
+            <CutoffTable result={result} />
+            <NextSteps result={result} />
+            <ImportantLinks />
           </div>
+
+          {/* Sidebar */}
           <div className="lg:col-span-1 space-y-8">
-            <ResultSummary result={result} />
-            <RelatedResults />
+            <ResultOverview result={result} />
             <ShareSection />
+            <RelatedResults />
           </div>
         </div>
+      </div>
+      <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/80 backdrop-blur-sm border-t">
+        <Button className="w-full h-12 text-base" asChild>
+          <a href={result.detailsUrl} target="_blank" rel="noopener noreferrer">
+            Download Result PDF
+          </a>
+        </Button>
       </div>
     </main>
   )
