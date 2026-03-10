@@ -7,6 +7,7 @@ import { Menu, X, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { LanguageSelector } from './language-selector';
 
 const navLinks = [
   { label: 'Home', href: '/' },
@@ -50,55 +51,58 @@ export function Navbar() {
           ))}
         </nav>
 
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild className="lg:hidden">
-            <Button variant="ghost" size="icon">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">Open Menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-full max-w-sm">
-            <div className="p-4">
-              <div className="mb-8 flex items-center justify-between">
-                <Link
-                  href="/"
-                  className="flex items-center gap-2"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <Briefcase className="h-7 w-7 text-primary" />
-                  <span className="text-xl font-bold text-foreground">
-                    True Jobs India
-                  </span>
-                </Link>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <X className="h-6 w-6" />
-                  <span className="sr-only">Close Menu</span>
-                </Button>
-              </div>
-              <nav className="flex flex-col gap-2">
-                {navLinks.map((link) => (
+        <div className="flex items-center gap-1">
+          <LanguageSelector />
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger asChild className="lg:hidden">
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+                <span className="sr-only">Open Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-full max-w-sm">
+              <div className="p-4">
+                <div className="mb-8 flex items-center justify-between">
                   <Link
-                    key={link.href}
-                    href={link.href}
+                    href="/"
+                    className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
-                    className={cn(
-                      'rounded-lg px-4 py-3 text-base font-semibold',
-                      pathname === link.href
-                        ? 'bg-primary/10 text-primary'
-                        : 'text-foreground/80 hover:bg-gray-100'
-                    )}
                   >
-                    {link.label}
+                    <Briefcase className="h-7 w-7 text-primary" />
+                    <span className="text-xl font-bold text-foreground">
+                      True Jobs India
+                    </span>
                   </Link>
-                ))}
-              </nav>
-            </div>
-          </SheetContent>
-        </Sheet>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <X className="h-6 w-6" />
+                    <span className="sr-only">Close Menu</span>
+                  </Button>
+                </div>
+                <nav className="flex flex-col gap-2">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cn(
+                        'rounded-lg px-4 py-3 text-base font-semibold',
+                        pathname === link.href
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-foreground/80 hover:bg-gray-100'
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );
