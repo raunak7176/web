@@ -11,12 +11,6 @@ import { AnswerKey } from '@/lib/types'
 import { PortalCard } from '@/components/PortalCard'
 import { Skeleton } from '@/components/ui/skeleton'
 
-export const metadata = {
-  title: 'Answer Keys - Official & Provisional Exam Keys',
-  description:
-    'Download official and provisional answer keys for SSC, Railway, Banking exams. Submit objections and check results with detailed analysis.',
-}
-
 export default function AnswerKeysPage() {
 
   const db = useFirestore()
