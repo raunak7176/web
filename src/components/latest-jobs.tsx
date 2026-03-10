@@ -1,7 +1,7 @@
 'use client';
 
 import type { JobPosting } from '@/lib/types';
-import { JobCard } from '@/components/JobCard';
+import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';

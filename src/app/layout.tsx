@@ -6,6 +6,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import { Navbar } from '@/components/navbar';
 import { SiteFooter } from '@/components/site-footer';
 import { MobileBottomNav } from '@/components/mobile-bottom-nav';
+import { NewsTicker } from '@/components/news-ticker';
 import './globals.css';
 
 const poppins = Poppins({
@@ -47,6 +48,7 @@ export default function RootLayout({
       >
         <FirebaseClientProvider>
           <div className="flex min-h-screen flex-col">
+            <NewsTicker />
             <Navbar />
             <main className="flex-grow">{children}</main>
             <SiteFooter />

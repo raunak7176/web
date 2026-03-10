@@ -1,16 +1,16 @@
 'use client';
-import { JobCategories } from '@/components/home/job-categories';
-import { LatestJobs } from '@/components/home/latest-jobs';
-import { LatestResults } from '@/components/home/latest-results';
-import { AdmitCards } from '@/components/home/admit-cards';
-import { ImportantUpdates } from '@/components/home/important-updates';
-import { WhyChooseUs } from '@/components/home/why-choose-us';
-import { WebsiteStats } from '@/components/home/website-stats';
-import { JobAlert } from '@/components/home/job-alert';
+import { CategoryGrid } from "@/components/category-grid"
+import { HeroSection } from "@/components/hero-section"
+import { LatestJobs } from "@/components/latest-jobs"
+import { Newsletter } from "@/components/newsletter"
+import { Testimonials } from "@/components/testimonials"
+import { WhyChooseUs } from "@/components/why-choose-us"
+
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
-import { JobPosting, JobResult, AdmitCard, BreakingNews } from '@/lib/types';
+import { JobPosting } from '@/lib/types';
 import { useMemo } from 'react';
+
 
 export default function Home() {
   const db = useFirestore();
@@ -23,26 +23,8 @@ export default function Home() {
   
   const sortedJobs = useMemo(() => {
     if (!jobs) return [];
-    return [...jobs].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime()).slice(0, 4);
+    return [...jobs].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
   }, [jobs]);
-
-  const resultsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'results'), orderBy('postedDate', 'desc'), limit(3));
-  }, [db]);
-  const { data: results, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
-
-  const admitCardsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'admit_cards'), orderBy('postedDate', 'desc'), limit(3));
-  }, [db]);
-  const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
-
-  const updatesQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(4));
-  }, [db]);
-  const { data: updates, isLoading: updatesLoading } = useCollection<BreakingNews>(updatesQuery);
   
   const isJobNew = (postedDate: string) => {
     try {
@@ -58,14 +40,12 @@ export default function Home() {
 
   return (
     <>
-      <JobCategories />
+      <HeroSection />
+      <CategoryGrid />
       <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
-      <LatestResults results={results} isLoading={resultsLoading} />
-      <AdmitCards admitCards={admitCards} isLoading={admitCardsLoading} />
-      <ImportantUpdates updates={updates} isLoading={updatesLoading} />
       <WhyChooseUs />
-      <WebsiteStats />
-      <JobAlert />
+      <Testimonials />
+      <Newsletter />
     </>
   );
 }
