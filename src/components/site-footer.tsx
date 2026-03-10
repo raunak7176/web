@@ -1,23 +1,24 @@
-import Link from 'next/link'
-import { Home, Send, Instagram, Youtube, Facebook } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link';
+import { Briefcase, Send, Youtube, Instagram, Facebook } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const footerLinks = {
   quickLinks: [
+    { name: 'Home', href: '/' },
     { name: 'Latest Jobs', href: '/jobs' },
-    { name: 'Exam Results', href: '/results' },
-    { name: 'Admit Cards', href: '/admit-cards' },
-    { name: 'Answer Keys', href: '/answer-keys' },
+    { name: 'Results', href: '/results' },
+    { name: 'Admit Card', href: '/admit-cards' },
     { name: 'Syllabus', href: '/syllabus' },
-    { name: 'Scholarships', href: '/scholarships' }
   ],
   resources: [
     { name: 'About Us', href: '/about' },
-    { name: 'Help Center', href: '/help' },
-    { name: 'Contact Us', href: '/contact' },
-    { name: 'Terms of Use', href: '/terms' },
+    { name: 'Contact', href: '/contact' },
     { name: 'Privacy Policy', href: '/privacy' },
-    { name: 'Disclaimer', href: '/disclaimer' }
+    { name: 'Disclaimer', href: '/disclaimer' },
+  ],
+  community: [
+    { name: 'Telegram Channel', href: '#' },
+    { name: 'WhatsApp Updates', href: '#' },
   ],
   socials: [
     { icon: Send, href: '#', label: 'Telegram' },
@@ -25,40 +26,37 @@ const footerLinks = {
     { icon: Instagram, href: '#', label: 'Instagram' },
     { icon: Facebook, href: '#', label: 'Facebook' },
   ],
-}
+};
 
 export function SiteFooter() {
   return (
-    <footer className="bg-gray-900 text-white border-t-4 border-primary">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          <div className="col-span-1 md:col-span-2 lg:col-span-1">
-            <Link href="/" className="flex items-center space-x-2 mb-6">
-              <div className="bg-primary p-2.5 rounded-xl shadow-lg">
-                <Home className="w-6 h-6 text-white" />
-              </div>
-              <span className="font-headline font-bold text-2xl tracking-tight text-white">
+    <footer className="bg-foreground text-background">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-8 py-16 md:grid-cols-4 lg:grid-cols-5">
+          <div className="col-span-2 lg:col-span-1">
+            <Link href="/" className="mb-6 inline-flex items-center gap-2">
+              <Briefcase className="h-8 w-8 text-primary" />
+              <span className="text-2xl font-bold text-white">
                 True Jobs India
               </span>
             </Link>
-            <p className="text-sm text-gray-400 leading-relaxed mb-6">
-            {"भारत का सबसे भरोसेमंद सरकारी नौकरी पोर्टल. We provide the latest updates on Sarkari Naukri, Results, and more."}
+            <p className="text-sm text-gray-400">
+              Your trusted partner for the latest government job updates in
+              India.
             </p>
-            <div className="flex space-x-3">
-              {footerLinks.socials.map((social) => (
-                <a key={social.label} href={social.href} aria-label={social.label} target="_blank" rel="noopener noreferrer" className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-800 text-gray-400 hover:bg-primary hover:text-white transition-all">
-                  <social.icon className="w-4 h-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
           <div>
-            <h4 className="font-headline font-bold text-base mb-6 text-gray-200">Quick Links</h4>
-            <ul className="space-y-3">
+            <h4 className="font-headline text-base font-semibold text-gray-300">
+              Quick Links
+            </h4>
+            <ul className="mt-4 space-y-3">
               {footerLinks.quickLinks.map((link) => (
                 <li key={link.name}>
-                  <Link href={link.href} className="text-sm text-gray-400 hover:text-primary transition-colors">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-gray-400 hover:text-primary"
+                  >
                     {link.name}
                   </Link>
                 </li>
@@ -67,40 +65,56 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="font-headline font-bold text-base mb-6 text-gray-200">Company</h4>
-            <ul className="space-y-3">
+            <h4 className="font-headline text-base font-semibold text-gray-300">
+              Resources
+            </h4>
+            <ul className="mt-4 space-y-3">
               {footerLinks.resources.map((link) => (
                 <li key={link.name}>
-                  <Link href={link.href} className="text-sm text-gray-400 hover:text-primary transition-colors">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-gray-400 hover:text-primary"
+                  >
                     {link.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-
           <div>
-            <h4 className="font-headline font-bold text-base mb-6 text-gray-200">Have Questions?</h4>
-            <p className="text-sm text-gray-400 leading-relaxed mb-6">
-              Our team is here to help. For any support or inquiries, feel free to reach out to us.
-            </p>
-            <Button variant="outline" className="w-full font-bold bg-gray-700 border-gray-600 hover:bg-gray-600" asChild>
-              <Link href="/contact">
-                <Send className="w-4 h-4 mr-2" />
-                Contact Support
-              </Link>
-            </Button>
+            <h4 className="font-headline text-base font-semibold text-gray-300">
+              Community
+            </h4>
+            <ul className="mt-4 space-y-3">
+              {footerLinks.community.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-gray-400 hover:text-primary"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        
-        <div className="border-t border-gray-700 py-8 flex flex-col-reverse md:flex-row justify-between items-center gap-6">
-          <p className="text-xs text-gray-500 font-medium text-center md:text-left">
-            © {new Date().getFullYear()} True Jobs India. All Rights Reserved. Not affiliated with any government body.
+
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-700 py-6 sm:flex-row">
+          <p className="text-center text-xs text-gray-500 sm:text-left">
+            © {new Date().getFullYear()} True Jobs India. All rights reserved.
           </p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-             <Link href="/disclaimer" className="text-xs font-medium text-gray-500 hover:text-white">Disclaimer</Link>
-             <Link href="/privacy" className="text-xs font-medium text-gray-500 hover:text-white">Privacy</Link>
-             <Link href="/terms" className="text-xs font-medium text-gray-500 hover:text-white">Terms</Link>
+          <div className="flex items-center gap-4">
+            {footerLinks.socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                aria-label={social.label}
+                className="text-gray-500 hover:text-primary"
+              >
+                <social.icon className="h-5 w-5" />
+              </a>
+            ))}
           </div>
         </div>
       </div>

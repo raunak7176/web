@@ -1,116 +1,103 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { Menu, X, BriefcaseBusiness, Bell, Search, Home } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { cn } from "@/lib/utils"
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Briefcase } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const navLinks = [
-  { label: "Home", labelHi: "होम", href: "/" },
-  { label: "Latest Jobs", labelHi: "नौकरियां", href: "/jobs" },
-  { label: "Admit Card", labelHi: "प्रवेश पत्र", href: "/admit-cards" },
-  { label: "Results", labelHi: "रिजल्ट", href: "/results" },
-  { label: "Syllabus", labelHi: "सिलेबस", href: "/syllabus" },
-]
+  { label: 'Home', href: '/' },
+  { label: 'Latest Jobs', href: '/jobs' },
+  { label: 'Results', href: '/results' },
+  { label: 'Admit Card', href: '/admit-cards' },
+  { label: 'Syllabus', href: '/syllabus' },
+  { label: 'Contact', href: '/contact' },
+];
 
 export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur-lg">
-      <nav
-        className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 lg:px-8"
-        aria-label="Main navigation"
-      >
-        <Link href="/" className="flex items-center gap-2.5" aria-label="True Jobs India - Home">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary shadow-lg shadow-primary/20">
-            <Home className="size-6 text-primary-foreground" />
-          </div>
-          <div>
-            <span className="text-xl font-bold tracking-tight text-foreground">
-              TrueJobs
-            </span>
-            <span className="block text-[10px] font-semibold tracking-widest text-primary/80 -mt-1">
-              INDIA
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 w-full border-b border-primary/20 bg-white/80 backdrop-blur-sm">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2">
+          <Briefcase className="h-8 w-8 text-primary" />
+          <span className="text-2xl font-bold tracking-tight text-foreground">
+            True Jobs India
+          </span>
         </Link>
 
-        <ul className="hidden items-center gap-2 lg:flex" role="menubar">
+        <nav className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => (
-            <li key={link.label} role="none">
-              <Link
-                href={link.href}
-                role="menuitem"
-                className={cn(
-                    "rounded-md px-3 py-2 text-sm font-bold transition-colors",
-                    pathname === link.href ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-primary"
-                )}
-              >
-                {link.label}
-              </Link>
-            </li>
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                'rounded-md px-3 py-2 text-sm font-semibold transition-colors',
+                pathname === link.href
+                  ? 'text-primary'
+                  : 'text-foreground/70 hover:text-primary'
+              )}
+            >
+              {link.label}
+            </Link>
           ))}
-        </ul>
+        </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative text-muted-foreground hover:text-primary"
-            asChild
-          >
-            <Link href="/notifications">
-              <Bell className="size-5" />
-              <span className="absolute right-1.5 top-1.5 flex size-2 rounded-full bg-red-500" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="font-bold">
-            <Link href="/contact">
-              Contact Us
-            </Link>
-          </Button>
-        </div>
-
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-md p-2 text-foreground lg:hidden"
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
-      </nav>
-
-      {mobileOpen && (
-        <div className="border-t border-border bg-white px-4 pb-4 pt-2 lg:hidden" role="dialog">
-          <ul className="flex flex-col gap-1">
-            {navLinks.map((link) => (
-              <li key={link.label} role="none">
+        <Sheet open={isOpen} onOpenChange={setIsOpen}>
+          <SheetTrigger asChild className="lg:hidden">
+            <Button variant="ghost" size="icon">
+              <Menu className="h-6 w-6" />
+              <span className="sr-only">Open Menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-full max-w-sm">
+            <div className="p-4">
+              <div className="mb-8 flex items-center justify-between">
                 <Link
-                  href={link.href}
-                  role="menuitem"
-                  className="flex items-center justify-between rounded-md px-3 py-3 text-base font-bold text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary"
-                  onClick={() => setMobileOpen(false)}
+                  href="/"
+                  className="flex items-center gap-2"
+                  onClick={() => setIsOpen(false)}
                 >
-                  <span>{link.label}</span>
-                  <span className="text-sm text-muted-foreground/70">{link.labelHi}</span>
+                  <Briefcase className="h-7 w-7 text-primary" />
+                  <span className="text-xl font-bold text-foreground">
+                    True Jobs India
+                  </span>
                 </Link>
-              </li>
-            ))}
-             <li role="none">
-                 <Button asChild variant="outline" className="w-full mt-4 font-bold">
-                    <Link href="/contact" onClick={() => setMobileOpen(false)}>
-                        Contact Us
-                    </Link>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsOpen(false)}
+                >
+                  <X className="h-6 w-6" />
+                  <span className="sr-only">Close Menu</span>
                 </Button>
-            </li>
-          </ul>
-        </div>
-      )}
+              </div>
+              <nav className="flex flex-col gap-2">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsOpen(false)}
+                    className={cn(
+                      'rounded-lg px-4 py-3 text-base font-semibold',
+                      pathname === link.href
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-foreground/80 hover:bg-gray-100'
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
     </header>
-  )
+  );
 }
