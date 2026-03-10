@@ -60,7 +60,7 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
             : !jobs || jobs.length === 0 ? <EmptyState /> 
             : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-              {jobs.slice(0,4).map((job) => (
+              {jobs.map((job) => (
                 <JobCard 
                   key={job.id} 
                   job={{
