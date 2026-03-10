@@ -9,6 +9,7 @@ const footerLinks = {
     { name: 'Results', href: '/results' },
     { name: 'Admit Card', href: '/admit-cards' },
     { name: 'Syllabus', href: '/syllabus' },
+    { name: 'Scholarships', href: '/scholarships' },
   ],
   resources: [
     { name: 'About Us', href: '/about' },

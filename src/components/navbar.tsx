@@ -14,6 +14,7 @@ const navLinks = [
   { label: 'Results', href: '/results' },
   { label: 'Admit Card', href: '/admit-cards' },
   { label: 'Syllabus', href: '/syllabus' },
+  { label: 'Scholarships', href: '/scholarships' },
   { label: 'Contact', href: '/contact' },
 ];
 
