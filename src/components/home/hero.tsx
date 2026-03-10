@@ -18,10 +18,10 @@ export function HeroSection() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Find Latest Government Jobs in India
+            Find Latest Government Jobs
           </h1>
           <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Get fast updates on government jobs, results, admit cards and exams.
+            Search jobs, results, admit cards and exam updates.
           </p>
         </div>
 
@@ -38,7 +38,7 @@ export function HeroSection() {
                 <Input
                   id="job-search"
                   name="job-search"
-                  placeholder="Search job title"
+                  placeholder="Search job title, exam, department..."
                   className="h-12 border-0 pl-10 ring-0 focus-visible:ring-transparent"
                 />
               </div>
@@ -73,24 +73,6 @@ export function HeroSection() {
               </Button>
             </div>
           </form>
-        </div>
-        <div className="mt-8 flex justify-center gap-4">
-          <Button size="lg" asChild>
-            <a href="#latest-jobs">Browse Latest Jobs</a>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <a href="#latest-results">Check Results</a>
-          </Button>
-        </div>
-        <div className="relative mt-16 h-64 sm:h-80 lg:mt-24 lg:h-96">
-          <Image
-            src="https://picsum.photos/seed/gov-building/1200/400"
-            alt="Government building illustration"
-            layout="fill"
-            objectFit="contain"
-            className="opacity-20"
-            data-ai-hint="government building illustration"
-          />
         </div>
       </div>
     </section>
