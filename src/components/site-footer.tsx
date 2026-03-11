@@ -18,6 +18,7 @@ const footerLinks = {
     { name: 'Help Center', href: '/help' },
     { name: 'Privacy Policy', href: '/privacy' },
     { name: 'Disclaimer', href: '/disclaimer' },
+    { name: 'Sitemap', href: '/sitemap.xml' },
   ],
   community: [
     { name: 'Telegram Channel', href: '#' },
@@ -77,6 +78,7 @@ export function SiteFooter() {
                   <Link
                     href={link.href}
                     className="text-sm text-gray-400 hover:text-primary"
+                    target={link.href.endsWith('.xml') ? '_blank' : undefined}
                   >
                     {link.name}
                   </Link>
