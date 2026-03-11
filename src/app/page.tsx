@@ -1,5 +1,4 @@
 'use client';
-import { HeroSection } from "@/components/home/hero";
 import { JobCategories } from "@/components/home/job-categories";
 import { LatestJobs } from "@/components/home/latest-jobs";
 import { LatestResults } from "@/components/home/latest-results";
@@ -8,6 +7,7 @@ import { WhyChooseUs } from "@/components/home/why-choose-us";
 import { ImportantUpdates } from "@/components/home/important-updates";
 import { JobAlert } from "@/components/home/job-alert";
 import { WebsiteStats } from "@/components/home/website-stats";
+import { FaqSection } from "@/components/home/faq-section";
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
@@ -61,7 +61,6 @@ export default function Home() {
 
   return (
     <>
-      <HeroSection />
       <JobCategories />
       <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
       <LatestResults results={results} isLoading={resultsLoading} />
@@ -74,6 +73,7 @@ export default function Home() {
         departmentsCount={300}
       />
       <JobAlert />
+      <FaqSection />
     </>
   );
 }

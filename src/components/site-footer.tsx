@@ -15,6 +15,7 @@ const footerLinks = {
   resources: [
     { name: 'About Us', href: '/about' },
     { name: 'Contact', href: '/contact' },
+    { name: 'Help Center', href: '/help' },
     { name: 'Privacy Policy', href: '/privacy' },
     { name: 'Disclaimer', href: '/disclaimer' },
   ],

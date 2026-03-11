@@ -33,7 +33,7 @@ export default function HelpCenterPage() {
                 <AccordionTrigger className="text-left font-bold text-gray-900 hover:text-primary transition-colors">
                   {item.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-gray-500 text-base leading-relaxed">
+                <AccordionContent className="text-gray-600 text-base leading-relaxed">
                   {item.a}
                 </AccordionContent>
               </AccordionItem>
