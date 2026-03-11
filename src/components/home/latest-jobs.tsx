@@ -13,26 +13,6 @@ interface LatestJobsProps {
 }
 
 export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
-  if (isLoading) {
-    return (
-      <section id="latest-jobs" className="bg-slate-50 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Latest Government Jobs
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              Explore the most recent job openings from various government departments.
-            </p>
-          </div>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section id="latest-jobs" className="bg-slate-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -44,17 +24,31 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
             Explore the most recent job openings from various government departments.
           </p>
         </div>
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {jobs && jobs.map((job) => (
-             <JobCard 
-                key={job.id} 
-                job={{
-                  ...job,
-                  isNew: isJobNew(job.postedDate),
-                }} 
-              />
-          ))}
+        
+        <div className="mt-12">
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
+            </div>
+          ) : !jobs || jobs.length === 0 ? (
+            <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">
+              No recent jobs available. Please check back later.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {jobs.map((job) => (
+                <JobCard 
+                    key={job.id} 
+                    job={{
+                    ...job,
+                    isNew: isJobNew(job.postedDate),
+                    }} 
+                />
+              ))}
+            </div>
+          )}
         </div>
+
         <div className="mt-12 text-center">
           <Button size="lg" variant="outline" asChild>
             <Link href="/jobs">
