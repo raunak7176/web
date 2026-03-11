@@ -1,4 +1,5 @@
 'use client';
+import { HeroSearch } from "@/components/hero-search";
 import { JobCategories } from "@/components/home/job-categories";
 import { LatestJobs } from "@/components/home/latest-jobs";
 import { LatestResults } from "@/components/home/latest-results";
@@ -61,13 +62,14 @@ export default function Home() {
 
   return (
     <>
+      <HeroSearch />
       <JobCategories />
       <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
       <LatestResults results={results} isLoading={resultsLoading} />
       <AdmitCards admitCards={admitCards} isLoading={admitCardsLoading} />
       <WhyChooseUs />
       <ImportantUpdates updates={updates} isLoading={updatesLoading} />
-      <WebsiteStats 
+       <WebsiteStats 
         jobsCount={15000}
         studentsCount={50000}
         departmentsCount={300}

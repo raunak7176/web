@@ -106,3 +106,11 @@ export interface PortalItem {
   organization?: string
   location?: string
 }
+
+export type SearchResult = {
+  id: string;
+  title: string;
+  url: string;
+  category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Scholarship';
+  date: string;
+};
