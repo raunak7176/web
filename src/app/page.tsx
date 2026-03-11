@@ -62,13 +62,17 @@ export default function Home() {
   return (
     <>
       <HeroSection />
-      <WebsiteStats />
       <JobCategories />
       <LatestJobs jobs={sortedJobs} isLoading={jobsLoading} isJobNew={isJobNew} />
       <LatestResults results={results} isLoading={resultsLoading} />
       <AdmitCards admitCards={admitCards} isLoading={admitCardsLoading} />
       <WhyChooseUs />
       <ImportantUpdates updates={updates} isLoading={updatesLoading} />
+      <WebsiteStats 
+        jobsCount={15000}
+        studentsCount={50000}
+        departmentsCount={300}
+      />
       <JobAlert />
     </>
   );
