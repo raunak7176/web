@@ -1,13 +1,6 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  List,
-  KeyRound,
-  CalendarDays,
-  Bell,
-  ChevronRight,
-  Link as LinkIcon,
-} from 'lucide-react';
+import { List } from 'lucide-react';
 import Link from 'next/link';
 import { BreakingNews } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
@@ -16,14 +9,6 @@ interface ImportantUpdatesProps {
   updates: BreakingNews[] | null;
   isLoading: boolean;
 }
-
-const getIcon = (title: string) => {
-  const lowerTitle = title.toLowerCase();
-  if (lowerTitle.includes('key')) return KeyRound;
-  if (lowerTitle.includes('date') || lowerTitle.includes('schedule')) return CalendarDays;
-  if (lowerTitle.includes('notification') || lowerTitle.includes('released')) return Bell;
-  return LinkIcon;
-};
 
 export function ImportantUpdates({ updates, isLoading }: ImportantUpdatesProps) {
   if (isLoading) {
@@ -68,26 +53,21 @@ export function ImportantUpdates({ updates, isLoading }: ImportantUpdatesProps) 
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y">
-                {updates && updates.map((update) => {
-                  const Icon = getIcon(update.title);
-                  return (
-                    <li key={update.id}>
-                      <a
-                        href={update.url || '/notifications'}
-                        target={update.url ? '_blank' : '_self'}
-                        rel="noopener noreferrer"
-                        className="group flex items-center justify-between p-4 transition-colors hover:bg-gray-50"
-                      >
-                        <div className="flex items-center gap-4">
-                          <Icon className="h-5 w-5 text-primary" />
-                          <span className="font-medium">{update.title}</span>
-                        </div>
-                        <ChevronRight className="h-5 w-5 text-gray-400 transition-transform group-hover:translate-x-1" />
-                      </a>
-                    </li>
-                  )
-                })}
+              <ul className="divide-y divide-gray-100">
+                {updates && updates.map((update) => (
+                  <li key={update.id}>
+                    <Link
+                      href={update.url || '/notifications'}
+                      target={update.url ? '_blank' : '_self'}
+                      rel={update.url ? 'noopener noreferrer' : ''}
+                      className="group block p-4 transition-colors hover:bg-gray-50"
+                    >
+                      <span className="font-medium text-foreground/80 group-hover:text-primary">
+                        {update.title}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </CardContent>
           </Card>
