@@ -1,7 +1,7 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,10 +15,15 @@ export default function JobsPage() {
   const db = useFirestore();
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'jobs'));
   }, [db]);
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
+
+  const sortedJobs = useMemo(() => {
+    if (!jobs) return [];
+    return [...jobs].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  }, [jobs]);
 
   const isJobNew = (postedDate: string) => {
     try {
@@ -70,9 +75,9 @@ export default function JobsPage() {
               <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
-        ) : jobs && jobs.length > 0 ? (
+        ) : sortedJobs && sortedJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {jobs.map((job) => (
+            {sortedJobs.map((job) => (
               <JobCard 
                 key={job.id} 
                 job={{

@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
+import { useMemo } from 'react';
 import { BreakingNews } from '@/lib/types';
 import { Bell } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,12 +13,17 @@ export function NewsTicker() {
   const db = useFirestore();
   const newsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(10));
+    return query(collection(db, 'breaking_news'), limit(10));
   }, [db]);
 
   const { data: news, isLoading } = useCollection<BreakingNews>(newsQuery);
+
+  const sortedNews = useMemo(() => {
+    if (!news) return [];
+    return [...news].sort((a,b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+  }, [news]);
   
-  const displayNews = news && news.length > 0 ? news : [
+  const displayNews = sortedNews && sortedNews.length > 0 ? sortedNews : [
     { id: '1', title: '🔥 Breaking: Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: '' }
   ];
 

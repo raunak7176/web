@@ -6,7 +6,8 @@ import { RaiseObjectionSection } from '@/components/answer-keys/raise-objection-
 import { PreviousAnswerKeys } from '@/components/answer-keys/previous-answer-keys'
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
-import { collection, query, orderBy } from 'firebase/firestore'
+import { collection, query } from 'firebase/firestore'
+import { useMemo } from 'react'
 
 import { AnswerKey } from '@/lib/types'
 import { PortalCard } from '@/components/PortalCard'
@@ -19,12 +20,16 @@ export default function AnswerKeysPage() {
   const keysQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(
-      collection(db, 'answer_keys'),
-      orderBy('postedDate', 'desc')
+      collection(db, 'answer_keys')
     )
   }, [db])
 
   const { data: keys, isLoading } = useCollection<AnswerKey>(keysQuery)
+
+  const sortedKeys = useMemo(() => {
+    if (!keys) return [];
+    return [...keys].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  }, [keys]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -42,11 +47,11 @@ export default function AnswerKeysPage() {
                 <Skeleton key={i} className="h-48 rounded-2xl" />
               ))}
             </div>
-          ) : keys && keys.length > 0 ? (
+          ) : sortedKeys && sortedKeys.length > 0 ? (
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-              {keys.map((key) => (
+              {sortedKeys.map((key) => (
                 <PortalCard
                   key={key.id}
                   item={{

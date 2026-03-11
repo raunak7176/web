@@ -1,7 +1,8 @@
 'use client'
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
-import { collection, query, orderBy, limit } from 'firebase/firestore'
+import { collection, query, limit } from 'firebase/firestore'
+import { useMemo } from 'react'
 import { BreakingNews } from '@/lib/types'
 
 import { Bell, Clock, ExternalLink } from 'lucide-react'
@@ -20,13 +21,17 @@ export default function NotificationsPage() {
 
     return query(
       collection(db, 'breaking_news'),
-      orderBy('publicationDate', 'desc'),
       limit(50)
     )
 
   }, [db])
 
   const { data: news, isLoading } = useCollection<BreakingNews>(newsQuery)
+
+  const sortedNews = useMemo(() => {
+    if (!news) return [];
+    return [...news].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+  }, [news]);
 
   return (
 
@@ -64,11 +69,11 @@ export default function NotificationsPage() {
             ))}
           </div>
 
-        ) : news && news.length > 0 ? (
+        ) : sortedNews && sortedNews.length > 0 ? (
 
           <div className="space-y-4">
 
-            {news.map((item) => (
+            {sortedNews.map((item) => (
 
               <div
                 key={item.id}

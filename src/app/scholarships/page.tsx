@@ -1,7 +1,8 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
+import { useMemo } from 'react';
 import { Scholarship } from '@/lib/types';
 import { PortalCard } from '@/components/PortalCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,10 +12,15 @@ export default function ScholarshipsPage() {
   const db = useFirestore();
   const scholarQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'scholarships'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'scholarships'));
   }, [db]);
 
   const { data: scholarships, isLoading } = useCollection<Scholarship>(scholarQuery);
+
+  const sortedScholarships = useMemo(() => {
+    if (!scholarships) return [];
+    return [...scholarships].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  }, [scholarships]);
 
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
@@ -35,9 +41,9 @@ export default function ScholarshipsPage() {
               <Skeleton key={i} className="h-48 rounded-2xl" />
             ))}
           </div>
-        ) : scholarships && scholarships.length > 0 ? (
+        ) : sortedScholarships && sortedScholarships.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {scholarships.map((sch) => (
+            {sortedScholarships.map((sch) => (
               <PortalCard 
                 key={sch.id} 
                 item={{

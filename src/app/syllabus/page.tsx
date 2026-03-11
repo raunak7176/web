@@ -1,13 +1,13 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { Syllabus } from '@/lib/types';
 import { PortalCard } from '@/components/PortalCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BookOpen, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 export default function SyllabusPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -15,15 +15,20 @@ export default function SyllabusPage() {
   
   const syllabiQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'syllabus'), orderBy('postedDate', 'desc'));
+    return query(collection(db, 'syllabus'));
   }, [db]);
 
   const { data: syllabi, isLoading } = useCollection<Syllabus>(syllabiQuery);
 
-  const filteredSyllabi = syllabi?.filter(item => 
-    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.examName.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredAndSortedSyllabi = useMemo(() => {
+    if (!syllabi) return [];
+    const filtered = syllabi.filter(item => 
+        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.examName.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    return filtered.sort((a,b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  },[syllabi, searchTerm]);
+
 
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
@@ -56,9 +61,9 @@ export default function SyllabusPage() {
               <Skeleton key={i} className="h-48 rounded-2xl" />
             ))}
           </div>
-        ) : filteredSyllabi && filteredSyllabi.length > 0 ? (
+        ) : filteredAndSortedSyllabi && filteredAndSortedSyllabi.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredSyllabi.map((syl) => (
+            {filteredAndSortedSyllabi.map((syl) => (
               <PortalCard 
                 key={syl.id} 
                 item={{

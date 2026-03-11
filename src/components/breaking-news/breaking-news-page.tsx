@@ -1,7 +1,8 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
+import { useMemo } from 'react';
 import { BreakingNews } from '@/lib/types';
 import { Bell, Clock, ExternalLink } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -12,10 +13,15 @@ export function BreakingNewsPage() {
   const db = useFirestore();
   const newsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(50));
+    return query(collection(db, 'breaking_news'), limit(50));
   }, [db]);
 
   const { data: news, isLoading } = useCollection<BreakingNews>(newsQuery);
+
+  const sortedNews = useMemo(() => {
+    if (!news) return [];
+    return [...news].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+  }, [news]);
 
   const formatDate = (dateString: string) => {
     try {
@@ -48,9 +54,9 @@ export function BreakingNewsPage() {
               <Skeleton key={i} className="h-24 rounded-2xl" />
             ))}
           </div>
-        ) : news && news.length > 0 ? (
+        ) : sortedNews && sortedNews.length > 0 ? (
           <div className="space-y-4">
-            {news.map((item) => (
+            {sortedNews.map((item) => (
               <div key={item.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
                 <div className="bg-red-50 p-3 rounded-xl shrink-0 mt-1">
                   <Bell className="w-5 h-5 text-red-600" />

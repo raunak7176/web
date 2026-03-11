@@ -1,8 +1,8 @@
 'use client'
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
-import { collection, query, orderBy } from 'firebase/firestore'
-
+import { collection, query } from 'firebase/firestore'
+import { useMemo } from 'react'
 import { JobResult } from '@/lib/types'
 import { PortalCard } from '@/components/PortalCard'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -17,12 +17,16 @@ export default function ResultsPage() {
     if (!db) return null
 
     return query(
-      collection(db, 'results'),
-      orderBy('postedDate', 'desc')
+      collection(db, 'results')
     )
   }, [db])
 
   const { data: results, isLoading } = useCollection<JobResult>(resultsQuery)
+
+  const sortedResults = useMemo(() => {
+    if (!results) return [];
+    return [...results].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  }, [results]);
 
   return (
 
@@ -62,11 +66,11 @@ export default function ResultsPage() {
 
           </div>
 
-        ) : results && results.length > 0 ? (
+        ) : sortedResults && sortedResults.length > 0 ? (
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-            {results.map((res) => (
+            {sortedResults.map((res) => (
 
               <PortalCard
                 key={res.id}

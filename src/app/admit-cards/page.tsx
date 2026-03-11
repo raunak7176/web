@@ -1,7 +1,8 @@
 'use client'
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
-import { collection, query, orderBy } from 'firebase/firestore'
+import { collection, query } from 'firebase/firestore'
+import { useMemo } from 'react'
 import { AdmitCard } from '@/lib/types'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CreditCard } from 'lucide-react'
@@ -13,10 +14,15 @@ export default function AdmitCardsPage() {
 
   const cardsQuery = useMemoFirebase(() => {
     if (!db) return null
-    return query(collection(db, 'admit_cards'), orderBy('postedDate', 'desc'))
+    return query(collection(db, 'admit_cards'))
   }, [db])
 
   const { data: cards, isLoading } = useCollection<AdmitCard>(cardsQuery)
+
+  const sortedCards = useMemo(() => {
+    if (!cards) return [];
+    return [...cards].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+  }, [cards]);
 
   return (
     <main className="min-h-screen bg-gray-50 py-12">
@@ -46,9 +52,9 @@ export default function AdmitCardsPage() {
         )}
 
         {/* Cards */}
-        {!isLoading && cards && cards.length > 0 && (
+        {!isLoading && sortedCards && sortedCards.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cards.map((card) => (
+            {sortedCards.map((card) => (
               <PortalCard
                 key={card.id}
                 item={{
@@ -65,7 +71,7 @@ export default function AdmitCardsPage() {
         )}
 
         {/* Empty */}
-        {!isLoading && (!cards || cards.length === 0) && (
+        {!isLoading && (!sortedCards || sortedCards.length === 0) && (
           <div className="text-center py-20 border border-dashed rounded-xl bg-white">
             <p className="text-muted-foreground">
               No admit card updates available right now.
