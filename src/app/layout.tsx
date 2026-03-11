@@ -29,6 +29,9 @@ export const metadata: Metadata = {
     "True Jobs India - India's most trusted government job portal. 50,000+ active sarkari naukri listings, admit cards, results & exam updates. 100% free for all students.",
   keywords:
     'sarkari naukri, government jobs, ssc, railway, upsc, banking jobs, state government jobs, admit card, result',
+  verification: {
+    google: 'nPgGrRbCJkb9AJDOukPE95jOdtQo_m43siCYeLDkQ1Q',
+  },
 };
 
 export const viewport: Viewport = {
