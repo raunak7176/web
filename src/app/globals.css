@@ -79,6 +79,10 @@
   body {
     @apply bg-background text-foreground;
   }
+  html:not(.dark):not(.warm) body {
+    background-image: linear-gradient(to bottom, #fffaf0, #f8fafc, #f6fcf9);
+    background-repeat: no-repeat;
+  }
   h1,
   h2,
   h3,
