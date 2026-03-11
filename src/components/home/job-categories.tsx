@@ -11,65 +11,64 @@ import {
   Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 const categories = [
   {
-    name: 'SSC Jobs',
+    name: 'SSC',
     icon: Building,
     href: '/category/ssc',
-    color: 'text-blue-500',
-    bgColor: 'bg-blue-50',
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-100',
   },
   {
-    name: 'Railway Jobs',
+    name: 'Railway',
     icon: Train,
     href: '/category/railway',
-    color: 'text-orange-500',
-    bgColor: 'bg-orange-50',
+    color: 'text-orange-600',
+    bgColor: 'bg-orange-100',
   },
   {
-    name: 'Bank Jobs',
+    name: 'Banking',
     icon: Landmark,
-    href: '/category/bank',
-    color: 'text-purple-500',
-    bgColor: 'bg-purple-50',
+    href: '/category/banking',
+    color: 'text-purple-600',
+    bgColor: 'bg-purple-100',
   },
   {
-    name: 'Defence Jobs',
+    name: 'Defence',
     icon: Shield,
     href: '/category/defence',
-    color: 'text-red-500',
-    bgColor: 'bg-red-50',
+    color: 'text-red-600',
+    bgColor: 'bg-red-100',
   },
   {
-    name: 'Police Jobs',
+    name: 'Police',
     icon: UserRound,
     href: '/category/police',
-    color: 'text-cyan-500',
-    bgColor: 'bg-cyan-50',
+    color: 'text-cyan-600',
+    bgColor: 'bg-cyan-100',
   },
   {
-    name: 'State Govt Jobs',
+    name: 'State Govt',
     icon: MapPin,
-    href: '/category/state',
-    color: 'text-indigo-500',
-    bgColor: 'bg-indigo-50',
+    href: '/category/state-govt',
+    color: 'text-indigo-600',
+    bgColor: 'bg-indigo-100',
   },
   {
-    name: 'Teaching Jobs',
+    name: 'Teaching',
     icon: BookUser,
     href: '/category/teaching',
-    color: 'text-pink-500',
-    bgColor: 'bg-pink-50',
+    color: 'text-pink-600',
+    bgColor: 'bg-pink-100',
   },
   {
-    name: 'Engineering Jobs',
+    name: 'Engineering',
     icon: Wrench,
     href: '/category/engineering',
-    color: 'text-gray-500',
-    bgColor: 'bg-gray-50',
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-100',
   },
 ];
 
@@ -79,32 +78,30 @@ export function JobCategories() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Browse Job Categories
+            Browse by Category
           </h2>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">
             Find jobs in your preferred government sector.
           </p>
         </div>
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:gap-6">
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
           {categories.map((category) => (
-            <Link key={category.name} href={category.href} className="group">
-              <Card className="h-full transition-all duration-300 hover:border-secondary hover:shadow-lg">
-                <CardContent className="flex flex-col items-center p-6 text-center">
-                  <div
-                    className={cn(
-                      'mb-4 flex h-16 w-16 items-center justify-center rounded-full',
-                      category.bgColor
-                    )}
-                  >
-                    <category.icon
-                      className={cn('h-8 w-8', category.color)}
-                    />
-                  </div>
-                  <h3 className="font-semibold text-foreground">
-                    {category.name}
-                  </h3>
-                </CardContent>
-              </Card>
+            <Link 
+              key={category.name} 
+              href={category.href} 
+              className="group flex flex-col items-center justify-center gap-2 rounded-xl border bg-white p-4 text-center transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-primary"
+            >
+              <div
+                className={cn(
+                  'flex h-12 w-12 items-center justify-center rounded-full',
+                  category.bgColor
+                )}
+              >
+                <category.icon className={cn('h-6 w-6', category.color)} />
+              </div>
+              <h3 className="text-sm font-semibold text-foreground">
+                {category.name}
+              </h3>
             </Link>
           ))}
         </div>
