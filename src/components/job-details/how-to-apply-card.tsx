@@ -20,7 +20,9 @@ const defaultSteps = [
 ]
 
 export function HowToApplyCard({ job }: HowToApplyCardProps) {
-  const steps = job.howToApply && job.howToApply.length > 0 ? job.howToApply : defaultSteps;
+  const steps = job.howToApply && (Array.isArray(job.howToApply) ? job.howToApply.length > 0 : (job.howToApply as string).trim() !== '') 
+    ? job.howToApply 
+    : defaultSteps;
 
   return (
     <Card>
@@ -28,11 +30,17 @@ export function HowToApplyCard({ job }: HowToApplyCardProps) {
         <CardTitle className="text-2xl font-bold">How to Apply</CardTitle>
       </CardHeader>
       <CardContent>
-        <ol className="space-y-3 list-decimal list-inside text-muted-foreground">
-          {steps.map((step, index) => (
-            <li key={index}>{step}</li>
-          ))}
-        </ol>
+        {Array.isArray(steps) ? (
+          <ol className="space-y-3 list-decimal list-inside text-muted-foreground">
+            {steps.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+        ) : typeof steps === 'string' ? (
+          <p className="text-muted-foreground whitespace-pre-wrap">{steps}</p>
+        ) : (
+           <p className="text-muted-foreground italic">No instructions available.</p>
+        )}
         <Button asChild size="lg" className="mt-6 bg-secondary text-secondary-foreground hover:bg-secondary/90">
           <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">Apply Online</a>
         </Button>
