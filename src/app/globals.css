@@ -80,7 +80,7 @@
     @apply bg-background text-foreground;
   }
   html:not(.dark):not(.warm) body {
-    background-image: linear-gradient(to bottom, #fffaf0, #f8fafc, #f6fcf9);
+    background: linear-gradient(to bottom, #FFF4E6, #FFFFFF, #F0FFF0);
     background-repeat: no-repeat;
   }
   h1,
