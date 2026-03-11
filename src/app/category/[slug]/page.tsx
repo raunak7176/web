@@ -1,8 +1,9 @@
 'use client';
 
 import { useParams } from 'next/navigation';
+import { useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/JobCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,18 +23,30 @@ export default function CategoryFilterPage() {
       'banking': 'Banking',
       'defence': 'Defence',
       'police': 'Police',
-      'state-govt': 'State Govt'
+      'state-govt': 'State Govt',
+      'teaching': 'Teaching',
+      'engineering': 'Engineering',
     };
     const targetCat = categoryMap[slug] || slug;
     
     return query(
       collection(db, 'jobs'), 
-      where('category', '==', targetCat),
-      orderBy('postedDate', 'desc')
+      where('category', '==', targetCat)
     );
   }, [db, slug]);
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(catQuery);
+
+  const sortedJobs = useMemo(() => {
+    if (!jobs) return [];
+    return [...jobs].sort((a, b) => {
+      try {
+        return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+      } catch (e) {
+        return 0;
+      }
+    });
+  }, [jobs]);
 
   const isJobNew = (postedDate: string) => {
     try {
@@ -56,7 +69,7 @@ export default function CategoryFilterPage() {
           </div>
           <div>
             <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight capitalize">
-              {slug.replace('-', ' ')} Vacancies
+              {slug.replace(/-/g, ' ')} Vacancies
             </h1>
             <p className="text-gray-500 font-medium">Filtered results for your selected category</p>
           </div>
@@ -68,9 +81,9 @@ export default function CategoryFilterPage() {
               <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
-        ) : jobs && jobs.length > 0 ? (
+        ) : sortedJobs && sortedJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {jobs.map((job) => (
+            {sortedJobs.map((job) => (
               <JobCard 
                 key={job.id} 
                 job={{
