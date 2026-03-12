@@ -70,7 +70,9 @@ export default function JobDetailPage() {
       setRelatedJobs(jobs);
     };
 
-    fetchRelatedJobs();
+    if (job) {
+      fetchRelatedJobs();
+    }
   }, [db, job]);
 
 
@@ -116,8 +118,8 @@ export default function JobDetailPage() {
           <div className="space-y-8">
             <ImportantDatesCard job={job} />
             <EligibilityCard job={job} />
-            {job.vacancyDetails && <VacancyDetailsCard job={job} />}
-            {job.selectionProcess && <SelectionProcessCard job={job} />}
+            {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
+            {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
             <HowToApplyCard job={job} />
             <ImportantLinksCard job={job} />
           </div>

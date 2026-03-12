@@ -18,7 +18,7 @@ interface JobHeaderProps {
 
 export function JobHeader({ job }: JobHeaderProps) {
   return (
-    <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8 mb-8">
+    <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
           <Badge className="mb-3">{job.category}</Badge>

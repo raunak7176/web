@@ -13,8 +13,6 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
   const dates = [
     { label: "Application Start", date: job.applicationStartDate },
     { label: "Last Date to Apply", date: job.applicationEndDate, highlight: true },
-    { label: "Admit Card Release", date: undefined }, // Placeholder for future data
-    { label: "Exam Date", date: undefined }, // Placeholder for future data
   ].filter(item => item.date);
 
   return (

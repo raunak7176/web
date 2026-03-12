@@ -42,9 +42,11 @@ export function EligibilityCard({ job }: EligibilityCardProps) {
               <p>Minimum Age: <span className="font-bold text-foreground">{job.ageLimit.min} Years</span></p>
               <p>Maximum Age: <span className="font-bold text-foreground">{job.ageLimit.max} Years</span></p>
             </div>
-            <p className="text-xs text-muted-foreground/70 mt-2">
-              Age relaxation as per government rules. {job.ageLimit.relaxation}
-            </p>
+            {job.ageLimit.relaxation &&
+              <p className="text-xs text-muted-foreground/70 mt-2">
+                Age relaxation as per government rules. {job.ageLimit.relaxation}
+              </p>
+            }
           </div>
         )}
 

@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { LinkIcon, ExternalLink } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import type { JobPosting } from "@/lib/types"
 
 interface ImportantLinksCardProps {
@@ -26,11 +26,13 @@ export function ImportantLinksCard({ job }: ImportantLinksCardProps) {
             Download Notification <ExternalLink className="w-4 h-4 ml-2"/>
           </a>
         </Button>
-        <Button variant="outline" size="lg" className="h-auto py-4" asChild>
-          <a href="#" target="_blank" rel="noopener noreferrer">
-            Official Website <ExternalLink className="w-4 h-4 ml-2"/>
-          </a>
-        </Button>
+        {job.syllabusUrl && 
+          <Button variant="outline" size="lg" className="h-auto py-4" asChild>
+            <a href={job.syllabusUrl} target="_blank" rel="noopener noreferrer">
+              Download Syllabus <ExternalLink className="w-4 h-4 ml-2"/>
+            </a>
+          </Button>
+        }
       </CardContent>
     </Card>
   )

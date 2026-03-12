@@ -9,6 +9,12 @@ interface SelectionProcessCardProps {
 }
 
 export function SelectionProcessCard({ job }: SelectionProcessCardProps) {
+  const process = job.selectionProcess || [];
+
+  if (process.length === 0) {
+    return null;
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -16,12 +22,12 @@ export function SelectionProcessCard({ job }: SelectionProcessCardProps) {
       </CardHeader>
       <CardContent>
         <ul className="space-y-4">
-          {job.selectionProcess?.map((step, index) => (
+          {process.map((step, index) => (
             <li key={index} className="flex items-start gap-4">
               <div className="mt-1 flex-shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-secondary" />
+                <CheckCircle2 className="w-5 h-5 text-success" />
               </div>
-              <p className="font-medium">{step}</p>
+              <p className="font-medium text-muted-foreground">{step}</p>
             </li>
           ))}
         </ul>

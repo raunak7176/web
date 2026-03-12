@@ -9,30 +9,36 @@ interface VacancyDetailsCardProps {
 }
 
 export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
+  if (!job.vacancyDetails || job.vacancyDetails.length === 0) {
+    return null;
+  }
+  
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-2xl font-bold">Vacancy Details</CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Post Name</TableHead>
-              <TableHead>Total Posts</TableHead>
-              <TableHead>Eligibility</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {job.vacancyDetails?.map((vacancy, index) => (
-              <TableRow key={index}>
-                <TableCell className="font-medium">{vacancy.postName}</TableCell>
-                <TableCell>{vacancy.totalPosts}</TableCell>
-                <TableCell>{vacancy.eligibility}</TableCell>
+        <div className="w-full overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Post Name</TableHead>
+                <TableHead className="text-center">Total Posts</TableHead>
+                <TableHead>Eligibility</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {job.vacancyDetails?.map((vacancy, index) => (
+                <TableRow key={index}>
+                  <TableCell className="font-medium">{vacancy.postName}</TableCell>
+                  <TableCell className="text-center">{vacancy.totalPosts}</TableCell>
+                  <TableCell>{vacancy.eligibility}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   )

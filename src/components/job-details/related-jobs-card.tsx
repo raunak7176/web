@@ -26,7 +26,7 @@ export function RelatedJobsCard({ relatedJobs }: RelatedJobsCardProps) {
       <CardContent className="space-y-4">
         {relatedJobs.map((job) => (
           <div key={job.id} className="p-3 rounded-lg border hover:bg-slate-50">
-            <h4 className="font-semibold text-sm mb-1">{job.title}</h4>
+            <h4 className="font-semibold text-sm mb-1 line-clamp-2">{job.title}</h4>
             <div className="flex justify-between items-center text-xs">
               <p className="text-muted-foreground">Last Date: {new Date(job.applicationEndDate).toLocaleDateString('en-IN')}</p>
               <Button variant="link" size="sm" asChild className="h-auto p-0 text-primary">

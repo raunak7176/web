@@ -12,7 +12,7 @@ interface JobSidebarProps {
 
 export function JobSidebar({ job, relatedJobs }: JobSidebarProps) {
   return (
-    <aside className="space-y-8">
+    <aside className="space-y-8 lg:sticky lg:top-24">
       <JobSummaryCard job={job} />
       <ShareJobCard />
       <RelatedJobsCard relatedJobs={relatedJobs} />
