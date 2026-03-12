@@ -9,6 +9,15 @@ interface JobSummaryCardProps {
 }
 
 export function JobSummaryCard({ job }: JobSummaryCardProps) {
+    const formatDate = (dateString?: string) => {
+    if (!dateString) return 'Notified Soon';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return 'Notified Soon';
+    }
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -28,7 +37,7 @@ export function JobSummaryCard({ job }: JobSummaryCardProps) {
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">Last Date</span>
-          <span className="font-bold text-destructive">{new Date(job.applicationEndDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+          <span className="font-bold text-destructive">{formatDate(job.applicationEndDate)}</span>
         </div>
          <div className="flex justify-between">
           <span className="text-muted-foreground">Qualification</span>

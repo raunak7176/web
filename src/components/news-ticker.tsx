@@ -2,14 +2,14 @@
 
 import React from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, limit } from 'firebase/firestore';
+import { collection, query, limit, orderBy } from 'firebase/firestore';
 import { useMemo } from 'react';
-import { BreakingNews } from '@/lib/types';
+import { BreakingNews, JobPosting } from '@/lib/types';
 import { Bell } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 
-const getNewsItemLink = (item: BreakingNews): string => {
+const getNewsItemLink = (item: Partial<BreakingNews>): string => {
   if (item.relatedEntityType && item.relatedEntityId) {
     return `/${item.relatedEntityType}/${item.relatedEntityId}`;
   }
@@ -26,23 +26,53 @@ const isExternalLink = (link: string) => {
 
 export function NewsTicker() {
   const db = useFirestore();
+
   const newsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'breaking_news'), limit(10));
+    return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(5));
   }, [db]);
 
-  const { data: news, isLoading } = useCollection<BreakingNews>(newsQuery);
+  const jobsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(5));
+  }, [db]);
 
-  const sortedNews = useMemo(() => {
-    if (!news) return [];
-    return [...news].sort((a,b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
-  }, [news]);
+  const { data: news, isLoading: newsLoading } = useCollection<BreakingNews>(newsQuery);
+  const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
+
+
+  const displayNews = useMemo(() => {
+    if (newsLoading || jobsLoading) return [];
+    
+    const combined = [];
+
+    if (news) {
+      combined.push(...news);
+    }
+
+    if (jobs) {
+      const formattedJobs = jobs.map(job => ({
+        id: job.id,
+        title: job.title,
+        publicationDate: job.postedDate,
+        relatedEntityType: 'jobs' as const,
+        relatedEntityId: job.id,
+        content: ''
+      }));
+      combined.push(...formattedJobs);
+    }
+
+    if (combined.length === 0) {
+       return [
+        { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: new Date().toISOString() }
+      ];
+    }
+    
+    return combined.sort((a,b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+
+  }, [news, jobs, newsLoading, jobsLoading]);
   
-  const displayNews = sortedNews && sortedNews.length > 0 ? sortedNews : [
-    { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: new Date().toISOString() }
-  ];
-
-  const isNew = (publicationDate: string) => {
+  const isNew = (publicationDate?: string) => {
     if (!publicationDate) return false;
     try {
       const postDate = new Date(publicationDate);
@@ -55,7 +85,7 @@ export function NewsTicker() {
     }
   };
 
-  if (isLoading) {
+  if (newsLoading || jobsLoading) {
     return (
       <div className="relative flex items-center overflow-hidden bg-urgent h-10">
         <div className="z-10 flex h-full shrink-0 items-center gap-2 bg-[#b91c1c] px-4 py-2.5 shadow-[4px_0_12px_rgba(0,0,0,0.2)]">

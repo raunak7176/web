@@ -15,6 +15,15 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
     { label: "Last Date to Apply", date: job.applicationEndDate, highlight: true },
   ].filter(item => item.date);
 
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return 'Notified Soon';
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return 'Notified Soon';
+    }
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -34,7 +43,7 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
                     "py-3 pl-4 font-bold text-right",
                     item.highlight ? "text-destructive" : "text-foreground"
                   )}>
-                    {item.date ? new Date(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Notified Soon'}
+                    {formatDate(item.date)}
                   </td>
                 </tr>
               ))}
