@@ -6,8 +6,68 @@ import { useMemo } from 'react';
 import { BreakingNews } from '@/lib/types';
 import { Bell, Clock, ExternalLink } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
+
+const NewsItem = ({ item }: { item: BreakingNews }) => {
+  
+  const isNew = (publicationDate: string) => {
+    if (!publicationDate) return false;
+    try {
+      const postDate = new Date(publicationDate);
+      const now = new Date();
+      const diffTime = now.getTime() - postDate.getTime();
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+      return diffDays <= 3;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    try {
+      return new Date(dateString).toLocaleDateString("en-IN", {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  const content = (
+    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow h-full">
+      <div className="bg-red-50 p-3 rounded-xl shrink-0 mt-1">
+        <Bell className="w-5 h-5 text-red-600" />
+      </div>
+      <div className="flex-grow">
+        <div className="flex justify-between items-start flex-wrap gap-x-4 gap-y-1 mb-2">
+          <h3 className="font-bold text-lg text-gray-900 leading-tight pr-4 flex items-center gap-2">
+            {isNew(item.publicationDate) && <Badge variant="destructive" className="animate-pulse">NEW</Badge>}
+            {item.title}
+          </h3>
+          <div className="flex items-center text-xs text-gray-500 font-medium whitespace-nowrap">
+            <Clock className="w-3.5 h-3.5 mr-1.5" />
+            {formatDate(item.publicationDate)}
+          </div>
+        </div>
+        <p className="text-sm text-gray-600 mb-4">{item.content}</p>
+        {item.url && (
+          <span className="text-primary font-bold text-sm inline-flex items-center">
+            Read More <ExternalLink className="w-3 h-3 ml-1" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+
+  if (item.url) {
+    return <Link href={item.url} target="_blank" className="block">{content}</Link>;
+  }
+
+  return content;
+};
 
 export function BreakingNewsPage() {
   const db = useFirestore();
@@ -22,18 +82,6 @@ export function BreakingNewsPage() {
     if (!news) return [];
     return [...news].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
   }, [news]);
-
-  const formatDate = (dateString: string) => {
-    try {
-      return new Date(dateString).toLocaleDateString("en-IN", {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    } catch {
-      return dateString; // Fallback to original string if date is invalid
-    }
-  }
 
   return (
     <div className="py-12 bg-gray-50 min-h-screen">
@@ -57,28 +105,7 @@ export function BreakingNewsPage() {
         ) : sortedNews && sortedNews.length > 0 ? (
           <div className="space-y-4">
             {sortedNews.map((item) => (
-              <div key={item.id} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
-                <div className="bg-red-50 p-3 rounded-xl shrink-0 mt-1">
-                  <Bell className="w-5 h-5 text-red-600" />
-                </div>
-                <div className="flex-grow">
-                  <div className="flex justify-between items-start flex-wrap gap-x-4 gap-y-1 mb-2">
-                    <h3 className="font-bold text-lg text-gray-900 leading-tight pr-4">{item.title}</h3>
-                    <div className="flex items-center text-xs text-gray-500 font-medium whitespace-nowrap">
-                      <Clock className="w-3.5 h-3.5 mr-1.5" />
-                      {formatDate(item.publicationDate)}
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">{item.content}</p>
-                  {item.url && (
-                    <Button variant="link" className="p-0 h-auto text-primary font-bold text-sm" asChild>
-                      <Link href={item.url} target="_blank">
-                        Read More <ExternalLink className="w-3 h-3 ml-1" />
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <NewsItem key={item.id} item={item} />
             ))}
           </div>
         ) : (

@@ -24,8 +24,21 @@ export function NewsTicker() {
   }, [news]);
   
   const displayNews = sortedNews && sortedNews.length > 0 ? sortedNews : [
-    { id: '1', title: '🔥 Breaking: Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: '' }
+    { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: new Date().toISOString() }
   ];
+
+  const isNew = (publicationDate: string) => {
+    if (!publicationDate) return false;
+    try {
+      const postDate = new Date(publicationDate);
+      const now = new Date();
+      const diffTime = now.getTime() - postDate.getTime();
+      const diffDays = diffTime / (1000 * 60 * 60 * 24);
+      return diffDays <= 3;
+    } catch (e) {
+      return false;
+    }
+  };
 
   if (isLoading) {
     return (
@@ -47,15 +60,16 @@ export function NewsTicker() {
     <>
       {displayNews.map((item, index) => (
         <React.Fragment key={`${item.id}-${index}`}>
-          <span className="inline-flex items-center text-sm font-medium text-white transition-colors">
-            {item.url ? (
-              <Link href={item.url} target="_blank" className="hover:text-yellow-300 hover:underline">
-                {item.title}
-              </Link>
-            ) : (
-              <span>{item.title}</span>
+          <Link 
+            href={item.url || '/breaking-news'} 
+            target={item.url ? '_blank' : '_self'}
+            className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-yellow-300 hover:underline"
+          >
+            {isNew(item.publicationDate) && item.id !== '1' && (
+                <span className="text-xs font-bold bg-yellow-300 text-red-700 px-1.5 py-0.5 rounded-md animate-pulse">NEW</span>
             )}
-          </span>
+            <span>{item.title}</span>
+          </Link>
           <span className="mx-6 text-white/60 font-bold">•</span>
         </React.Fragment>
       ))}
