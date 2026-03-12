@@ -9,6 +9,21 @@ import { Bell } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import Link from 'next/link';
 
+const getNewsItemLink = (item: BreakingNews): string => {
+  if (item.relatedEntityType && item.relatedEntityId) {
+    return `/${item.relatedEntityType}/${item.relatedEntityId}`;
+  }
+  if (item.url) {
+    return item.url;
+  }
+  return '/breaking-news';
+};
+
+const isExternalLink = (link: string) => {
+  return link.startsWith('http');
+};
+
+
 export function NewsTicker() {
   const db = useFirestore();
   const newsQuery = useMemoFirebase(() => {
@@ -58,21 +73,26 @@ export function NewsTicker() {
 
   const TickerItems = () => (
     <>
-      {displayNews.map((item, index) => (
-        <React.Fragment key={`${item.id}-${index}`}>
-          <Link 
-            href={item.url || '/breaking-news'} 
-            target={item.url ? '_blank' : '_self'}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-yellow-300 hover:underline"
-          >
-            {isNew(item.publicationDate) && item.id !== '1' && (
-                <span className="text-xs font-bold bg-yellow-300 text-red-700 px-1.5 py-0.5 rounded-md animate-pulse">NEW</span>
-            )}
-            <span>{item.title}</span>
-          </Link>
-          <span className="mx-6 text-white/60 font-bold">•</span>
-        </React.Fragment>
-      ))}
+      {displayNews.map((item, index) => {
+        const link = getNewsItemLink(item);
+        const isExternal = isExternalLink(link);
+        return (
+          <React.Fragment key={`${item.id}-${index}`}>
+            <Link 
+              href={link} 
+              target={isExternal ? '_blank' : '_self'}
+              rel={isExternal ? 'noopener noreferrer' : ''}
+              className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-yellow-300 hover:underline"
+            >
+              {isNew(item.publicationDate) && item.id !== '1' && (
+                  <span className="text-xs font-bold bg-yellow-300 text-red-700 px-1.5 py-0.5 rounded-md animate-pulse">NEW</span>
+              )}
+              <span>{item.title}</span>
+            </Link>
+            <span className="mx-6 text-white/60 font-bold">•</span>
+          </React.Fragment>
+        )
+      })}
     </>
   );
 

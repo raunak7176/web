@@ -31,6 +31,15 @@
           "type": "string",
           "description": "An optional URL linking to more detailed information about the news.",
           "format": "uri"
+        },
+        "relatedEntityType": {
+          "type": "string",
+          "description": "The type of entity this news is related to (e.g., 'jobs', 'results'). This should be the collection name.",
+          "enum": ["jobs", "results", "admit_cards", "answer_keys", "syllabus", "scholarships"]
+        },
+        "relatedEntityId": {
+          "type": "string",
+          "description": "The document ID of the related entity within its collection."
         }
       },
       "required": [

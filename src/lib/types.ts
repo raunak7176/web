@@ -42,7 +42,7 @@ export interface JobPosting extends BaseEntity {
     eligibility: string
   }[]
   selectionProcess?: string[]
-  howToApply?: string[]
+  howToApply?: string[] | string;
   applicationMode?: 'Online' | 'Offline'
 }
 
@@ -94,6 +94,8 @@ export interface BreakingNews {
   publicationDate: string
   priority?: number
   url?: string
+  relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'scholarships'
+  relatedEntityId?: string
 }
 
 export interface PortalItem {

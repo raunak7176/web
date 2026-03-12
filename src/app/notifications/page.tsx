@@ -12,6 +12,22 @@ import { Badge } from '@/components/ui/badge'
 
 import Link from 'next/link'
 
+
+const getNewsItemLink = (item: BreakingNews): string => {
+  if (item.relatedEntityType && item.relatedEntityId) {
+    return `/${item.relatedEntityType}/${item.relatedEntityId}`;
+  }
+  if (item.url) {
+    return item.url;
+  }
+  return `/notifications#${item.id}`; // Link to self with hash
+};
+
+const isExternalLink = (link: string) => {
+  return link.startsWith('http');
+};
+
+
 export default function NotificationsPage() {
 
   const db = useFirestore()
@@ -59,6 +75,9 @@ export default function NotificationsPage() {
   }
 
   const renderItem = (item: BreakingNews) => {
+    const link = getNewsItemLink(item);
+    const isExternal = isExternalLink(link);
+
     const content = (
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow h-full">
         <div className="bg-red-50 p-3 rounded-xl shrink-0 mt-1">
@@ -78,7 +97,7 @@ export default function NotificationsPage() {
           <p className="text-sm text-gray-500 mb-4">
             {item.content}
           </p>
-          {item.url && (
+          {(item.url || (item.relatedEntityType && item.relatedEntityId)) && (
             <span className="text-blue-600 font-bold text-sm inline-flex items-center">
               Official Link
               <ExternalLink className="w-3 h-3 ml-1" />
@@ -88,10 +107,17 @@ export default function NotificationsPage() {
       </div>
     );
     
-    if (item.url) {
-        return <Link href={item.url} target="_blank" className="block">{content}</Link>
-    }
-    return content;
+    return (
+      <Link 
+        href={link} 
+        id={item.id}
+        target={isExternal ? '_blank' : '_self'} 
+        rel={isExternal ? 'noopener noreferrer' : ''}
+        className="block"
+      >
+        {content}
+      </Link>
+    );
   }
 
   return (

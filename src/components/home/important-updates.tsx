@@ -5,6 +5,21 @@ import Link from 'next/link';
 import { BreakingNews } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 
+const getNewsItemLink = (item: BreakingNews): string => {
+  if (item.relatedEntityType && item.relatedEntityId) {
+    return `/${item.relatedEntityType}/${item.relatedEntityId}`;
+  }
+  if (item.url) {
+    return item.url;
+  }
+  return '/notifications'; // A page with all notifications
+};
+
+const isExternalLink = (link: string) => {
+  return link.startsWith('http');
+};
+
+
 interface ImportantUpdatesProps {
   updates: BreakingNews[] | null;
   isLoading: boolean;
@@ -54,20 +69,24 @@ export function ImportantUpdates({ updates, isLoading }: ImportantUpdatesProps) 
             </CardHeader>
             <CardContent>
               <ul className="divide-y divide-gray-100">
-                {updates && updates.map((update) => (
-                  <li key={update.id}>
-                    <Link
-                      href={update.url || '/notifications'}
-                      target={update.url ? '_blank' : '_self'}
-                      rel={update.url ? 'noopener noreferrer' : ''}
-                      className="group block p-4 transition-colors hover:bg-gray-50"
-                    >
-                      <span className="font-medium text-foreground/80 group-hover:text-primary">
-                        {update.title}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                {updates && updates.map((update) => {
+                  const link = getNewsItemLink(update);
+                  const isExternal = isExternalLink(link);
+                  return (
+                    <li key={update.id}>
+                      <Link
+                        href={link}
+                        target={isExternal ? '_blank' : '_self'}
+                        rel={isExternal ? 'noopener noreferrer' : ''}
+                        className="group block p-4 transition-colors hover:bg-gray-50"
+                      >
+                        <span className="font-medium text-foreground/80 group-hover:text-primary">
+                          {update.title}
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             </CardContent>
           </Card>
