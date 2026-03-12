@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import {
-  Calendar,
-  Users,
-  MapPin,
   ExternalLink,
   Clock,
   Sparkles,
   ArrowRight,
   Building2,
+  MapPin,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -19,18 +17,24 @@ import { cn } from "@/lib/utils"
 import type { JobPosting } from "@/lib/types"
 
 interface JobCardProps {
-  job: Partial<JobPosting> & { id: string, title: string, applicationEndDate: string, isNew?: boolean; isFeatured?: boolean }
+  job: Partial<JobPosting> & { 
+    id: string;
+    title: string;
+    applicationEndDate: string;
+    isNew?: boolean; 
+    isFeatured?: boolean;
+  }
 }
 
 function getDaysRemaining(dateString: string): number {
-  try {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = date.getTime() - now.getTime();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
-  } catch (e) {
+  if (!dateString) return 0;
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) {
     return 0;
   }
+  const now = new Date();
+  const diff = date.getTime() - now.getTime();
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
 }
 
 function DeadlineCountdown({ dateString }: { dateString: string }) {
@@ -63,8 +67,7 @@ function DeadlineCountdown({ dateString }: { dateString: string }) {
 }
 
 export function JobCard({ job }: JobCardProps) {
-  const daysLeft = getDaysRemaining(job.applicationEndDate);
-  const isExpired = daysLeft === 0;
+  const isExpired = getDaysRemaining(job.applicationEndDate) === 0;
 
   return (
     <article
@@ -132,7 +135,7 @@ export function JobCard({ job }: JobCardProps) {
             {isExpired ? (
               <span>Closed</span>
             ) : (
-              <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+              <a href={job.detailsUrl || '#'} target="_blank" rel="noopener noreferrer">
                 Apply Now
                 <ExternalLink className="size-3 ml-1" />
               </a>
