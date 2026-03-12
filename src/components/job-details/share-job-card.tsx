@@ -2,9 +2,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Share2, Copy, Send } from "lucide-react"
+import { Share2, Copy, Send, MessageSquare, Facebook, Twitter } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
-import { SiWhatsapp, SiFacebook, SiTwitter } from "@icons-pack/react-simple-icons";
 
 
 export function ShareJobCard() {
@@ -49,10 +48,10 @@ export function ShareJobCard() {
         </CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-2">
-        <Button onClick={() => shareJob('whatsapp')} variant="outline"><SiWhatsapp className="mr-2" /> WhatsApp</Button>
+        <Button onClick={() => shareJob('whatsapp')} variant="outline"><MessageSquare className="w-4 h-4 mr-2" /> WhatsApp</Button>
         <Button onClick={() => shareJob('telegram')} variant="outline"><Send className="w-4 h-4 mr-2" /> Telegram</Button>
-        <Button onClick={() => shareJob('facebook')} variant="outline"><SiFacebook className="mr-2" /> Facebook</Button>
-        <Button onClick={() => shareJob('twitter')} variant="outline"><SiTwitter className="mr-2" /> Twitter</Button>
+        <Button onClick={() => shareJob('facebook')} variant="outline"><Facebook className="w-4 h-4 mr-2" /> Facebook</Button>
+        <Button onClick={() => shareJob('twitter')} variant="outline"><Twitter className="w-4 h-4 mr-2" /> Twitter</Button>
         <Button onClick={copyLink} variant="outline" className="col-span-2"><Copy className="w-4 h-4 mr-2" /> Copy Link</Button>
       </CardContent>
     </Card>
