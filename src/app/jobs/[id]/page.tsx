@@ -13,6 +13,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 import { JobHeader } from '@/components/job-details/job-header'
 import { JobDetailsGrid } from '@/components/job-details/job-details-grid'
+import { JobSummaryCard } from '@/components/job-details/job-summary-card'
+import { JobDescriptionCard } from '@/components/job-details/job-description-card'
 import { ImportantDatesCard } from '@/components/job-details/important-dates-card'
 import { EligibilityCard } from '@/components/job-details/eligibility-card'
 import { VacancyDetailsCard } from '@/components/job-details/vacancy-details-card'
@@ -113,20 +115,24 @@ export default function JobDetailPage() {
         
         <JobHeader job={job} />
 
-        <JobDetailsGrid>
-          {/* Main Content */}
-          <div className="space-y-8">
-            <ImportantDatesCard job={job} />
-            <EligibilityCard job={job} />
-            {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
-            {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
-            <HowToApplyCard job={job} />
-            <ImportantLinksCard job={job} />
-          </div>
+        <div className="mt-8">
+            <JobDetailsGrid>
+            {/* Main Content */}
+            <div className="space-y-8">
+                <JobSummaryCard job={job} />
+                <JobDescriptionCard job={job} />
+                <ImportantDatesCard job={job} />
+                <ImportantLinksCard job={job} />
+                <EligibilityCard job={job} />
+                {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
+                {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
+                <HowToApplyCard job={job} />
+            </div>
 
-          {/* Sidebar */}
-          <JobSidebar job={job} relatedJobs={relatedJobs} />
-        </JobDetailsGrid>
+            {/* Sidebar */}
+            <JobSidebar relatedJobs={relatedJobs} />
+            </JobDetailsGrid>
+        </div>
 
         <div className="mt-12 text-center text-xs text-muted-foreground">
           <p>Disclaimer: Please verify all details on the official job notification before applying.</p>
