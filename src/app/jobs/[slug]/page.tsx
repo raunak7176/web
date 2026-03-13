@@ -121,13 +121,13 @@ export default function JobDetailPage() {
             {/* Main Content */}
             <div className="space-y-8">
                 <JobSummaryCard job={job} />
-                <JobDescriptionCard job={job} />
-                <ImportantDatesCard job={job} />
-                <ImportantLinksCard job={job} />
-                <EligibilityCard job={job} />
+                {job.description && <JobDescriptionCard job={job} />}
+                {(job.applicationStartDate || job.applicationEndDate) && <ImportantDatesCard job={job} />}
+                {(job.detailsUrl || job.websiteUrl || job.syllabusUrl) && <ImportantLinksCard job={job} />}
+                {(job.applicationFee || job.ageLimit || job.qualification) && <EligibilityCard job={job} />}
                 {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
-                {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
-                <HowToApplyCard job={job} />
+                {job.selectionProcess && (Array.isArray(job.selectionProcess) ? job.selectionProcess.length > 0 : !!job.selectionProcess) && <SelectionProcessCard job={job} />}
+                {job.howToApply && (Array.isArray(job.howToApply) ? job.howToApply.length > 0 : !!job.howToApply) && <HowToApplyCard job={job} />}
                 <FaqCard />
             </div>
 
