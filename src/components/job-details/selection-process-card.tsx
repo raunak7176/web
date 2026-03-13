@@ -27,7 +27,9 @@ export function SelectionProcessCard({ job }: SelectionProcessCardProps) {
               <div className="mt-1 flex-shrink-0">
                 <CheckCircle2 className="w-5 h-5 text-success" />
               </div>
-              <p className="font-medium text-muted-foreground">{step}</p>
+              <p className="font-medium text-muted-foreground">
+                {typeof step === 'string' ? step : "Error: Invalid data for this step."}
+              </p>
             </li>
           ))}
         </ul>
