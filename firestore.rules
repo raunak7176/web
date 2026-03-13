@@ -15,64 +15,13 @@ service cloud.firestore {
     }
 
     // ===== PUBLIC COLLECTIONS =====
-    // These collections are publicly readable but only writable by admins.
-    
-    match /breaking_news/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /jobs/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /results/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /admit_cards/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /answer_keys/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /syllabus/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /scholarships/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /notifications/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /feed/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /feedback/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /payments/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /categories/{docId} {
+    // A single rule to grant public read access to all designated public collections.
+    match /{collection}/{docId} 
+      where collection in [
+        'breaking_news', 'jobs', 'results', 'admit_cards', 
+        'answer_keys', 'syllabus', 'scholarships', 'notifications',
+        'feed', 'feedback', 'payments', 'categories'
+      ] {
       allow read: if true;
       allow write: if isAdmin();
     }
