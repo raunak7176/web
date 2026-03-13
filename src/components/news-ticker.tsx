@@ -1,9 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, limit, orderBy } from 'firebase/firestore';
-import { useMemo } from 'react';
 import { BreakingNews, JobPosting } from '@/lib/types';
 import { Bell } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,6 +25,11 @@ const isExternalLink = (link: string) => {
 
 export function NewsTicker() {
   const db = useFirestore();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const newsQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -64,7 +68,7 @@ export function NewsTicker() {
 
     if (combined.length === 0) {
        return [
-        { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: new Date().toISOString() }
+        { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: '2024-01-01T00:00:00.000Z' }
       ];
     }
     
@@ -73,7 +77,7 @@ export function NewsTicker() {
   }, [news, jobs, newsLoading, jobsLoading]);
   
   const isNew = (publicationDate?: string) => {
-    if (!publicationDate) return false;
+    if (!isClient || !publicationDate) return false;
     try {
       const postDate = new Date(publicationDate);
       const now = new Date();
