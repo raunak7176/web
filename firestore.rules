@@ -15,20 +15,10 @@ service cloud.firestore {
     }
 
     // ===== PUBLIC COLLECTIONS =====
-    match /breaking_news/{docId} {
+    // All these collections are publicly readable but only writable by admins.
+    match /{collection}/{docId} where collection in ['breaking_news', 'jobs', 'results', 'admit_cards', 'answer_keys', 'syllabus', 'scholarships', 'notifications', 'feed', 'feedback', 'payments', 'categories'] {
       allow read: if true;
       allow write: if isAdmin();
-    }
-
-    match /jobs/{docId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
-    }
-    
-    // These collections are publicly readable but only writable by admins.
-    match /{collection}/{docId} where collection in ['results', 'admit_cards', 'answer_keys', 'syllabus', 'scholarships', 'notifications', 'feed', 'feedback', 'payments', 'categories'] {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
     }
 
     // ===== ADMIN ROLES MANAGEMENT =====
