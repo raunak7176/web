@@ -22,6 +22,7 @@ import { SelectionProcessCard } from '@/components/job-details/selection-process
 import { HowToApplyCard } from '@/components/job-details/how-to-apply-card'
 import { ImportantLinksCard } from '@/components/job-details/important-links-card'
 import { JobSidebar } from '@/components/job-details/job-sidebar'
+import { FaqCard } from '@/components/job-details/faq-card'
 
 const PageSkeleton = () => (
   <div className="max-w-7xl mx-auto px-4 py-8">
@@ -127,10 +128,11 @@ export default function JobDetailPage() {
                 {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
                 {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
                 <HowToApplyCard job={job} />
+                <FaqCard />
             </div>
 
             {/* Sidebar */}
-            <JobSidebar relatedJobs={relatedJobs} />
+            <JobSidebar job={job} relatedJobs={relatedJobs} />
             </JobDetailsGrid>
         </div>
 
