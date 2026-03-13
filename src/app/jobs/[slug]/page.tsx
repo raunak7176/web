@@ -47,9 +47,9 @@ export default function JobDetailPage() {
   const [relatedJobs, setRelatedJobs] = useState<JobPosting[]>([])
 
   const jobRef = useMemoFirebase(() => {
-    if (!db || !params.id) return null
-    return doc(db, 'jobs', params.id as string)
-  }, [db, params.id])
+    if (!db || !params.slug) return null
+    return doc(db, 'jobs', params.slug as string)
+  }, [db, params.slug])
 
   const { data: job, isLoading } = useDoc<JobPosting>(jobRef)
 

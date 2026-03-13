@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
 import * as z from "zod"
 import { cn } from "@/lib/utils"
+import React from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -50,7 +51,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 
+const generateSlug = (title: string) => {
+  if (!title) return "";
+  return (
+    title
+      .toLowerCase()
+      .replace(/[^\\w\\s-]/g, "") // Remove special chars
+      .replace(/\\s+/g, "-") // Replace spaces with hyphens
+      .replace(/-+/g, "-") + // Remove multiple hyphens
+    `-${new Date().getFullYear()}` // Add current year
+  );
+};
+
+
 const jobFormSchema = z.object({
+  slug: z.string().min(1, "Slug is required."),
   title: z.string().min(5, { message: "Job title must be at least 5 characters." }),
   organization: z.string().min(3, { message: "Department name is required." }),
   category: z.string({ required_error: "Please select a category." }),
@@ -98,6 +113,7 @@ const jobFormSchema = z.object({
 type JobFormValues = z.infer<typeof jobFormSchema>
 
 const defaultValues: Partial<JobFormValues> = {
+  slug: "",
   applicationMode: "Online",
   status: "Active",
   isNew: true,
@@ -117,6 +133,14 @@ export function JobForm() {
     name: "vacancyDetails",
     control: form.control,
   })
+
+  const title = form.watch("title");
+
+  React.useEffect(() => {
+      const slug = generateSlug(title);
+      form.setValue("slug", slug, { shouldValidate: true });
+  }, [title, form.setValue]);
+
 
   function onSubmit(data: JobFormValues) {
     toast({
@@ -158,6 +182,22 @@ export function JobForm() {
                       <FormMessage />
                     </FormItem>
                   )} />
+                   <FormField
+                    control={form.control}
+                    name="slug"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel>Job Slug (URL)</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="auto-generated-from-title" />
+                        </FormControl>
+                        <FormDescription>
+                          This is the unique URL-friendly ID for the job. It's generated from the title and should be used as the document ID in Firebase.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField control={form.control} name="organization" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Department Name</FormLabel>
