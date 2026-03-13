@@ -33,7 +33,9 @@ export function HowToApplyCard({ job }: HowToApplyCardProps) {
         {Array.isArray(steps) ? (
           <ol className="space-y-3 list-decimal list-inside text-muted-foreground">
             {steps.map((step, index) => (
-              <li key={index}>{step}</li>
+              <li key={index}>
+                {typeof step === 'string' ? step : 'Error: Invalid instruction format.'}
+              </li>
             ))}
           </ol>
         ) : typeof steps === 'string' ? (
