@@ -15,70 +15,16 @@ service cloud.firestore {
     }
 
     // ===== PUBLIC COLLECTIONS =====
-    // Explicit rules for each public collection to ensure reliable read access for all users.
-
-    match /breaking_news/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /jobs/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /results/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /admit_cards/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /answer_keys/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /syllabus/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /scholarships/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /notifications/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /feed/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-
-    match /feedback/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /payments/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /categories/{docId} {
-      allow get, list: if true;
-      allow write: if isAdmin();
+    // A single rule to grant public read access to a list of all public collections.
+    // This is more robust than individual rules.
+    match /{publicCollection}/{docId} 
+      where publicCollection in ['breaking_news', 'jobs', 'results', 'admit_cards', 'answer_keys', 'syllabus', 'scholarships', 'notifications', 'feed', 'feedback', 'payments', 'categories'] {
+        allow get, list: if true;
+        allow write: if isAdmin();
     }
 
     // ===== ADMIN ROLES MANAGEMENT =====
-    // This collection is private and has its own specific rules.
+    // This collection remains private and has its own specific rules.
     match /roles_admin/{uid} {
       allow read: if isAuthenticated() && request.auth.uid == uid;
       allow create: if isAuthenticated() && request.auth.uid == uid && !exists(/databases/$(database)/documents/roles_admin/$(uid));
