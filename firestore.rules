@@ -1,35 +1,79 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ===== ADMIN AUTHENTICATION =====
-    function isAuthenticated() {
+    // ===== CORE HELPER FUNCTIONS =====
+    
+    function isSignedIn() {
       return request.auth != null;
     }
-
+    
     function isAdmin() {
-      return isAuthenticated() && 
+      return isSignedIn() && 
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    // ===== PUBLIC COLLECTIONS =====
-    // A single rule to grant public read access to a list of all public collections.
-    // This is more robust than individual rules.
-    match /{publicCollection}/{docId} 
-      where publicCollection in ['breaking_news', 'jobs', 'results', 'admit_cards', 'answer_keys', 'syllabus', 'scholarships', 'notifications', 'feed', 'feedback', 'payments', 'categories'] {
-        allow get, list: if true;
-        allow write: if isAdmin();
+    // ===== ADMINISTRATIVE ROLE MANAGEMENT =====
+    
+    match /roles_admin/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update, delete: if isAdmin();
     }
 
-    // ===== ADMIN ROLES MANAGEMENT =====
-    // This collection remains private and has its own specific rules.
-    match /roles_admin/{uid} {
-      allow read: if isAuthenticated() && request.auth.uid == uid;
-      allow create: if isAuthenticated() && request.auth.uid == uid && !exists(/databases/$(database)/documents/roles_admin/$(uid));
-      allow update: if isAuthenticated() && request.auth.uid == uid;
-      allow delete: if isAuthenticated() && request.auth.uid != uid && isAdmin();
+    // ===== PUBLIC CONTENT - READABLE BY ANYONE =====
+    
+    match /breaking_news/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /jobs/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /results/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /admit_cards/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /answer_keys/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /syllabus/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /scholarships/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+    
+    match /notifications/{docId} {
+      allow list, read: if true;      // Anyone can list/read
+      allow create, update, delete: if isAdmin(); // Only admin can write
+    }
+
+    // ===== TAXONOMY & FEEDBACK =====
+    
+    match /categories/{docId} {
+      allow read: if true;      // Publicly readable
+      allow write: if isAdmin();
+    }
+
+    match /feedback/{docId} {
+      allow create: if true;    // Anyone can submit feedback
+      allow read, delete: if isAdmin();
     }
   }
 }
