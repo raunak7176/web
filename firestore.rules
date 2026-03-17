@@ -21,59 +21,63 @@ service cloud.firestore {
       allow create: if isSignedIn() && request.auth.uid == uid;
       allow update, delete: if isAdmin();
     }
-
-    // ===== PUBLIC CONTENT - READABLE BY ANYONE =====
     
     match /breaking_news/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /jobs/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /results/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /admit_cards/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /answer_keys/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /syllabus/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /scholarships/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
     
     match /notifications/{docId} {
-      allow list, read: if true;      // Anyone can list/read
-      allow create, update, delete: if isAdmin(); // Only admin can write
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     // ===== TAXONOMY & FEEDBACK =====
     
     match /categories/{docId} {
-      allow read: if true;      // Publicly readable
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /feedback/{docId} {
-      allow create: if true;    // Anyone can submit feedback
+      allow create: if true;
       allow read, delete: if isAdmin();
+    }
+
+    // ===== GLOBAL PROTECTIVE LAYER =====
+    
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

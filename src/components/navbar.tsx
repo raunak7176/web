@@ -3,18 +3,30 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Briefcase } from 'lucide-react';
+import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LanguageSelector } from './language-selector';
 import { ThemeToggle } from './theme-toggle';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { JobPosting, JobResult, AdmitCard } from '@/lib/types';
+import { Skeleton } from './ui/skeleton';
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Latest Jobs', href: '/jobs' },
-  { label: 'Results', href: '/results' },
-  { label: 'Admit Card', href: '/admit-cards' },
+  { label: 'Latest Jobs', href: '/jobs', menuKey: 'jobs' as const },
+  { label: 'Results', href: '/results', menuKey: 'results' as const },
+  { label: 'Admit Card', href: '/admit-cards', menuKey: 'admitCards' as const },
   { label: 'Answer Keys', href: '/answer-keys' },
   { label: 'Syllabus', href: '/syllabus' },
   { label: 'Scholarships', href: '/scholarships' },
@@ -24,6 +36,44 @@ const navLinks = [
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  const db = useFirestore();
+
+  const jobsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
+
+  const resultsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'results'), orderBy('resultDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: results, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
+
+  const admitCardsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'admit_cards'), orderBy('releaseDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
+
+  const menuData = {
+    jobs: { title: 'Recent Jobs', items: jobs, isLoading: jobsLoading, viewAllLink: '/jobs' },
+    results: { title: 'Recent Results', items: results, isLoading: resultsLoading, viewAllLink: '/results' },
+    admitCards: { title: 'Recent Admit Cards', items: admitCards, isLoading: admitCardsLoading, viewAllLink: '/admit-cards' },
+  };
+
+  const getLinkUrl = (item: any, category: string) => {
+    switch (category) {
+      case 'jobs':
+        return `/jobs/${item.id}`;
+      case 'results':
+        return `/results/${item.id}`;
+      case 'admitCards':
+        return `/admit-cards/${item.id}`;
+      default:
+        return '#';
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-sm">
@@ -36,20 +86,72 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                'rounded-md px-3 py-2 text-sm font-semibold transition-colors',
-                pathname === link.href
-                  ? 'text-primary'
-                  : 'text-foreground/70 hover:text-primary'
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            if (link.menuKey && menuData[link.menuKey]) {
+              const menu = menuData[link.menuKey];
+              return (
+                <DropdownMenu key={link.href}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className={cn(
+                        'px-3 py-2 text-sm font-semibold',
+                        isActive
+                          ? 'text-primary'
+                          : 'text-foreground/70 hover:text-primary'
+                      )}
+                    >
+                      {link.label}
+                      <ChevronDown className="ml-1 h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-80">
+                    <DropdownMenuLabel>{menu.title}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <div className="max-h-96 overflow-y-auto">
+                      {menu.isLoading ? (
+                        Array.from({ length: 5 }).map((_, i) => (
+                          <div key={i} className="p-2">
+                            <Skeleton className="h-5 w-full" />
+                          </div>
+                        ))
+                      ) : (
+                        menu.items?.map((item) => (
+                          <DropdownMenuItem key={item.id} asChild>
+                            <Link href={getLinkUrl(item, link.menuKey!)} className="cursor-pointer">
+                              <span className="truncate">{item.title}</span>
+                            </Link>
+                          </DropdownMenuItem>
+                        ))
+                      )}
+                    </div>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href={menu.viewAllLink} className="cursor-pointer font-semibold">
+                        View All {link.label}
+                        <ArrowRight className="ml-auto h-4 w-4" />
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            }
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  'rounded-md px-3 py-2 text-sm font-semibold transition-colors',
+                  isActive
+                    ? 'text-primary'
+                    : 'text-foreground/70 hover:text-primary'
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1">
