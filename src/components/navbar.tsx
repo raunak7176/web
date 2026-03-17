@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit } from 'firebase/firestore';
-import { JobPosting, JobResult, AdmitCard } from '@/lib/types';
+import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 
 const navLinks = [
@@ -27,15 +27,17 @@ const navLinks = [
   { label: 'Latest Jobs', href: '/jobs', menuKey: 'jobs' as const },
   { label: 'Results', href: '/results', menuKey: 'results' as const },
   { label: 'Admit Card', href: '/admit-cards', menuKey: 'admitCards' as const },
-  { label: 'Answer Keys', href: '/answer-keys' },
-  { label: 'Syllabus', href: '/syllabus' },
-  { label: 'Scholarships', href: '/scholarships' },
+  { label: 'Answer Keys', href: '/answer-keys', menuKey: 'answerKeys' as const },
+  { label: 'Syllabus', href: '/syllabus', menuKey: 'syllabus' as const },
+  { label: 'Scholarships', href: '/scholarships', menuKey: 'scholarships' as const },
   { label: 'Contact', href: '/contact' },
 ];
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const db = useFirestore();
 
   const jobsQuery = useMemoFirebase(() => {
@@ -56,22 +58,50 @@ export function Navbar() {
   }, [db]);
   const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
 
+  const answerKeysQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'answer_keys'), orderBy('releaseDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
+
+  const syllabusQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'syllabus'), orderBy('postedDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: syllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(syllabusQuery);
+
+  const scholarshipsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'scholarships'), orderBy('postedDate', 'desc'), limit(10));
+  }, [db]);
+  const { data: scholarships, isLoading: scholarshipsLoading } = useCollection<Scholarship>(scholarshipsQuery);
+
+
   const menuData = {
     jobs: { title: 'Recent Jobs', items: jobs, isLoading: jobsLoading, viewAllLink: '/jobs' },
     results: { title: 'Recent Results', items: results, isLoading: resultsLoading, viewAllLink: '/results' },
     admitCards: { title: 'Recent Admit Cards', items: admitCards, isLoading: admitCardsLoading, viewAllLink: '/admit-cards' },
+    answerKeys: { title: 'Recent Answer Keys', items: answerKeys, isLoading: answerKeysLoading, viewAllLink: '/answer-keys' },
+    syllabus: { title: 'Recent Syllabus', items: syllabus, isLoading: syllabusLoading, viewAllLink: '/syllabus' },
+    scholarships: { title: 'Recent Scholarships', items: scholarships, isLoading: scholarshipsLoading, viewAllLink: '/scholarships' },
   };
 
-  const getLinkUrl = (item: any, category: string) => {
+  const getLinkUrl = (item: any, category: string): { href: string; isExternal: boolean } => {
     switch (category) {
       case 'jobs':
-        return `/jobs/${item.id}`;
+        return { href: `/jobs/${item.id}`, isExternal: false };
       case 'results':
-        return `/results/${item.id}`;
+        return { href: `/results/${item.id}`, isExternal: false };
       case 'admitCards':
-        return `/admit-cards/${item.id}`;
+        return { href: `/admit-cards/${item.id}`, isExternal: false };
+      case 'answerKeys':
+        return { href: `/answer-keys/${item.id}`, isExternal: false };
+      case 'syllabus':
+        return { href: `/syllabus/${item.id}`, isExternal: false };
+      case 'scholarships':
+        return { href: item.detailsUrl || '#', isExternal: true };
       default:
-        return '#';
+        return { href: '#', isExternal: false };
     }
   };
 
@@ -91,49 +121,64 @@ export function Navbar() {
             if (link.menuKey && menuData[link.menuKey]) {
               const menu = menuData[link.menuKey];
               return (
-                <DropdownMenu key={link.href}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className={cn(
-                        'px-3 py-2 text-sm font-semibold',
-                        isActive
-                          ? 'text-primary'
-                          : 'text-foreground/70 hover:text-primary'
-                      )}
+                <DropdownMenu
+                  key={link.href}
+                  open={openMenu === link.menuKey}
+                  onOpenChange={(isOpen) => { if (!isOpen) setOpenMenu(null); }}
+                >
+                  <div onMouseLeave={() => setOpenMenu(null)}>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className={cn(
+                          'px-3 py-2 text-sm font-semibold',
+                          isActive
+                            ? 'text-primary'
+                            : 'text-foreground/70 hover:text-primary hover:bg-transparent',
+                          'data-[state=open]:text-primary'
+                        )}
+                        onMouseEnter={() => setOpenMenu(link.menuKey!)}
+                        onClick={() => router.push(link.href)}
+                      >
+                        {link.label}
+                        <ChevronDown className="ml-1 h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="w-80"
+                      onMouseEnter={() => setOpenMenu(link.menuKey!)}
                     >
-                      {link.label}
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-80">
-                    <DropdownMenuLabel>{menu.title}</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <div className="max-h-96 overflow-y-auto">
-                      {menu.isLoading ? (
-                        Array.from({ length: 5 }).map((_, i) => (
-                          <div key={i} className="p-2">
-                            <Skeleton className="h-5 w-full" />
-                          </div>
-                        ))
-                      ) : (
-                        menu.items?.map((item) => (
-                          <DropdownMenuItem key={item.id} asChild>
-                            <Link href={getLinkUrl(item, link.menuKey!)} className="cursor-pointer">
-                              <span className="truncate">{item.title}</span>
-                            </Link>
-                          </DropdownMenuItem>
-                        ))
-                      )}
-                    </div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href={menu.viewAllLink} className="cursor-pointer font-semibold">
-                        View All {link.label}
-                        <ArrowRight className="ml-auto h-4 w-4" />
-                      </Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
+                      <DropdownMenuLabel>{menu.title}</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <div className="max-h-96 overflow-y-auto">
+                        {menu.isLoading ? (
+                          Array.from({ length: 5 }).map((_, i) => (
+                            <div key={i} className="p-2">
+                              <Skeleton className="h-5 w-full" />
+                            </div>
+                          ))
+                        ) : (
+                          menu.items?.map((item) => {
+                             const { href, isExternal } = getLinkUrl(item, link.menuKey!);
+                             return (
+                              <DropdownMenuItem key={item.id} asChild>
+                                <Link href={href} target={isExternal ? '_blank' : undefined} rel={isExternal ? 'noopener noreferrer' : undefined} className="cursor-pointer">
+                                  <span className="truncate">{item.title}</span>
+                                </Link>
+                              </DropdownMenuItem>
+                             )
+                          })
+                        )}
+                      </div>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link href={menu.viewAllLink} className="cursor-pointer font-semibold">
+                          View All {link.label}
+                          <ArrowRight className="ml-auto h-4 w-4" />
+                        </Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </div>
                 </DropdownMenu>
               );
             }
