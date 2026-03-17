@@ -23,7 +23,6 @@ import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } fr
 import { Skeleton } from './ui/skeleton';
 
 const navLinks = [
-  { label: 'Home', href: '/' },
   { label: 'Latest Jobs', href: '/jobs', menuKey: 'jobs' as const },
   { label: 'Results', href: '/results', menuKey: 'results' as const },
   { label: 'Admit Card', href: '/admit-cards', menuKey: 'admitCards' as const },
@@ -131,11 +130,11 @@ export function Navbar() {
                       <Button
                         variant="ghost"
                         className={cn(
-                          'px-3 py-2 text-sm font-semibold',
+                          'rounded-md px-3 py-2 text-sm font-semibold transition-colors',
                           isActive
-                            ? 'text-primary'
-                            : 'text-foreground/70 hover:text-primary hover:bg-transparent',
-                          'data-[state=open]:text-primary'
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-foreground/70 hover:bg-primary/5 hover:text-primary',
+                          'data-[state=open]:bg-primary/10 data-[state=open]:text-primary'
                         )}
                         onMouseEnter={() => setOpenMenu(link.menuKey!)}
                         onClick={() => router.push(link.href)}
@@ -189,8 +188,8 @@ export function Navbar() {
                 className={cn(
                   'rounded-md px-3 py-2 text-sm font-semibold transition-colors',
                   isActive
-                    ? 'text-primary'
-                    : 'text-foreground/70 hover:text-primary'
+                    ? 'bg-primary/10 text-primary'
+                    : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
                 )}
               >
                 {link.label}
