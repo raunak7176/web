@@ -47,16 +47,16 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
 };
 
 const departments = [
-  { name: 'Police Jobs', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
-  { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
-  { name: 'SSC Jobs', icon: Building2, href: '/category/ssc', categoryFilter: 'SSC' },
-  { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
-  { name: 'Banking Jobs', icon: Landmark, href: '/category/banking', categoryFilter: 'Banking' },
-  { name: 'Defence Jobs', icon: ShieldCheck, href: '/category/defence', categoryFilter: 'Defence' },
-  { name: 'Teaching Jobs', icon: School, href: '/category/teaching', categoryFilter: 'Teaching' },
-  { name: 'Medical Jobs', icon: Stethoscope, href: '/category/medical', categoryFilter: 'Medical' },
-  { name: 'Agriculture Jobs', icon: Leaf, href: '/category/agriculture', categoryFilter: 'Agriculture' },
-  { name: 'Engineering Jobs', icon: HardHat, href: '/category/engineering', categoryFilter: 'Engineering' },
+  { name: 'Police', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
+  { name: 'Railway', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
+  { name: 'SSC', icon: Building2, href: '/category/ssc', categoryFilter: 'SSC' },
+  { name: 'UPSC', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
+  { name: 'Banking', icon: Landmark, href: '/category/banking', categoryFilter: 'Banking' },
+  { name: 'Defence', icon: ShieldCheck, href: '/category/defence', categoryFilter: 'Defence' },
+  { name: 'Teaching', icon: School, href: '/category/teaching', categoryFilter: 'Teaching' },
+  { name: 'Medical', icon: Stethoscope, href: '/category/medical', categoryFilter: 'Medical' },
+  { name: 'Agriculture', icon: Leaf, href: '/category/agriculture', categoryFilter: 'Agriculture' },
+  { name: 'Engineering', icon: HardHat, href: '/category/engineering', categoryFilter: 'Engineering' },
 ];
 
 const categories = [
@@ -71,7 +71,15 @@ const categories = [
 export function JobCategories() {
   const db = useFirestore();
 
-  const animatedWords = useMemo(() => ['Jobs', 'Results', 'Admit Cards', 'Syllabus', 'Scholarships', 'Answer Keys'], []);
+  const animatedWords = useMemo(() => [
+    { text: 'Jobs', href: '/jobs' },
+    { text: 'Results', href: '/results' },
+    { text: 'Admit Cards', href: '/admit-cards' },
+    { text: 'Syllabus', href: '/syllabus' },
+    { text: 'Scholarships', href: '/scholarships' },
+    { text: 'Answer Keys', href: '/answer-keys' },
+  ], []);
+
   const animatedWordsWithLoop = useMemo(() => [...animatedWords, animatedWords[0]], [animatedWords]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isJumping, setIsJumping] = useState(false);
@@ -138,10 +146,14 @@ export function JobCategories() {
                   className={`absolute left-0 top-0 ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
                   style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
                 >
-                  {animatedWordsWithLoop.map((word, index) => (
-                    <div key={`${word}-${index}`} className="h-10 text-primary flex items-center justify-center">
-                      {word}
-                    </div>
+                  {animatedWordsWithLoop.map((item, index) => (
+                    <Link
+                      href={item.href}
+                      key={`${item.text}-${index}`}
+                      className="h-10 text-primary flex items-center justify-center hover:underline"
+                    >
+                      {item.text}
+                    </Link>
                   ))}
                 </div>
               </div>
