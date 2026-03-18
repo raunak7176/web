@@ -5,7 +5,6 @@ import { useMemo, useState, useEffect } from 'react';
 import {
   Briefcase,
   Award,
-  Ticket,
   BookCopy,
   KeySquare,
   GraduationCap,
@@ -16,9 +15,10 @@ import {
   Stethoscope,
   Leaf,
   HardHat,
-  Bank,
   School,
-  ShieldCheck
+  ShieldCheck,
+  FileText,
+  Ticket
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -51,7 +51,7 @@ const departments = [
   { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
   { name: 'SSC Jobs', icon: Building2, href: '/category/ssc', categoryFilter: 'SSC' },
   { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
-  { name: 'Banking Jobs', icon: Bank, href: '/category/banking', categoryFilter: 'Banking' },
+  { name: 'Banking Jobs', icon: Landmark, href: '/category/banking', categoryFilter: 'Banking' },
   { name: 'Defence Jobs', icon: ShieldCheck, href: '/category/defence', categoryFilter: 'Defence' },
   { name: 'Teaching Jobs', icon: School, href: '/category/teaching', categoryFilter: 'Teaching' },
   { name: 'Medical Jobs', icon: Stethoscope, href: '/category/medical', categoryFilter: 'Medical' },
