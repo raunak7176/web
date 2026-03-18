@@ -141,7 +141,7 @@ export function JobCategories() {
         <div className="mx-auto max-w-2xl text-center mb-12">
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex items-center justify-center">
               <span>Find Your&nbsp;</span>
-              <div className="relative h-10 w-48 overflow-hidden">
+              <div className="relative h-10 w-64 overflow-hidden">
                 <div
                   className={`absolute left-0 top-0 ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
                   style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
