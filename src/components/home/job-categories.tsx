@@ -150,7 +150,7 @@ export function JobCategories() {
                     <Link
                       href={item.href}
                       key={`${item.text}-${index}`}
-                      className="h-10 text-primary flex items-center justify-start hover:underline"
+                      className="h-10 text-primary flex items-center justify-center hover:underline"
                     >
                       {item.text}
                     </Link>
