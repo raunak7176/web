@@ -4,19 +4,21 @@ import Link from 'next/link';
 import { useMemo, useState, useEffect } from 'react';
 import {
   Briefcase,
-  FileText,
-  BookUser,
-  BookOpen,
-  KeyRound,
+  Award,
+  Ticket,
+  BookCopy,
+  KeySquare,
   GraduationCap,
   Train,
-  Building,
+  Building2,
   Landmark,
   Shield,
-  HeartPulse,
-  Tractor,
-  Wrench,
-  Banknote
+  Stethoscope,
+  Leaf,
+  HardHat,
+  Bank,
+  School,
+  ShieldCheck
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -47,22 +49,22 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
 const departments = [
   { name: 'Police Jobs', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
   { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
-  { name: 'SSC Jobs', icon: Building, href: '/category/ssc', categoryFilter: 'SSC' },
+  { name: 'SSC Jobs', icon: Building2, href: '/category/ssc', categoryFilter: 'SSC' },
   { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
-  { name: 'Banking Jobs', icon: Banknote, href: '/category/banking', categoryFilter: 'Banking' },
-  { name: 'Defence Jobs', icon: Shield, href: '/category/defence', categoryFilter: 'Defence' },
-  { name: 'Teaching Jobs', icon: BookOpen, href: '/category/teaching', categoryFilter: 'Teaching' },
-  { name: 'Medical Jobs', icon: HeartPulse, href: '/category/medical', categoryFilter: 'Medical' },
-  { name: 'Agriculture Jobs', icon: Tractor, href: '/category/agriculture', categoryFilter: 'Agriculture' },
-  { name: 'Engineering Jobs', icon: Wrench, href: '/category/engineering', categoryFilter: 'Engineering' },
+  { name: 'Banking Jobs', icon: Bank, href: '/category/banking', categoryFilter: 'Banking' },
+  { name: 'Defence Jobs', icon: ShieldCheck, href: '/category/defence', categoryFilter: 'Defence' },
+  { name: 'Teaching Jobs', icon: School, href: '/category/teaching', categoryFilter: 'Teaching' },
+  { name: 'Medical Jobs', icon: Stethoscope, href: '/category/medical', categoryFilter: 'Medical' },
+  { name: 'Agriculture Jobs', icon: Leaf, href: '/category/agriculture', categoryFilter: 'Agriculture' },
+  { name: 'Engineering Jobs', icon: HardHat, href: '/category/engineering', categoryFilter: 'Engineering' },
 ];
 
 const categories = [
     { name: 'Jobs', icon: Briefcase, href: '/jobs', collection: 'jobs' as const },
-    { name: 'Results', icon: FileText, href: '/results', collection: 'results' as const },
-    { name: 'Admit Cards', icon: BookUser, href: '/admit-cards', collection: 'admit_cards' as const },
-    { name: 'Syllabus', icon: BookOpen, href: '/syllabus', collection: 'syllabus' as const },
-    { name: 'Answer Key', icon: KeyRound, href: '/answer-keys', collection: 'answer_keys' as const },
+    { name: 'Results', icon: Award, href: '/results', collection: 'results' as const },
+    { name: 'Admit Cards', icon: Ticket, href: '/admit-cards', collection: 'admit_cards' as const },
+    { name: 'Syllabus', icon: BookCopy, href: '/syllabus', collection: 'syllabus' as const },
+    { name: 'Answer Key', icon: KeySquare, href: '/answer-keys', collection: 'answer_keys' as const },
     { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', collection: 'scholarships' as const },
 ];
 
@@ -83,18 +85,13 @@ export function JobCategories() {
 
   useEffect(() => {
     if (currentIndex >= animatedWords.length) {
-        // We've reached the duplicated item. Time to jump back.
-        // The transition to the duplicate item takes 500ms.
         setTimeout(() => {
-            setIsJumping(true); // Disable transitions
-            setCurrentIndex(0); // Reset index
-            
-            // We've just jumped. Now re-enable transitions for the next scroll.
-            // This needs to happen after the DOM has updated with currentIndex=0 and isJumping=true.
+            setIsJumping(true);
+            setCurrentIndex(0);
             setTimeout(() => {
                 setIsJumping(false);
-            }, 50); // A small delay
-        }, 500); // Wait for transition to finish
+            }, 50);
+        }, 500);
     }
   }, [currentIndex, animatedWords.length]);
 
@@ -160,7 +157,7 @@ export function JobCategories() {
             <TabsTrigger value="department" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md">By Department</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="category" className="mt-8">
+          <TabsContent value="category" className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {categories.map((item) => (
                 <CategoryCard 
@@ -173,7 +170,7 @@ export function JobCategories() {
             </div>
           </TabsContent>
 
-          <TabsContent value="department" className="mt-8">
+          <TabsContent value="department" className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
                {departments.map((item) => (
                 <CategoryCard 
