@@ -5,20 +5,19 @@ import { useMemo } from 'react';
 import {
   Briefcase,
   FileText,
-  Ticket,
+  BookUser,
   BookOpen,
   KeyRound,
   GraduationCap,
-  Users,
   Train,
   Building,
   Landmark,
   Shield,
   HeartPulse,
   Tractor,
-  Wrench
+  Wrench,
+  Banknote
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
@@ -28,18 +27,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 const categories = [
   { name: 'Jobs', icon: Briefcase, href: '/jobs', collection: 'jobs' as const },
   { name: 'Results', icon: FileText, href: '/results', collection: 'results' as const },
-  { name: 'Admit Cards', icon: Ticket, href: '/admit-cards', collection: 'admit_cards' as const },
+  { name: 'Admit Cards', icon: BookUser, href: '/admit-cards', collection: 'admit_cards' as const },
   { name: 'Syllabus', icon: BookOpen, href: '/syllabus', collection: 'syllabus' as const },
   { name: 'Answer Key', icon: KeyRound, href: '/answer-keys', collection: 'answer_keys' as const },
   { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', collection: 'scholarships' as const },
 ];
 
 const departments = [
-  { name: 'Police Jobs', icon: Users, href: '/category/police', categoryFilter: 'Police' },
+  { name: 'Police Jobs', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
   { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
   { name: 'SSC Jobs', icon: Building, href: '/category/ssc', categoryFilter: 'SSC' },
   { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
-  { name: 'Banking Jobs', icon: Landmark, href: '/category/banking', categoryFilter: 'Banking' },
+  { name: 'Banking Jobs', icon: Banknote, href: '/category/banking', categoryFilter: 'Banking' },
   { name: 'Defence Jobs', icon: Shield, href: '/category/defence', categoryFilter: 'Defence' },
   { name: 'Teaching Jobs', icon: BookOpen, href: '/category/teaching', categoryFilter: 'Teaching' },
   { name: 'Medical Jobs', icon: HeartPulse, href: '/category/medical', categoryFilter: 'Medical' },
@@ -52,17 +51,16 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
   return (
     <Link
       href={item.href}
-      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50"
+      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-secondary/10 hover:border-secondary/20"
     >
       <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex items-center justify-center size-14 rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+        <div className="flex items-center justify-center size-14 rounded-full bg-primary/10 text-primary transition-colors">
             <Icon className="h-7 w-7" />
         </div>
         <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
-        {isLoading ? <Skeleton className="h-4 w-8 rounded-md" /> :
-        <Badge variant="secondary" className="transition-colors group-hover:bg-primary/20 group-hover:text-primary">
-          {count}
-        </Badge>}
+        {isLoading ? <Skeleton className="h-4 w-12 rounded-md" /> :
+        <p className="text-xs font-medium text-muted-foreground">{count} Posts</p>
+        }
       </div>
     </Link>
   );
@@ -106,12 +104,12 @@ export function JobCategories() {
     <section className="bg-slate-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-12">
-            <div className="inline-block rounded-full bg-primary/10 px-4 py-1 text-sm font-semibold text-primary mb-4">
-                EXPLORE JOBS
-            </div>
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Find Your Next Big Opportunity
+              Browse Jobs
             </h2>
+             <p className="mt-2 text-lg text-muted-foreground">
+                यहां से श्रेणी और विभाग के अनुसार नौकरियां खोजें
+            </p>
         </div>
 
         <Tabs defaultValue="category" className="w-full max-w-5xl mx-auto">
