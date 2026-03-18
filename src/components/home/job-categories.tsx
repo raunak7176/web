@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import {
   Briefcase,
   FileText,
@@ -69,6 +69,17 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
 export function JobCategories() {
   const db = useFirestore();
 
+  const animatedWords = useMemo(() => ['Jobs', 'Results', 'Admit Cards', 'Syllabus', 'Scholarships', 'Answer Keys'], []);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % animatedWords.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [animatedWords.length]);
+
+
   const jobsQuery = useMemoFirebase(() => db ? collection(db, 'jobs') : null, [db]);
   const resultsQuery = useMemoFirebase(() => db ? collection(db, 'results') : null, [db]);
   const admitCardsQuery = useMemoFirebase(() => db ? collection(db, 'admit_cards') : null, [db]);
@@ -104,8 +115,20 @@ export function JobCategories() {
     <section className="bg-slate-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-12">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Browse Jobs
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex items-center justify-center">
+              <span>Find Your&nbsp;</span>
+              <div className="relative h-10 w-52 overflow-hidden">
+                <div
+                  className="absolute left-0 top-0 transition-transform duration-500"
+                  style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
+                >
+                  {animatedWords.map((word) => (
+                    <div key={word} className="h-10 text-primary">
+                      {word}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </h2>
              <p className="mt-2 text-lg text-muted-foreground">
                 यहां से श्रेणी और विभाग के अनुसार नौकरियां खोजें
@@ -114,8 +137,8 @@ export function JobCategories() {
 
         <Tabs defaultValue="category" className="w-full max-w-5xl mx-auto">
           <TabsList className="grid w-full grid-cols-2 p-1 h-auto rounded-xl">
-            <TabsTrigger value="category" className="py-2.5 rounded-lg">By Category</TabsTrigger>
-            <TabsTrigger value="department" className="py-2.5 rounded-lg">By Department</TabsTrigger>
+            <TabsTrigger value="category" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground">By Category</TabsTrigger>
+            <TabsTrigger value="department" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground">By Department</TabsTrigger>
           </TabsList>
           
           <TabsContent value="category" className="mt-8">
