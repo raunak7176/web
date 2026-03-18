@@ -24,34 +24,12 @@ import { collection } from 'firebase/firestore';
 import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const categories = [
-  { name: 'Jobs', icon: Briefcase, href: '/jobs', collection: 'jobs' as const },
-  { name: 'Results', icon: FileText, href: '/results', collection: 'results' as const },
-  { name: 'Admit Cards', icon: BookUser, href: '/admit-cards', collection: 'admit_cards' as const },
-  { name: 'Syllabus', icon: BookOpen, href: '/syllabus', collection: 'syllabus' as const },
-  { name: 'Answer Key', icon: KeyRound, href: '/answer-keys', collection: 'answer_keys' as const },
-  { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', collection: 'scholarships' as const },
-];
-
-const departments = [
-  { name: 'Police Jobs', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
-  { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
-  { name: 'SSC Jobs', icon: Building, href: '/category/ssc', categoryFilter: 'SSC' },
-  { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
-  { name: 'Banking Jobs', icon: Banknote, href: '/category/banking', categoryFilter: 'Banking' },
-  { name: 'Defence Jobs', icon: Shield, href: '/category/defence', categoryFilter: 'Defence' },
-  { name: 'Teaching Jobs', icon: BookOpen, href: '/category/teaching', categoryFilter: 'Teaching' },
-  { name: 'Medical Jobs', icon: HeartPulse, href: '/category/medical', categoryFilter: 'Medical' },
-  { name: 'Agriculture Jobs', icon: Tractor, href: '/category/agriculture', categoryFilter: 'Agriculture' },
-  { name: 'Engineering Jobs', icon: Wrench, href: '/category/engineering', categoryFilter: 'Engineering' },
-];
-
 const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: React.ElementType; href: string; }, count: number, isLoading: boolean }) => {
   const Icon = item.icon;
   return (
     <Link
       href={item.href}
-      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-secondary/10 hover:border-secondary/20"
+      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-green-50 hover:border-green-200"
     >
       <div className="flex flex-col items-center justify-center gap-3">
         <div className="flex items-center justify-center size-14 rounded-full bg-primary/10 text-primary transition-colors">
@@ -66,18 +44,59 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
   );
 };
 
+const departments = [
+  { name: 'Police Jobs', icon: Shield, href: '/category/police', categoryFilter: 'Police' },
+  { name: 'Railway Jobs', icon: Train, href: '/category/railway', categoryFilter: 'Railway' },
+  { name: 'SSC Jobs', icon: Building, href: '/category/ssc', categoryFilter: 'SSC' },
+  { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc', categoryFilter: 'UPSC' },
+  { name: 'Banking Jobs', icon: Banknote, href: '/category/banking', categoryFilter: 'Banking' },
+  { name: 'Defence Jobs', icon: Shield, href: '/category/defence', categoryFilter: 'Defence' },
+  { name: 'Teaching Jobs', icon: BookOpen, href: '/category/teaching', categoryFilter: 'Teaching' },
+  { name: 'Medical Jobs', icon: HeartPulse, href: '/category/medical', categoryFilter: 'Medical' },
+  { name: 'Agriculture Jobs', icon: Tractor, href: '/category/agriculture', categoryFilter: 'Agriculture' },
+  { name: 'Engineering Jobs', icon: Wrench, href: '/category/engineering', categoryFilter: 'Engineering' },
+];
+
+const categories = [
+    { name: 'Jobs', icon: Briefcase, href: '/jobs', collection: 'jobs' as const },
+    { name: 'Results', icon: FileText, href: '/results', collection: 'results' as const },
+    { name: 'Admit Cards', icon: BookUser, href: '/admit-cards', collection: 'admit_cards' as const },
+    { name: 'Syllabus', icon: BookOpen, href: '/syllabus', collection: 'syllabus' as const },
+    { name: 'Answer Key', icon: KeyRound, href: '/answer-keys', collection: 'answer_keys' as const },
+    { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', collection: 'scholarships' as const },
+];
+
 export function JobCategories() {
   const db = useFirestore();
 
   const animatedWords = useMemo(() => ['Jobs', 'Results', 'Admit Cards', 'Syllabus', 'Scholarships', 'Answer Keys'], []);
+  const animatedWordsWithLoop = useMemo(() => [...animatedWords, animatedWords[0]], [animatedWords]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isJumping, setIsJumping] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % animatedWords.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [animatedWords.length]);
+    const intervalId = setInterval(() => {
+        setCurrentIndex(prev => prev + 1);
+    }, 5000); // 5 seconds
+    return () => clearInterval(intervalId);
+  }, []);
+
+  useEffect(() => {
+    if (currentIndex >= animatedWords.length) {
+        // We've reached the duplicated item. Time to jump back.
+        // The transition to the duplicate item takes 500ms.
+        setTimeout(() => {
+            setIsJumping(true); // Disable transitions
+            setCurrentIndex(0); // Reset index
+            
+            // We've just jumped. Now re-enable transitions for the next scroll.
+            // This needs to happen after the DOM has updated with currentIndex=0 and isJumping=true.
+            setTimeout(() => {
+                setIsJumping(false);
+            }, 50); // A small delay
+        }, 500); // Wait for transition to finish
+    }
+  }, [currentIndex, animatedWords.length]);
 
 
   const jobsQuery = useMemoFirebase(() => db ? collection(db, 'jobs') : null, [db]);
@@ -117,13 +136,13 @@ export function JobCategories() {
         <div className="mx-auto max-w-2xl text-center mb-12">
             <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex items-center justify-center">
               <span>Find Your&nbsp;</span>
-              <div className="relative h-10 w-52 overflow-hidden">
+              <div className="relative h-10 w-64 overflow-hidden">
                 <div
-                  className="absolute left-0 top-0 transition-transform duration-500"
+                  className={`absolute left-0 top-0 ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
                   style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
                 >
-                  {animatedWords.map((word) => (
-                    <div key={word} className="h-10 text-primary">
+                  {animatedWordsWithLoop.map((word, index) => (
+                    <div key={`${word}-${index}`} className="h-10 text-primary flex items-center justify-center">
                       {word}
                     </div>
                   ))}
@@ -136,9 +155,9 @@ export function JobCategories() {
         </div>
 
         <Tabs defaultValue="category" className="w-full max-w-5xl mx-auto">
-          <TabsList className="grid w-full grid-cols-2 p-1 h-auto rounded-xl">
-            <TabsTrigger value="category" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground">By Category</TabsTrigger>
-            <TabsTrigger value="department" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground">By Department</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 p-1 h-auto rounded-xl ring-1 ring-black/5">
+            <TabsTrigger value="category" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md">By Category</TabsTrigger>
+            <TabsTrigger value="department" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md">By Department</TabsTrigger>
           </TabsList>
           
           <TabsContent value="category" className="mt-8">
