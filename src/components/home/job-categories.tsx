@@ -1,110 +1,91 @@
 'use client';
 
-import {
-  Building,
-  Train,
-  Landmark,
-  Shield,
-  UserRound,
-  MapPin,
-  BookUser,
-  Wrench,
-} from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import {
+  Briefcase,
+  FileText,
+  Ticket,
+  BookOpen,
+  KeyRound,
+  GraduationCap,
+  BookMarked,
+  BarChart3,
+  Landmark,
+  CalendarDays,
+  Building,
+  Users,
+  Train,
+  Shield,
+  HeartPulse,
+  Tractor,
+  Wrench
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const categories = [
-  {
-    name: 'SSC',
-    icon: Building,
-    href: '/category/ssc',
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-100',
-  },
-  {
-    name: 'Railway',
-    icon: Train,
-    href: '/category/railway',
-    color: 'text-orange-600',
-    bgColor: 'bg-orange-100',
-  },
-  {
-    name: 'Banking',
-    icon: Landmark,
-    href: '/category/banking',
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
-  },
-  {
-    name: 'Defence',
-    icon: Shield,
-    href: '/category/defence',
-    color: 'text-red-600',
-    bgColor: 'bg-red-100',
-  },
-  {
-    name: 'Police',
-    icon: UserRound,
-    href: '/category/police',
-    color: 'text-cyan-600',
-    bgColor: 'bg-cyan-100',
-  },
-  {
-    name: 'State Govt',
-    icon: MapPin,
-    href: '/category/state-govt',
-    color: 'text-indigo-600',
-    bgColor: 'bg-indigo-100',
-  },
-  {
-    name: 'Teaching',
-    icon: BookUser,
-    href: '/category/teaching',
-    color: 'text-pink-600',
-    bgColor: 'bg-pink-100',
-  },
-  {
-    name: 'Engineering',
-    icon: Wrench,
-    href: '/category/engineering',
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
-  },
+  { name: 'Jobs', icon: Briefcase, href: '/jobs', count: 234 },
+  { name: 'Results', icon: FileText, href: '/results', count: 88 },
+  { name: 'Admit Cards', icon: Ticket, href: '/admit-cards', count: 45 },
+  { name: 'Syllabus', icon: BookOpen, href: '/syllabus', count: 120 },
+  { name: 'Answer Key', icon: KeyRound, href: '/answer-keys', count: 76 },
+  { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', count: 32 },
+  { name: 'Study Material', icon: BookMarked, href: '#', count: 0 },
+  { name: 'Cut-off Marks', icon: BarChart3, href: '#', count: 0 },
+  { name: 'Govt Yojana', icon: Landmark, href: '#', count: 0 },
+  { name: 'Exam Calendar', icon: CalendarDays, href: '#', count: 0 },
 ];
+
+const departments = [
+  { name: 'Police Jobs', icon: Users, href: '/category/police' },
+  { name: 'Railway Jobs', icon: Train, href: '/category/railway' },
+  { name: 'SSC Jobs', icon: Building, href: '/category/ssc' },
+  { name: 'UPSC Jobs', icon: Landmark, href: '/category/upsc' },
+  { name: 'Banking Jobs', icon: Landmark, href: '/category/banking' },
+  { name: 'Defence Jobs', icon: Shield, href: '/category/defence' },
+  { name: 'Teaching Jobs', icon: BookOpen, href: '/category/teaching' },
+  { name: 'Medical Jobs', icon: HeartPulse, href: '/category/medical' },
+  { name: 'Agriculture Jobs', icon: Tractor, href: '/category/agriculture' },
+  { name: 'Engineering Jobs', icon: Wrench, href: '/category/engineering' },
+];
+
+const Section = ({ title, items, emoji, gridClass }: { title: string, items: any[], emoji: string, gridClass?: string }) => (
+  <div>
+    <h2 className="mb-8 text-center text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+      {emoji} {title}
+    </h2>
+    <div className={`grid grid-cols-2 md:grid-cols-5 gap-4 ${gridClass}`}>
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.name}
+            href={item.href}
+            className="group block rounded-lg border bg-white p-4 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-secondary/10 hover:shadow-md"
+            style={{ borderRadius: '8px' }}
+          >
+            <div className="flex flex-col items-center justify-center gap-2">
+              <Icon className="h-8 w-8 text-primary transition-colors group-hover:text-secondary" />
+              <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
+              {item.count > 0 && (
+                <Badge variant="secondary" className="transition-colors group-hover:bg-secondary/80">
+                  {item.count}
+                </Badge>
+              )}
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+);
+
 
 export function JobCategories() {
   return (
     <section className="bg-slate-50 py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Browse by Category
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            Find jobs in your preferred government sector.
-          </p>
-        </div>
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-          {categories.map((category) => (
-            <Link 
-              key={category.name} 
-              href={category.href} 
-              className="group flex flex-col items-center justify-center gap-2 rounded-xl border bg-white p-4 text-center transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-primary"
-            >
-              <div
-                className={cn(
-                  'flex h-12 w-12 items-center justify-center rounded-full',
-                  category.bgColor
-                )}
-              >
-                <category.icon className={cn('h-6 w-6', category.color)} />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">
-                {category.name}
-              </h3>
-            </Link>
-          ))}
-        </div>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
+        <Section title="Browse by Category" emoji="📂" items={categories} />
+        <Section title="Browse by Department" emoji="🏢" items={departments} />
       </div>
     </section>
   );

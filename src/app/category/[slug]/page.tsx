@@ -26,8 +26,11 @@ export default function CategoryFilterPage() {
       'state-govt': 'State Govt',
       'teaching': 'Teaching',
       'engineering': 'Engineering',
+      'upsc': 'UPSC',
+      'medical': 'Medical',
+      'agriculture': 'Agriculture',
     };
-    const targetCat = categoryMap[slug] || slug;
+    const targetCat = categoryMap[slug] || slug.charAt(0).toUpperCase() + slug.slice(1);
     
     return query(
       collection(db, 'jobs'), 
@@ -69,7 +72,7 @@ export default function CategoryFilterPage() {
           </div>
           <div>
             <h1 className="text-4xl font-headline font-bold text-gray-900 tracking-tight capitalize">
-              {slug.replace(/-/g, ' ')} Vacancies
+              {slug.replace(/-/g, ' ')} Jobs
             </h1>
             <p className="text-gray-500 font-medium">Filtered results for your selected category</p>
           </div>
