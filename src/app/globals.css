@@ -3,20 +3,20 @@
 
 @layer base {
   :root {
-    --background: 220 14.3% 95.9%; /* #f8fafc */
+    --background: 210 40% 96%; /* #ebf2f7 */
     --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 36 100% 60%; /* Saffron: #FF9933 */
+    --primary: 217 60% 48%; /* #2E66BD */
     --primary-foreground: 210 20% 98%;
-    --secondary: 122 83% 30%; /* Green: #138808 */
+    --secondary: 122 83% 30%; /* #138808 */
     --secondary-foreground: 210 20% 98%;
     --muted: 220 14.3% 95.9%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 228 64% 25%; /* Navy Blue: #1E3A8A */
-    --accent-foreground: 210 20% 98%;
+    --accent: 192 80% 51%; /* #1ABDE5 */
+    --accent-foreground: 224 71.4% 4.1%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --success: 142 71% 45%;
@@ -34,13 +34,13 @@
     --card-foreground: 210 20% 98%;
     --popover: 224 71.4% 4.1%;
     --popover-foreground: 210 20% 98%;
-    --primary: 36 100% 60%;
-    --primary-foreground: 224 71.4% 4.1%;
+    --primary: 217 60% 48%;
+    --primary-foreground: 210 20% 98%;
     --secondary: 122 83% 30%;
     --secondary-foreground: 210 20% 98%;
     --muted: 215 27.9% 16.9%;
     --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 228 64% 25%;
+    --accent: 192 80% 51%;
     --accent-foreground: 210 20% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 20% 98%;
@@ -78,10 +78,6 @@
   }
   body {
     @apply bg-background text-foreground;
-  }
-  html:not(.dark):not(.warm) body {
-    background: linear-gradient(to bottom, #FFF4E6, #FFFFFF, #F0FFF0);
-    background-repeat: no-repeat;
   }
   h1,
   h2,

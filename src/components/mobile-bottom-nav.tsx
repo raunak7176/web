@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Briefcase, Award, KeySquare } from 'lucide-react';
+import { Home, Briefcase, Award, Ticket } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/jobs', icon: Briefcase, label: 'Jobs' },
   { href: '/results', icon: Award, label: 'Results' },
-  { href: '/answer-keys', icon: KeySquare, label: 'Keys' },
+  { href: '/admit-cards', icon: Ticket, label: 'Cards' },
 ];
 
 export function MobileBottomNav() {
@@ -26,19 +26,19 @@ export function MobileBottomNav() {
               href={item.href}
               className={cn(
                 'group inline-flex flex-col items-center justify-center p-2 text-center text-gray-500 hover:bg-gray-50',
-                isActive && 'text-secondary bg-green-50'
+                isActive && 'text-primary bg-primary/10'
               )}
             >
               <item.icon
                 className={cn(
                   'mb-1 size-5',
-                  isActive ? 'text-secondary' : 'text-gray-600'
+                  isActive ? 'text-primary' : 'text-gray-600'
                 )}
               />
               <span
                 className={cn(
                   'text-[10px] font-bold',
-                  isActive ? 'text-secondary' : 'text-gray-600'
+                  isActive ? 'text-primary' : 'text-gray-600'
                 )}
               >
                 {item.label}
