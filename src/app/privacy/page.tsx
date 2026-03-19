@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         <div className="space-y-6 text-gray-600 leading-relaxed">
           <p>Last updated: January 2024</p>
           <p>
-            At JobCompass Pro, we take your privacy seriously. This policy describes what information we collect and how we use it.
+            At True Jobs India, we take your privacy seriously. This policy describes what information we collect and how we use it.
           </p>
           <h2 className="text-xl font-bold text-gray-900 pt-4">1. Information Collection</h2>
           <p>

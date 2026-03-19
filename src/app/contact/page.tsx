@@ -26,7 +26,7 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           <div className="lg:col-span-1 space-y-8">
             {[
-              { icon: Mail, title: 'Email Support', desc: 'support@jobcompass.pro', color: 'bg-blue-100 text-blue-600' },
+              { icon: Mail, title: 'Email Support', desc: 'support@truejobsindia.com', color: 'bg-blue-100 text-blue-600' },
               { icon: Phone, title: 'Phone', desc: '+91 123 456 7890 (Mon-Fri)', color: 'bg-green-100 text-green-600' },
               { icon: MapPin, title: 'Office', desc: 'Sector 62, Noida, Uttar Pradesh, 201301', color: 'bg-orange-100 text-orange-600' },
             ].map((item, i) => (

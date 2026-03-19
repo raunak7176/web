@@ -24,10 +24,10 @@ export default function HelpCenterPage() {
           <Accordion type="single" collapsible className="w-full">
             {[
               { q: "How do I download an admit card?", a: "To download an admit card, navigate to the 'Admit Cards' section, find your exam, click 'Details', and use the 'Download Now' button which will redirect you to the official portal." },
-              { q: "Is JobCompass Pro a government website?", a: "No, we are an independent portal providing news and updates about government recruitments. We are not affiliated with any government agency." },
+              { q: "Is True Jobs India a government website?", a: "No, we are an independent portal providing news and updates about government recruitments. We are not affiliated with any government agency." },
               { q: "How can I get daily job alerts?", a: "You can join our official Telegram channel for instant notifications on your mobile. Link is available on the homepage." },
               { q: "What should I do if a link is not working?", a: "Links to government sites sometimes break due to high traffic. Try clearing your browser cache or wait for a few minutes. If the problem persists, please contact us." },
-              { q: "Are there any charges for using this portal?", a: "No, all services on JobCompass Pro are 100% free of cost for all students." }
+              { q: "Are there any charges for using this portal?", a: "No, all services on True Jobs India are 100% free of cost for all students." }
             ].map((item, i) => (
               <AccordionItem key={i} value={`item-${i}`} className="border-b-gray-100 py-2">
                 <AccordionTrigger className="text-left font-bold text-gray-900 hover:text-primary transition-colors">

@@ -13,15 +13,15 @@ export default function DisclaimerPage() {
         </div>
         
         <div className="space-y-6 text-gray-600 leading-relaxed text-lg">
-          <p className="font-bold text-gray-900">Please read this disclaimer carefully before using JobCompass Pro.</p>
+          <p className="font-bold text-gray-900">Please read this disclaimer carefully before using True Jobs India.</p>
           
           <p>
-            The information provided on <span className="text-primary font-bold">JobCompass Pro</span> (True Jobs India) is for general informational and educational purposes only. While we endeavor to keep the information up-to-date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability, or availability of the information contained on the website.
+            The information provided on <span className="text-primary font-bold">True Jobs India</span> is for general informational and educational purposes only. While we endeavor to keep the information up-to-date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability, or availability of the information contained on the website.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 pt-4">Not a Government Entity</h2>
           <p>
-            JobCompass Pro is <span className="text-red-600 font-bold underline">NOT</span> associated with any government department, ministry, or organization. We are an independent informational portal. Any reliance you place on such information is therefore strictly at your own risk.
+            True Jobs India is <span className="text-red-600 font-bold underline">NOT</span> associated with any government department, ministry, or organization. We are an independent informational portal. Any reliance you place on such information is therefore strictly at your own risk.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 pt-4">Official Verification</h2>
@@ -31,7 +31,7 @@ export default function DisclaimerPage() {
 
           <h2 className="text-xl font-bold text-gray-900 pt-4">External Links</h2>
           <p>
-            Through this website, you are able to link to other websites which are not under the control of JobCompass Pro. We have no control over the nature, content, and availability of those sites.
+            Through this website, you are able to link to other websites which are not under the control of True Jobs India. We have no control over the nature, content, and availability of those sites.
           </p>
         </div>
       </div>
