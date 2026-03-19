@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { JobPosting, JobResult, AdmitCard } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 
 // Props for the main component
 interface TabbedUpdatesProps {
@@ -79,6 +79,13 @@ const UpdateList = ({ items, isLoading }: { items: UpdateItem[] | null, isLoadin
 
 
 export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUpdatesProps) {
+  const [activeTab, setActiveTab] = useState('jobs');
+
+  const headings = {
+    jobs: 'Latest Government Jobs',
+    results: 'Latest Results',
+    admitCards: 'Latest Admit Cards'
+  };
   
   const jobItems = useMemo(() => 
     jobs?.map(j => ({ id: j.id, title: j.title, date: j.postedDate, url: `/jobs/${j.id}` }))
@@ -95,7 +102,16 @@ export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUp
   return (
     <section className="py-16 sm:py-20 bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Tabs defaultValue="jobs" className="w-full">
+        <div className="mx-auto max-w-2xl text-center mb-12">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {headings[activeTab as keyof typeof headings]}
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-muted-foreground">
+            All important updates at a glance.
+          </p>
+        </div>
+        
+        <Tabs defaultValue="jobs" className="w-full" onValueChange={(value) => setActiveTab(value)}>
           <div className="md:sticky top-[79px] z-30 bg-slate-50/90 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4">
              <div className="max-w-4xl mx-auto flex justify-center">
                 <div className="w-full sm:w-auto overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
