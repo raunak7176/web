@@ -61,7 +61,10 @@ const UpdateCard = ({ item, category }: { item: any; category: 'jobs' | 'results
 
     return (
         <Link href={link} className="block group">
-            <div className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm hover:shadow-lg hover:border-primary/50 transition-all h-full flex flex-col">
+            <div className={cn(
+                "bg-white p-4 rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-primary/50 transition-all h-full flex flex-col",
+                isJob && "border-t-2 border-t-accent"
+            )}>
                 <div className="flex-grow">
                     <div className="flex justify-between items-start">
                         <h4 className="font-bold text-primary group-hover:underline text-sm leading-tight pr-4">{item.title}</h4>

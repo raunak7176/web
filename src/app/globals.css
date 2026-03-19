@@ -3,27 +3,27 @@
 
 @layer base {
   :root {
-    --background: 210 40% 96%; /* #ebf2f7 */
+    --background: 0 0% 100%; /* #FFFFFF */
     --foreground: 224 71.4% 4.1%;
     --card: 0 0% 100%;
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 217 60% 48%; /* #2E66BD */
+    --primary: 240 100% 25%; /* Navy Blue #000080 */
     --primary-foreground: 210 20% 98%;
-    --secondary: 122 83% 30%; /* #138808 */
+    --secondary: 115 83% 30%; /* Indian Green #138808 */
     --secondary-foreground: 210 20% 98%;
     --muted: 220 14.3% 95.9%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 192 80% 51%; /* #1ABDE5 */
-    --accent-foreground: 224 71.4% 4.1%;
+    --accent: 36 100% 60%; /* Saffron #FF9933 */
+    --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --success: 142 71% 45%;
     --urgent: 0 84.2% 60.2%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 224 71.4% 4.1%;
+    --border: 0 0% 94.5%; /* #f1f1f1 */
+    --input: 0 0% 94.5%;
+    --ring: 240 100% 25%; /* Navy Blue */
     --radius: 0.8rem;
   }
 

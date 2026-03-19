@@ -232,13 +232,13 @@ export function HeroSearch() {
   }
 
   return (
-    <section className="bg-background pt-16 sm:pt-20 lg:pt-24 pb-12">
+    <section className="bg-accent text-accent-foreground pt-16 sm:pt-20 lg:pt-24 pb-12">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-6xl">
             Find Your Dream Government Job
           </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
+          <p className="mt-6 text-lg leading-8 text-accent-foreground/80">
             Search jobs, results, admit cards, and all exam updates from one place.
           </p>
         </div>
@@ -320,7 +320,7 @@ export function HeroSearch() {
                  </ul>
               ) : debouncedSearchQuery && !isLoading ? (
                 <div className="p-8 text-center">
-                  <p className="font-semibold">No results found for "{debouncedSearchQuery}"</p>
+                  <p className="font-semibold text-foreground">No results found for "{debouncedSearchQuery}"</p>
                   <p className="mt-2 text-sm text-muted-foreground">Try searching for something else or check out the latest updates.</p>
                   <div className="mt-4 flex justify-center gap-2">
                     <Button variant="link" asChild><Link href="/jobs">Latest Jobs</Link></Button>
@@ -334,9 +334,9 @@ export function HeroSearch() {
 
          <div className="mx-auto mt-6 max-w-3xl">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm font-semibold mr-2">Popular:</span>
+            <span className="text-sm font-semibold mr-2 text-accent-foreground/80">Popular:</span>
             {popularSearches.map(term => (
-              <Button key={term} variant="outline" size="sm" className="rounded-full" onClick={() => setSearchQuery(term)}>
+              <Button key={term} variant="outline" size="sm" className="rounded-full bg-white/20 border-white/30 text-white hover:bg-white/30" onClick={() => setSearchQuery(term)}>
                 {term}
               </Button>
             ))}
