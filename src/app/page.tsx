@@ -10,7 +10,7 @@ import { FaqSection } from "@/components/home/faq-section";
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, limit, orderBy } from 'firebase/firestore';
-import { JobPosting, JobResult, AdmitCard, BreakingNews } from '@/lib/types';
+import { JobPosting, JobResult, AdmitCard, BreakingNews, AnswerKey } from '@/lib/types';
 import { useMemo } from 'react';
 
 
@@ -35,6 +35,12 @@ export default function Home() {
   }, [db]);
   const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
 
+  const answerKeysQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'answer_keys'), orderBy('postedDate', 'desc'), limit(8));
+  }, [db]);
+  const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
+
   const updatesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'breaking_news'), limit(5));
@@ -55,13 +61,18 @@ export default function Home() {
     if (!admitCards) return [];
     return [...admitCards];
   }, [admitCards]);
+  
+  const sortedAnswerKeys = useMemo(() => {
+    if (!answerKeys) return [];
+    return [...answerKeys];
+  }, [answerKeys]);
 
   const sortedUpdates = useMemo(() => {
     if (!updates) return [];
     return [...updates].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
   }, [updates]);
   
-  const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading;
+  const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading;
 
   return (
     <>
@@ -70,7 +81,8 @@ export default function Home() {
       <TabbedUpdates 
         jobs={sortedJobs} 
         results={sortedResults} 
-        admitCards={sortedAdmitCards} 
+        admitCards={sortedAdmitCards}
+        answerKeys={sortedAnswerKeys}
         isLoading={isCombinedLoading} 
       />
       <WhyChooseUs />

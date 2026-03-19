@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { JobPosting, JobResult, AdmitCard } from '@/lib/types';
+import { JobPosting, JobResult, AdmitCard, AnswerKey } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 import { useState, useMemo } from 'react';
 
@@ -13,6 +13,7 @@ interface TabbedUpdatesProps {
   jobs: JobPosting[] | null;
   results: JobResult[] | null;
   admitCards: AdmitCard[] | null;
+  answerKeys: AnswerKey[] | null;
   isLoading: boolean;
 }
 
@@ -78,13 +79,14 @@ const UpdateList = ({ items, isLoading }: { items: UpdateItem[] | null, isLoadin
 };
 
 
-export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUpdatesProps) {
+export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading }: TabbedUpdatesProps) {
   const [activeTab, setActiveTab] = useState('jobs');
 
   const headings = {
     jobs: 'Latest Government Jobs',
     results: 'Latest Results',
-    admitCards: 'Latest Admit Cards'
+    admitCards: 'Latest Admit Cards',
+    answerKeys: 'Latest Answer Keys'
   };
   
   const jobItems = useMemo(() => 
@@ -99,17 +101,13 @@ export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUp
     admitCards?.map(a => ({ id: a.id, title: a.title, date: a.postedDate, url: `/admit-cards/${a.id}` }))
   , [admitCards]);
 
+  const answerKeyItems = useMemo(() =>
+    answerKeys?.map(a => ({ id: a.id, title: a.title, date: a.postedDate, url: `/answer-keys/${a.id}` }))
+  , [answerKeys]);
+
   return (
     <section className="py-16 sm:py-20 bg-slate-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {headings[activeTab as keyof typeof headings]}
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            All important updates at a glance.
-          </p>
-        </div>
         
         <Tabs defaultValue="jobs" className="w-full" onValueChange={(value) => setActiveTab(value)}>
           <div className="md:sticky top-[79px] z-30 bg-slate-50/90 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4">
@@ -118,10 +116,20 @@ export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUp
                     <TabsList className="h-auto p-1.5 bg-primary/10 rounded-xl w-full sm:w-auto">
                         <TabsTrigger value="jobs" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial">Latest Jobs</TabsTrigger>
                         <TabsTrigger value="results" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial">Results</TabsTrigger>
-                        <TabsTrigger value="admit-cards" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial">Admit Cards</TabsTrigger>
+                        <TabsTrigger value="admitCards" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial">Admit Cards</TabsTrigger>
+                        <TabsTrigger value="answerKeys" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial hidden md:flex">Answer Keys</TabsTrigger>
                     </TabsList>
                 </div>
              </div>
+          </div>
+          
+          <div className="mx-auto max-w-2xl text-center my-12">
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {headings[activeTab as keyof typeof headings]}
+            </h2>
+            <p className="mt-4 text-lg leading-8 text-muted-foreground">
+              All important updates at a glance.
+            </p>
           </div>
           
           <div className="mt-8 max-w-4xl mx-auto">
@@ -143,11 +151,20 @@ export function TabbedUpdates({ jobs, results, admitCards, isLoading }: TabbedUp
               </div>
             </TabsContent>
 
-            <TabsContent value="admit-cards" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
+            <TabsContent value="admitCards" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
               <UpdateList items={admitCardItems} isLoading={isLoading} />
                <div className="mt-8 text-center">
                 <Button variant="outline" asChild>
                   <Link href="/admit-cards">View All Admit Cards <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                </Button>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="answerKeys" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
+              <UpdateList items={answerKeyItems} isLoading={isLoading} />
+               <div className="mt-8 text-center">
+                <Button variant="outline" asChild>
+                  <Link href="/answer-keys">View All Answer Keys <ArrowRight className="ml-2 h-4 w-4" /></Link>
                 </Button>
               </div>
             </TabsContent>
