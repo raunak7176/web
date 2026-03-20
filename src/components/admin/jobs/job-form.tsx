@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -5,6 +6,9 @@ import { useFieldArray, useForm } from "react-hook-form"
 import * as z from "zod"
 import { cn } from "@/lib/utils"
 import React from "react"
+import { doc } from "firebase/firestore"
+import { useFirestore } from "@/firebase"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -38,16 +42,13 @@ import {
   BadgeDollarSign,
   Users,
   GraduationCap,
-  ListChecks,
   ClipboardList,
-  Wallet,
   Link2,
   Settings,
-  Sparkles,
   Trash2,
   PlusCircle,
 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -74,6 +75,7 @@ const jobFormSchema = z.object({
   applicationMode: z.enum(["Online", "Offline"]),
   status: z.enum(["Active", "Draft"]),
   
+  description: z.string().optional(),
   applicationStartDate: z.string().optional(),
   applicationEndDate: z.string().min(1, "Last date is required."),
   
@@ -123,6 +125,8 @@ const defaultValues: Partial<JobFormValues> = {
 
 export function JobForm() {
   const { toast } = useToast()
+  const db = useFirestore();
+
   const form = useForm<JobFormValues>({
     resolver: zodResolver(jobFormSchema),
     defaultValues,
@@ -139,18 +143,33 @@ export function JobForm() {
   React.useEffect(() => {
       const slug = generateSlug(title);
       form.setValue("slug", slug, { shouldValidate: true });
-  }, [title, form.setValue]);
+  }, [title, form]);
 
 
   function onSubmit(data: JobFormValues) {
+    if (!db) {
+      toast({
+        variant: 'destructive',
+        title: 'Database connection failed',
+        description: 'Please try again later.',
+      });
+      return;
+    }
+
+    const jobData = {
+        ...data,
+        postedDate: new Date().toISOString()
+    };
+    
+    const jobRef = doc(db, "jobs", data.slug);
+    setDocumentNonBlocking(jobRef, jobData, { merge: true });
+
     toast({
       title: "Job Published Successfully!",
-      description: (
-        <pre className="mt-2 w-[340px] rounded-md bg-slate-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
+      description: `"${data.title}" has been posted.`,
     })
+
+    form.reset();
   }
   
   const SectionHeader = ({ icon, title }: { icon: React.ElementType, title: string }) => {
@@ -260,6 +279,13 @@ export function JobForm() {
                         </SelectContent>
                       </Select>
                       <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="description" render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                        <FormLabel>Job Description</FormLabel>
+                        <FormControl><Textarea {...field} placeholder="A brief summary or overview of the job role and responsibilities." /></FormControl>
+                        <FormMessage />
                     </FormItem>
                   )} />
                 </div>
@@ -409,10 +435,11 @@ export function JobForm() {
         
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline">Save Draft</Button>
-          <Button type="button" variant="secondary">Preview</Button>
           <Button type="submit" className="bg-green-600 hover:bg-green-700">Publish Job</Button>
         </div>
       </form>
     </Form>
   )
 }
+
+    
