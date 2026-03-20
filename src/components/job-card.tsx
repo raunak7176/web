@@ -1,14 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import Link from "next/link"
 import {
-  ExternalLink,
+  Calendar,
   Clock,
   Sparkles,
   ArrowRight,
   Building2,
   MapPin,
+  GraduationCap,
+  Cake,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -27,121 +28,137 @@ interface JobCardProps {
 }
 
 function getDaysRemaining(dateString: string): number {
-  if (!dateString) return 0;
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) {
-    return 0;
+  if (!dateString) return 999;
+  try {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diff = date.getTime() - now.getTime();
+      return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  } catch {
+      return 999;
   }
-  const now = new Date();
-  const diff = date.getTime() - now.getTime();
-  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
 }
 
-function DeadlineCountdown({ dateString }: { dateString: string }) {
-  const [days, setDays] = useState(() => getDaysRemaining(dateString))
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDays(getDaysRemaining(dateString))
-    }, 60000)
-
-    return () => clearInterval(interval)
-  }, [dateString])
-
-  const isExpired = days === 0
-  const isUrgent = days > 0 && days <= 3
-
-  return (
-    <div
-      className={cn(
-        "flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-bold",
-        isExpired && "bg-gray-100 text-gray-500",
-        isUrgent && "bg-red-100 text-red-600 animate-pulse",
-        !isExpired && !isUrgent && "bg-blue-100 text-blue-700"
-      )}
-    >
-      <Clock className="size-3" />
-      {isExpired ? "Expired" : `${days} days left`}
-    </div>
-  )
+function formatDate(dateString: string) {
+    if (!dateString) return 'N/A';
+    try {
+        return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+        return 'N/A';
+    }
 }
 
 export function JobCard({ job }: JobCardProps) {
-  const isExpired = getDaysRemaining(job.applicationEndDate) === 0;
+  const daysRemaining = getDaysRemaining(job.applicationEndDate);
+  const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
+  const isExpired = daysRemaining === 0;
 
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300",
-        "hover:shadow-lg hover:-translate-y-1 hover:border-secondary",
-        job.isFeatured
-          ? "border-primary/50 ring-2 ring-primary/10"
-          : "border-gray-200/80"
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300",
+        "hover:shadow-lg hover:-translate-y-1",
+        "border-t-4",
+        job.isFeatured ? "border-primary/50 ring-2 ring-primary/10 border-t-primary" : "border-gray-200/80 border-t-accent"
       )}
     >
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2">
-            {job.isNew && (
-              <Badge className="bg-primary/10 text-primary border-primary/20">New</Badge>
-            )}
-             {job.isFeatured && (
-              <Badge className="bg-primary/10 text-primary border-primary/20 flex items-center gap-1"><Sparkles className="size-3"/>Featured</Badge>
-            )}
-          </div>
-          <DeadlineCountdown dateString={job.applicationEndDate} />
+        
+        {/* TOP SECTION */}
+        <div className="flex items-start justify-between gap-4 mb-4">
+            <h3 className="text-base font-bold text-foreground leading-tight flex-grow pr-4">
+                {job.title}
+            </h3>
+            <div className="flex-shrink-0 text-right">
+                <div className="flex items-center justify-end gap-2 text-xs font-semibold text-muted-foreground">
+                    <Calendar className="size-3.5"/>
+                    <span>{formatDate(job.applicationEndDate)}</span>
+                </div>
+                 {!isExpired && (
+                    <div className={cn(
+                        "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold",
+                        isUrgent ? "bg-red-100 text-red-600 animate-pulse" : "bg-green-100 text-green-700"
+                    )}>
+                        <Clock className="size-3" />
+                        {`${daysRemaining} days left`}
+                    </div>
+                )}
+                 {isExpired && (
+                    <div className={cn(
+                        "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold bg-slate-200 text-slate-600"
+                    )}>
+                        <Clock className="size-3" />
+                        Closed
+                    </div>
+                 )}
+            </div>
+        </div>
+
+        {/* MIDDLE SECTION - Badges */}
+        <div className="flex items-center gap-2 mb-4">
+          {job.isNew && (
+            <Badge variant="outline" className="text-primary border-primary/30">New</Badge>
+          )}
+          {job.isFeatured && (
+            <Badge variant="outline" className="text-amber-600 border-amber-500/30 flex items-center gap-1"><Sparkles className="size-3"/>Featured</Badge>
+          )}
         </div>
         
-        <h3 className="text-base font-bold text-foreground leading-snug flex-grow">
-          <Link href={`/jobs/${job.id}`}>{job.title}</Link>
-        </h3>
+        <div className="my-auto">
+            {/* BOTTOM SECTION - Key Details Grid */}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mb-5">
+                {job.qualification && (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                        <GraduationCap className="size-4 shrink-0 mt-0.5 text-primary/70" />
+                        <div>
+                            <p className="text-xs">Qualification</p>
+                            <p className="font-semibold text-foreground">{job.qualification}</p>
+                        </div>
+                    </div>
+                )}
+                {job.organization && (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                        <Building2 className="size-4 shrink-0 mt-0.5 text-primary/70" />
+                         <div>
+                            <p className="text-xs">Department</p>
+                            <p className="font-semibold text-foreground line-clamp-2">{job.organization}</p>
+                        </div>
+                    </div>
+                )}
+                {job.location && (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                        <MapPin className="size-4 shrink-0 mt-0.5 text-primary/70" />
+                         <div>
+                            <p className="text-xs">Location</p>
+                            <p className="font-semibold text-foreground">{job.location}</p>
+                        </div>
+                    </div>
+                )}
+                 {job.ageLimit?.min && job.ageLimit?.max && (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                        <Cake className="size-4 shrink-0 mt-0.5 text-primary/70" />
+                         <div>
+                            <p className="text-xs">Age Limit</p>
+                            <p className="font-semibold text-foreground">{job.ageLimit.min}-{job.ageLimit.max} Years</p>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+      </div>
 
-        {job.organization && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
-            <Building2 className="size-4 shrink-0" />
-            <span>{job.organization}</span>
-          </div>
-        )}
-        
-        {job.location && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-            <MapPin className="size-4 shrink-0" />
-            <span>{job.location}</span>
-          </div>
-        )}
-
-        <div className="mt-4 pt-4 border-t flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="flex-1 text-xs font-semibold"
+      {/* ACTION BUTTON */}
+      <div className="p-5 pt-0 mt-auto">
+         <Button
+            className="w-full font-bold bg-gradient-to-r from-accent to-secondary text-white transition-all duration-300 hover:shadow-lg hover:from-accent/90 hover:to-secondary/90 disabled:from-gray-400 disabled:to-gray-500 disabled:bg-none disabled:bg-gray-400"
             asChild
-          >
-            <Link href={`/jobs/${job.id}`}>
-              Details
-              <ArrowRight className="size-3 ml-1" />
-            </Link>
-          </Button>
-
-          <Button
-            size="sm"
-            className={cn(
-              "flex-1 text-xs font-semibold bg-secondary text-secondary-foreground hover:bg-secondary/90",
-              isExpired && "opacity-50 pointer-events-none"
-            )}
-            asChild={!isExpired}
             disabled={isExpired}
           >
-            {isExpired ? (
-              <span>Closed</span>
-            ) : (
-              <a href={job.detailsUrl || '#'} target="_blank" rel="noopener noreferrer">
-                Apply Now
-                <ExternalLink className="size-3 ml-1" />
-              </a>
-            )}
+            <Link href={`/jobs/${job.id}`}>
+              View Details
+              <ArrowRight className="size-4 ml-2 transition-transform group-hover:translate-x-1" />
+            </Link>
           </Button>
-        </div>
       </div>
     </article>
   )
