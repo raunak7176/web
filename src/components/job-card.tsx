@@ -102,7 +102,7 @@ export function JobCard({ job }: JobCardProps) {
         <div className="my-auto">
             {/* BOTTOM SECTION - Key Details Grid */}
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mb-5">
-                {job.eligibility.qualification && (
+                {job?.eligibility?.qualification && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <GraduationCap className="size-4 shrink-0 mt-0.5 text-primary/70" />
                         <div>
@@ -134,7 +134,7 @@ export function JobCard({ job }: JobCardProps) {
                         <Cake className="size-4 shrink-0 mt-0.5 text-primary/70" />
                          <div>
                             <p className="text-xs">Age Limit</p>
-                            <p className="font-semibold text-foreground">{job.eligibility.minAge}-{job.eligibility.maxAge} Years</p>
+                            <p className="font-semibold text-foreground">{job.eligibility?.minAge}-{job.eligibility?.maxAge} Years</p>
                         </div>
                     </div>
                 )}
