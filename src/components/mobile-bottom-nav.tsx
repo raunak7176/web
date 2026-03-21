@@ -9,7 +9,7 @@ const navItems = [
   { href: '/', icon: Home, label: 'Home' },
   { href: '/jobs', icon: Briefcase, label: 'Jobs' },
   { href: '/results', icon: Award, label: 'Results' },
-  { href: '/admit-cards', icon: Ticket, label: 'Cards' },
+  { href: '/admit-cards', icon: Ticket, label: 'Admit Cards' },
 ];
 
 export function MobileBottomNav() {
