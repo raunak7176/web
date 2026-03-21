@@ -1,6 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { FileText } from "lucide-react"
 import type { JobPosting } from "@/lib/types"
 
@@ -22,14 +23,24 @@ export function DocumentsCard({ job }: DocumentsCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <ul className="space-y-3 list-disc list-inside text-muted-foreground">
-            {job.documents.map((doc, index) => (
-                <li key={index}>
-                    <span className="font-semibold text-foreground">{doc.name}</span>
-                    {doc.desc && `: ${doc.desc}`}
-                </li>
-            ))}
-        </ul>
+        <div className="w-full overflow-x-auto rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Document Name</TableHead>
+                <TableHead>Description</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {job.documents.map((doc, index) => (
+                <TableRow key={index}>
+                  <TableCell className="font-medium">{doc.name}</TableCell>
+                  <TableCell>{doc.desc || '-'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       </CardContent>
     </Card>
   )
