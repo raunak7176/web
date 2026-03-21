@@ -18,13 +18,7 @@ import { cn } from "@/lib/utils"
 import type { JobPosting } from "@/lib/types"
 
 interface JobCardProps {
-  job: Partial<JobPosting> & { 
-    id: string;
-    title: string;
-    applicationEndDate: string;
-    isNew?: boolean; 
-    isFeatured?: boolean;
-  }
+  job: JobPosting
 }
 
 function getDaysRemaining(dateString: string): number {
@@ -49,7 +43,8 @@ function formatDate(dateString: string) {
 }
 
 export function JobCard({ job }: JobCardProps) {
-  const daysRemaining = getDaysRemaining(job.applicationEndDate);
+  const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || '';
+  const daysRemaining = getDaysRemaining(applicationEndDate);
   const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
   const isExpired = daysRemaining === 0;
 
@@ -72,7 +67,7 @@ export function JobCard({ job }: JobCardProps) {
             <div className="flex-shrink-0 text-right">
                 <div className="flex items-center justify-end gap-2 text-xs font-semibold text-muted-foreground">
                     <Calendar className="size-3.5"/>
-                    <span>{formatDate(job.applicationEndDate)}</span>
+                    <span>{formatDate(applicationEndDate)}</span>
                 </div>
                  {!isExpired && (
                     <div className={cn(
@@ -107,12 +102,12 @@ export function JobCard({ job }: JobCardProps) {
         <div className="my-auto">
             {/* BOTTOM SECTION - Key Details Grid */}
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mb-5">
-                {job.qualification && (
+                {job.eligibility.qualification && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <GraduationCap className="size-4 shrink-0 mt-0.5 text-primary/70" />
                         <div>
                             <p className="text-xs">Qualification</p>
-                            <p className="font-semibold text-foreground">{job.qualification}</p>
+                            <p className="font-semibold text-foreground">{job.eligibility.qualification}</p>
                         </div>
                     </div>
                 )}
@@ -134,12 +129,12 @@ export function JobCard({ job }: JobCardProps) {
                         </div>
                     </div>
                 )}
-                 {job.ageLimit?.min && job.ageLimit?.max && (
+                 {job.eligibility?.minAge && job.eligibility?.maxAge && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <Cake className="size-4 shrink-0 mt-0.5 text-primary/70" />
                          <div>
                             <p className="text-xs">Age Limit</p>
-                            <p className="font-semibold text-foreground">{job.ageLimit.min}-{job.ageLimit.max} Years</p>
+                            <p className="font-semibold text-foreground">{job.eligibility.minAge}-{job.eligibility.maxAge} Years</p>
                         </div>
                     </div>
                 )}

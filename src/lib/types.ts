@@ -14,36 +14,51 @@ export interface BaseEntity {
 }
 
 export interface JobPosting extends BaseEntity {
-  organization: string
-  description: string
-  detailsUrl: string
-  applicationStartDate?: string
-  applicationEndDate: string
-  location: string
-  salaryRange?: string
-  qualification?: string
-  vacancies?: number
-  isNew?: boolean
-  isFeatured?: boolean
-  applicationFee?: {
-    general?: number
-    sc_st?: number
-    female?: number
-    paymentMode?: string
-  }
-  ageLimit?: {
-    min?: number
-    max?: number
-    relaxation?: string
-  }
-  vacancyDetails?: {
-    postName: string
-    totalPosts: number
-    eligibility: string
-  }[]
-  selectionProcess?: string[]
+  organization: string; // Corresponds to user's 'authority'
+  description: string;
+  location: string; // Corresponds to user's 'state'
+  applicationMode?: 'Online' | 'Offline';
+  isNew?: boolean;
+  isFeatured?: boolean;
+  salaryRange?: string;
+  selectionProcess?: string[];
   howToApply?: string[] | string;
-  applicationMode?: 'Online' | 'Offline'
+
+  importantDates: {
+    title: string;
+    date: string;
+    highlight?: boolean;
+  }[];
+
+  eligibility: {
+    minAge?: number;
+    maxAge?: number;
+    relaxation?: string;
+    qualification: string;
+  };
+
+  applicationFee: {
+    category: string;
+    fee: number | 'Free';
+  }[];
+
+  vacancy: {
+    total?: number;
+    posts: {
+      name: string;
+      count: number;
+    }[];
+  };
+
+  documents?: {
+    name: string;
+    desc: string;
+  }[];
+
+  importantLinks: {
+    title: string;
+    url: string;
+  }[];
 }
 
 export interface JobResult extends BaseEntity {

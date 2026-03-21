@@ -10,7 +10,7 @@ interface VacancyDetailsCardProps {
 }
 
 export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
-  if (!job.vacancyDetails || job.vacancyDetails.length === 0) {
+  if (!job.vacancy || !job.vacancy.posts || job.vacancy.posts.length === 0) {
     return null;
   }
   
@@ -23,10 +23,10 @@ export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {job.vacancies && (
+        {job.vacancy.total && (
           <div className="mb-4">
             <h4 className="text-lg font-bold text-center text-primary bg-primary/10 p-3 rounded-lg">
-              Total Posts: {job.vacancies.toLocaleString('en-IN')}
+              Total Posts: {job.vacancy.total.toLocaleString('en-IN')}
             </h4>
           </div>
         )}
@@ -36,15 +36,13 @@ export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
               <TableRow>
                 <TableHead>Post Name</TableHead>
                 <TableHead className="text-center">Total Posts</TableHead>
-                <TableHead>Eligibility</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {job.vacancyDetails?.map((vacancy, index) => (
+              {job.vacancy.posts?.map((vacancy, index) => (
                 <TableRow key={index}>
-                  <TableCell className="font-medium">{vacancy.postName}</TableCell>
-                  <TableCell className="text-center font-semibold">{vacancy.totalPosts}</TableCell>
-                  <TableCell>{vacancy.eligibility}</TableCell>
+                  <TableCell className="font-medium">{vacancy.name}</TableCell>
+                  <TableCell className="text-center font-semibold">{vacancy.count}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

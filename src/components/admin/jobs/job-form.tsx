@@ -66,47 +66,48 @@ const generateSlug = (title: string) => {
 
 
 const jobFormSchema = z.object({
-  slug: z.string().min(1, "Slug is required."),
+  id: z.string().min(1, "Slug is required."),
   title: z.string().min(5, { message: "Job title must be at least 5 characters." }),
   organization: z.string().min(3, { message: "Department name is required." }),
   category: z.string({ required_error: "Please select a category." }),
   location: z.string().min(2, { message: "Location is required." }),
-  vacancies: z.coerce.number().optional(),
   applicationMode: z.enum(["Online", "Offline"]),
-  status: z.enum(["Active", "Draft"]),
   
   description: z.string().optional(),
-  applicationStartDate: z.string().optional(),
-  applicationEndDate: z.string().min(1, "Last date is required."),
   
-  applicationFee: z.object({
-    general: z.coerce.number().optional(),
-    sc_st: z.coerce.number().optional(),
-    female: z.coerce.number().optional(),
-    paymentMode: z.string().optional(),
-  }).optional(),
-  
-  ageLimit: z.object({
-    min: z.coerce.number().optional(),
-    max: z.coerce.number().optional(),
-    relaxation: z.string().optional(),
-  }).optional(),
-  
-  qualification: z.string().optional(),
+  importantDates: z.array(z.object({
+    title: z.string().min(1, "Date title is required"),
+    date: z.string().min(1, "Date is required"),
+  })),
 
-  vacancyDetails: z.array(z.object({
-    postName: z.string().min(1, "Post name is required."),
-    totalPosts: z.coerce.number().min(1, "Total posts required."),
-    eligibility: z.string().min(1, "Eligibility is required."),
+  applicationFee: z.array(z.object({
+    category: z.string().min(1, "Category is required"),
+    fee: z.union([z.coerce.number(), z.literal('Free')]),
   })).optional(),
-
-  selectionProcess: z.string().optional(),
-  salaryRange: z.string().optional(),
-  howToApply: z.string().optional(),
   
-  detailsUrl: z.string().url({ message: "Please enter a valid URL." }),
-  websiteUrl: z.string().url({ message: "Please enter a valid URL." }).optional(),
-  syllabusUrl: z.string().url({ message: "Please enter a valid URL." }).optional(),
+  eligibility: z.object({
+    minAge: z.coerce.number().optional(),
+    maxAge: z.coerce.number().optional(),
+    relaxation: z.string().optional(),
+    qualification: z.string().min(1, "Qualification is required"),
+  }),
+  
+  vacancy: z.object({
+    total: z.coerce.number().optional(),
+    posts: z.array(z.object({
+      name: z.string().min(1, "Post name is required."),
+      count: z.coerce.number().min(1, "Total posts required."),
+    })).optional(),
+  }),
+
+  selectionProcess: z.array(z.string()).optional(),
+  salaryRange: z.string().optional(),
+  howToApply: z.array(z.string()).optional(),
+  
+  importantLinks: z.array(z.object({
+      title: z.string().min(1, "Link title is required"),
+      url: z.string().url({ message: "Please enter a valid URL." }),
+  })),
 
   isFeatured: z.boolean().default(false),
   isNew: z.boolean().default(true),
@@ -115,12 +116,25 @@ const jobFormSchema = z.object({
 type JobFormValues = z.infer<typeof jobFormSchema>
 
 const defaultValues: Partial<JobFormValues> = {
-  slug: "",
+  id: "",
   applicationMode: "Online",
-  status: "Active",
   isNew: true,
   isFeatured: false,
-  vacancyDetails: [{postName: "", totalPosts: 0, eligibility: ""}]
+  importantDates: [
+    { title: 'Application Start', date: '' },
+    { title: 'Application End', date: '' }
+  ],
+  eligibility: { qualification: '' },
+  vacancy: { posts: [{name: "", count: 0}] },
+  applicationFee: [
+      { category: 'General/OBC', fee: 0 },
+      { category: 'SC/ST', fee: 0 },
+      { category: 'Female', fee: 'Free' },
+  ],
+  importantLinks: [
+      { title: 'Apply Online', url: '' },
+      { title: 'Official Website', url: '' },
+  ],
 };
 
 export function JobForm() {
@@ -133,16 +147,28 @@ export function JobForm() {
     mode: "onChange",
   })
 
-  const { fields, append, remove } = useFieldArray({
-    name: "vacancyDetails",
+  const { fields: vacancyFields, append: appendVacancy, remove: removeVacancy } = useFieldArray({
+    name: "vacancy.posts",
     control: form.control,
-  })
+  });
+  const { fields: linkFields, append: appendLink, remove: removeLink } = useFieldArray({
+    name: "importantLinks",
+    control: form.control,
+  });
+  const { fields: dateFields, append: appendDate, remove: removeDate } = useFieldArray({
+    name: "importantDates",
+    control: form.control,
+  });
+   const { fields: feeFields, append: appendFee, remove: removeFee } = useFieldArray({
+    name: "applicationFee",
+    control: form.control,
+  });
 
   const title = form.watch("title");
 
   React.useEffect(() => {
       const slug = generateSlug(title);
-      form.setValue("slug", slug, { shouldValidate: true });
+      form.setValue("id", slug, { shouldValidate: true });
   }, [title, form]);
 
 
@@ -161,7 +187,7 @@ export function JobForm() {
         postedDate: new Date().toISOString()
     };
     
-    const jobRef = doc(db, "jobs", data.slug);
+    const jobRef = doc(db, "jobs", data.id);
     setDocumentNonBlocking(jobRef, jobData, { merge: true });
 
     toast({
@@ -187,11 +213,10 @@ export function JobForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Accordion type="multiple" defaultValue={["basic-info"]} className="w-full space-y-6">
           
+          {/* --- Basic Info --- */}
           <AccordionItem value="basic-info">
             <Card>
-              <AccordionTrigger className="p-6">
-                <SectionHeader icon={Info} title="Basic Job Information" />
-              </AccordionTrigger>
+              <AccordionTrigger className="p-6"><SectionHeader icon={Info} title="Basic Job Information" /></AccordionTrigger>
               <AccordionContent className="p-6 pt-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField control={form.control} name="title" render={({ field }) => (
@@ -201,28 +226,16 @@ export function JobForm() {
                       <FormMessage />
                     </FormItem>
                   )} />
-                   <FormField
-                    control={form.control}
-                    name="slug"
-                    render={({ field }) => (
+                   <FormField control={form.control} name="id" render={({ field }) => (
                       <FormItem className="md:col-span-2">
-                        <FormLabel>Job Slug (URL)</FormLabel>
-                        <FormControl>
-                          <Input {...field} placeholder="auto-generated-from-title" />
-                        </FormControl>
-                        <FormDescription>
-                          This is the unique URL-friendly ID for the job. It's generated from the title and should be used as the document ID in Firebase.
-                        </FormDescription>
+                        <FormLabel>Job ID (Slug)</FormLabel>
+                        <FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl>
+                        <FormDescription>Unique ID for the job URL. Auto-generated from title.</FormDescription>
                         <FormMessage />
                       </FormItem>
-                    )}
-                  />
+                    )} />
                   <FormField control={form.control} name="organization" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Department Name</FormLabel>
-                      <FormControl><Input {...field} placeholder="e.g., Staff Selection Commission" /></FormControl>
-                      <FormMessage />
-                    </FormItem>
+                    <FormItem><FormLabel>Department Name</FormLabel><FormControl><Input {...field} placeholder="e.g., Staff Selection Commission" /></FormControl><FormMessage /></FormItem>
                   )} />
                    <FormField control={form.control} name="category" render={({ field }) => (
                     <FormItem>
@@ -242,169 +255,131 @@ export function JobForm() {
                     </FormItem>
                   )} />
                    <FormField control={form.control} name="location" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Job Location</FormLabel>
-                      <FormControl><Input {...field} placeholder="e.g., All India" /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={form.control} name="vacancies" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Total Vacancies</FormLabel>
-                      <FormControl><Input type="number" {...field} placeholder="e.g., 1250" /></FormControl>
-                      <FormMessage />
-                    </FormItem>
+                    <FormItem><FormLabel>Job Location</FormLabel><FormControl><Input {...field} placeholder="e.g., All India" /></FormControl><FormMessage /></FormItem>
                   )} />
                   <FormField control={form.control} name="applicationMode" render={({ field }) => (
                     <FormItem>
                       <FormLabel>Application Mode</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl><SelectTrigger><SelectValue placeholder="Select mode" /></SelectTrigger></FormControl>
-                        <SelectContent>
-                          <SelectItem value="Online">Online</SelectItem>
-                          <SelectItem value="Offline">Offline</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                   <FormField control={form.control} name="status" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Status</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger></FormControl>
-                        <SelectContent>
-                          <SelectItem value="Active">Active</SelectItem>
-                          <SelectItem value="Draft">Draft</SelectItem>
-                        </SelectContent>
+                        <SelectContent><SelectItem value="Online">Online</SelectItem><SelectItem value="Offline">Offline</SelectItem></SelectContent>
                       </Select>
                       <FormMessage />
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="description" render={({ field }) => (
-                    <FormItem className="md:col-span-2">
-                        <FormLabel>Job Description</FormLabel>
-                        <FormControl><Textarea {...field} placeholder="A brief summary or overview of the job role and responsibilities." /></FormControl>
-                        <FormMessage />
-                    </FormItem>
+                    <FormItem className="md:col-span-2"><FormLabel>Job Description</FormLabel><FormControl><Textarea {...field} placeholder="A brief summary of the job." /></FormControl><FormMessage /></FormItem>
                   )} />
                 </div>
               </AccordionContent>
             </Card>
           </AccordionItem>
           
+          {/* --- Dates --- */}
           <AccordionItem value="dates">
             <Card>
                <AccordionTrigger className="p-6"><SectionHeader icon={Calendar} title="Important Dates" /></AccordionTrigger>
                <AccordionContent className="p-6 pt-0">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="applicationStartDate" render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Application Start Date</FormLabel>
-                        <FormControl><Input type="date" {...field} /></FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )} />
-                    <FormField control={form.control} name="applicationEndDate" render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Application Last Date</FormLabel>
-                        <FormControl><Input type="date" {...field} /></FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )} />
-                  </div>
+                  {dateFields.map((item, index) => (
+                    <div key={item.id} className="flex items-end gap-2 mb-4">
+                      <FormField control={form.control} name={`importantDates.${index}.title`} render={({ field }) => <FormItem className="flex-grow"><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>} />
+                      <FormField control={form.control} name={`importantDates.${index}.date`} render={({ field }) => <FormItem className="flex-grow"><FormLabel>Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl></FormItem>} />
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeDate(index)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                    </div>
+                  ))}
+                  <Button type="button" size="sm" variant="outline" onClick={() => appendDate({ title: "", date: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Date</Button>
                </AccordionContent>
             </Card>
           </AccordionItem>
 
+          {/* --- Fees & Age --- */}
           <AccordionItem value="fees-age">
             <Card>
                <AccordionTrigger className="p-6"><SectionHeader icon={BadgeDollarSign} title="Application Fee & Age Limit" /></AccordionTrigger>
                <AccordionContent className="p-6 pt-0 space-y-6">
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="applicationFee.general" render={({ field }) => (<FormItem><FormLabel>General / OBC Fee</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="applicationFee.sc_st" render={({ field }) => (<FormItem><FormLabel>SC / ST Fee</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="applicationFee.female" render={({ field }) => (<FormItem><FormLabel>Female Fee</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="applicationFee.paymentMode" render={({ field }) => (<FormItem><FormLabel>Payment Mode</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
+                 <div>
+                    <FormLabel>Application Fee</FormLabel>
+                    {feeFields.map((item, index) => (
+                        <div key={item.id} className="flex items-end gap-2 mb-2">
+                           <FormField control={form.control} name={`applicationFee.${index}.category`} render={({ field }) => <FormItem className="flex-grow"><FormLabel className="text-xs">Category</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>} />
+                           <FormField control={form.control} name={`applicationFee.${index}.fee`} render={({ field }) => <FormItem className="w-32"><FormLabel className="text-xs">Fee (₹)</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>} />
+                           <Button type="button" variant="ghost" size="icon" onClick={() => removeFee(index)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                        </div>
+                    ))}
+                    <Button type="button" size="sm" variant="outline" onClick={() => appendFee({ category: "", fee: 0 })}><PlusCircle className="mr-2 h-4 w-4" /> Add Fee Category</Button>
                  </div>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="ageLimit.min" render={({ field }) => (<FormItem><FormLabel>Minimum Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="ageLimit.max" render={({ field }) => (<FormItem><FormLabel>Maximum Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="ageLimit.relaxation" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Age Relaxation</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="eligibility.minAge" render={({ field }) => (<FormItem><FormLabel>Minimum Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="eligibility.maxAge" render={({ field }) => (<FormItem><FormLabel>Maximum Age</FormLabel><FormControl><Input type="number" {...field} /></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="eligibility.relaxation" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Age Relaxation</FormLabel><FormControl><Textarea {...field} /></FormControl></FormItem>)} />
                  </div>
                </AccordionContent>
             </Card>
           </AccordionItem>
 
+          {/* --- Eligibility & Vacancy --- */}
           <AccordionItem value="eligibility">
             <Card>
-                <AccordionTrigger className="p-6"><SectionHeader icon={GraduationCap} title="Eligibility & Vacancy Details" /></AccordionTrigger>
+                <AccordionTrigger className="p-6"><SectionHeader icon={GraduationCap} title="Eligibility & Vacancy" /></AccordionTrigger>
                 <AccordionContent className="p-6 pt-0 space-y-6">
-                    <FormField control={form.control} name="qualification" render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Educational Qualification</FormLabel>
-                        <FormControl><Textarea {...field} placeholder="Describe the required educational qualifications..." /></FormControl>
-                        <FormMessage />
-                        </FormItem>
+                    <FormField control={form.control} name="eligibility.qualification" render={({ field }) => (
+                        <FormItem><FormLabel>Educational Qualification</FormLabel><FormControl><Textarea {...field} placeholder="Describe required qualifications..." /></FormControl><FormMessage /></FormItem>
                     )} />
-
+                    <FormField control={form.control} name="vacancy.total" render={({ field }) => (
+                       <FormItem><FormLabel>Total Vacancies</FormLabel><FormControl><Input type="number" {...field} placeholder="e.g., 1250" /></FormControl><FormMessage /></FormItem>
+                    )} />
                     <div>
-                        <FormLabel>Vacancy Details</FormLabel>
-                        <Card className="mt-2">
-                            <CardContent className="p-4">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Post Name</TableHead>
-                                            <TableHead>Total Posts</TableHead>
-                                            <TableHead>Eligibility</TableHead>
-                                            <TableHead></TableHead>
+                        <FormLabel>Vacancy Details (Post-wise)</FormLabel>
+                        <Card className="mt-2"><CardContent className="p-4">
+                            <Table>
+                                <TableHeader><TableRow><TableHead>Post Name</TableHead><TableHead>Count</TableHead><TableHead></TableHead></TableRow></TableHeader>
+                                <TableBody>
+                                    {vacancyFields.map((item, index) => (
+                                        <TableRow key={item.id}>
+                                            <TableCell><FormField control={form.control} name={`vacancy.posts.${index}.name`} render={({ field }) => <Input {...field} />} /></TableCell>
+                                            <TableCell><FormField control={form.control} name={`vacancy.posts.${index}.count`} render={({ field }) => <Input type="number" {...field} />} /></TableCell>
+                                            <TableCell><Button type="button" variant="ghost" size="icon" onClick={() => removeVacancy(index)}><Trash2 className="w-4 h-4 text-destructive" /></Button></TableCell>
                                         </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {fields.map((item, index) => (
-                                            <TableRow key={item.id}>
-                                                <TableCell><FormField control={form.control} name={`vacancyDetails.${index}.postName`} render={({ field }) => <Input {...field} />} /></TableCell>
-                                                <TableCell><FormField control={form.control} name={`vacancyDetails.${index}.totalPosts`} render={({ field }) => <Input type="number" {...field} />} /></TableCell>
-                                                <TableCell><FormField control={form.control} name={`vacancyDetails.${index}.eligibility`} render={({ field }) => <Input {...field} />} /></TableCell>
-                                                <TableCell><Button type="button" variant="ghost" size="icon" onClick={() => remove(index)}><Trash2 className="w-4 h-4 text-destructive" /></Button></TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </CardContent>
-                        </Card>
-                        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => append({ postName: "", totalPosts: 0, eligibility: "" })}>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Row
-                        </Button>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent></Card>
+                        <Button type="button" size="sm" variant="outline" className="mt-2" onClick={() => appendVacancy({ name: "", count: 0 })}><PlusCircle className="mr-2 h-4 w-4" /> Add Vacancy Post</Button>
                     </div>
-
                 </AccordionContent>
             </Card>
           </AccordionItem>
 
+          {/* --- Process & Salary --- */}
           <AccordionItem value="process">
             <Card>
-               <AccordionTrigger className="p-6"><SectionHeader icon={ClipboardList} title="Selection, Salary & Application Process" /></AccordionTrigger>
+               <AccordionTrigger className="p-6"><SectionHeader icon={ClipboardList} title="Process, Salary & Application" /></AccordionTrigger>
                <AccordionContent className="p-6 pt-0 grid md:grid-cols-2 gap-6">
-                    <FormField control={form.control} name="selectionProcess" render={({ field }) => (<FormItem><FormLabel>Selection Process</FormLabel><FormControl><Textarea {...field} placeholder="List steps like:&#10;1. Tier 1 Exam&#10;2. Tier 2 Exam" /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="howToApply" render={({ field }) => (<FormItem><FormLabel>How to Apply</FormLabel><FormControl><Textarea {...field} placeholder="List application steps..."/></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="selectionProcess" render={({ field }) => (<FormItem><FormLabel>Selection Process (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\\n'))} placeholder="1. Tier 1 Exam&#10;2. Tier 2 Exam" /></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="howToApply" render={({ field }) => (<FormItem><FormLabel>How to Apply (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\\n'))} placeholder="1. Register online..."/></FormControl></FormItem>)} />
                     <FormField control={form.control} name="salaryRange" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Salary / Pay Scale</FormLabel><FormControl><Input {...field} placeholder="e.g., ₹44,900 – ₹1,42,400 (Pay Level 7)" /></FormControl></FormItem>)} />
                </AccordionContent>
             </Card>
           </AccordionItem>
 
+          {/* --- Links --- */}
           <AccordionItem value="links">
             <Card>
                <AccordionTrigger className="p-6"><SectionHeader icon={Link2} title="Important Links" /></AccordionTrigger>
-               <AccordionContent className="p-6 pt-0 grid md:grid-cols-2 gap-6">
-                  <FormField control={form.control} name="detailsUrl" render={({ field }) => (<FormItem><FormLabel>Apply Online / Notification URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                  <FormField control={form.control} name="websiteUrl" render={({ field }) => (<FormItem><FormLabel>Official Website URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
-                  <FormField control={form.control} name="syllabusUrl" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Syllabus URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>)} />
+               <AccordionContent className="p-6 pt-0">
+                  {linkFields.map((item, index) => (
+                      <div key={item.id} className="flex items-end gap-2 mb-4">
+                        <FormField control={form.control} name={`importantLinks.${index}.title`} render={({ field }) => <FormItem className="flex-grow"><FormLabel>Title</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>} />
+                        <FormField control={form.control} name={`importantLinks.${index}.url`} render={({ field }) => <FormItem className="flex-grow"><FormLabel>URL</FormLabel><FormControl><Input {...field} /></FormControl></FormItem>} />
+                        <Button type="button" variant="ghost" size="icon" onClick={() => removeLink(index)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                      </div>
+                  ))}
+                  <Button type="button" size="sm" variant="outline" onClick={() => appendLink({ title: "", url: "" })}><PlusCircle className="mr-2 h-4 w-4" /> Add Link</Button>
                </AccordionContent>
             </Card>
           </AccordionItem>
 
+          {/* --- Display Settings --- */}
           <AccordionItem value="display-settings">
             <Card>
                <AccordionTrigger className="p-6"><SectionHeader icon={Settings} title="Display Settings" /></AccordionTrigger>
@@ -412,19 +387,13 @@ export function JobForm() {
                   <FormField control={form.control} name="isFeatured" render={({ field }) => (
                     <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
                         <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
-                        <div className="space-y-1 leading-none">
-                            <FormLabel>Mark as Featured Job</FormLabel>
-                            <FormDescription>Featured jobs appear highlighted at the top of listings.</FormDescription>
-                        </div>
+                        <div className="space-y-1 leading-none"><FormLabel>Mark as Featured Job</FormLabel><FormDescription>Featured jobs appear highlighted.</FormDescription></div>
                     </FormItem>
                   )} />
                    <FormField control={form.control} name="isNew" render={({ field }) => (
                     <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
                         <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
-                        <div className="space-y-1 leading-none">
-                            <FormLabel>Show 'NEW' Badge</FormLabel>
-                            <FormDescription>Display a 'NEW' badge on the job card.</FormDescription>
-                        </div>
+                        <div className="space-y-1 leading-none"><FormLabel>Show 'NEW' Badge</FormLabel><FormDescription>Display a 'NEW' badge on the job card.</FormDescription></div>
                     </FormItem>
                   )} />
                </AccordionContent>
@@ -441,5 +410,3 @@ export function JobForm() {
     </Form>
   )
 }
-
-    

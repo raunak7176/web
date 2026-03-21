@@ -10,10 +10,11 @@ interface ImportantDatesCardProps {
 }
 
 export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
-  const dates = [
-    { label: "Application Start", date: job.applicationStartDate },
-    { label: "Last Date to Apply", date: job.applicationEndDate, highlight: true },
-  ].filter(item => item.date);
+  const dates = job.importantDates || [];
+
+  if (dates.length === 0) {
+    return null;
+  }
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'Notified Soon';
@@ -37,11 +38,11 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
           <table className="w-full text-sm">
             <tbody>
               {dates.map((item) => (
-                <tr key={item.label} className="border-b last:border-none">
-                  <td className="py-3 pr-4 font-medium text-muted-foreground">{item.label}</td>
+                <tr key={item.title} className="border-b last:border-none">
+                  <td className="py-3 pr-4 font-medium text-muted-foreground">{item.title}</td>
                   <td className={cn(
                     "py-3 pl-4 font-bold text-right",
-                    item.highlight ? "text-destructive" : "text-foreground"
+                    item.highlight || item.title.toLowerCase().includes('last') ? "text-destructive" : "text-foreground"
                   )}>
                     {formatDate(item.date)}
                   </td>

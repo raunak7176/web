@@ -11,16 +11,16 @@ interface ImportantLinksCardProps {
 }
 
 export function ImportantLinksCard({ job }: ImportantLinksCardProps) {
-    const links = [
-        { label: "Apply Online", url: job.detailsUrl, variant: "default" as const },
-        { label: "Download Notification", url: job.detailsUrl, variant: "secondary" as const },
-        { label: "Official Website", url: job.websiteUrl, variant: "outline" as const },
-        { label: "Download Syllabus", url: job.syllabusUrl, variant: "outline" as const },
-    ].filter(link => link.url);
-
+    const links = job.importantLinks || [];
 
   if (links.length === 0) {
       return null;
+  }
+
+  const getVariant = (title: string) => {
+      if (title.toLowerCase().includes('apply')) return 'default';
+      if (title.toLowerCase().includes('notification')) return 'secondary';
+      return 'outline';
   }
 
   return (
@@ -36,10 +36,10 @@ export function ImportantLinksCard({ job }: ImportantLinksCardProps) {
           <Table>
             <TableBody>
               {links.map((link) => (
-                <TableRow key={link.label} className="border-b last:border-b-0">
-                  <TableCell className="font-medium text-muted-foreground">{link.label}</TableCell>
+                <TableRow key={link.title} className="border-b last:border-b-0">
+                  <TableCell className="font-medium text-muted-foreground">{link.title}</TableCell>
                   <TableCell className="text-right">
-                    <Button asChild variant={link.variant}>
+                    <Button asChild variant={getVariant(link.title)}>
                       <a href={link.url} target="_blank" rel="noopener noreferrer">
                         Click Here <ExternalLink className="w-4 h-4 ml-2"/>
                       </a>

@@ -18,7 +18,10 @@ function getDaysRemaining(dateString: string): number {
 }
 
 export function SidebarDatesWidget({ job }: { job: JobPosting }) {
-    const daysRemaining = getDaysRemaining(job.applicationEndDate)
+    const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || '';
+    const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
+
+    const daysRemaining = getDaysRemaining(applicationEndDate)
     const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
     const isExpired = daysRemaining === 0;
 
@@ -42,7 +45,7 @@ export function SidebarDatesWidget({ job }: { job: JobPosting }) {
             <CardContent className="text-center space-y-4">
                 <div>
                     <p className="text-sm text-muted-foreground">Last Date to Apply</p>
-                    <p className={cn("text-lg font-bold", isUrgent && "text-destructive")}>{formatDate(job.applicationEndDate)}</p>
+                    <p className={cn("text-lg font-bold", isUrgent && "text-destructive")}>{formatDate(applicationEndDate)}</p>
                 </div>
                 {!isExpired && (
                      <div className="flex items-center justify-center gap-2 rounded-full px-3 py-1 text-sm font-bold bg-primary/10 text-primary">
@@ -54,7 +57,7 @@ export function SidebarDatesWidget({ job }: { job: JobPosting }) {
                     <div className="text-sm font-bold text-muted-foreground p-2 bg-slate-200 rounded-md">Application Closed</div>
                 )}
                 <Button asChild size="lg" className="w-full" disabled={isExpired}>
-                    <Link href={job.detailsUrl || "#"} target="_blank">Apply Now</Link>
+                    <Link href={applyLink} target="_blank">Apply Now</Link>
                 </Button>
             </CardContent>
         </Card>

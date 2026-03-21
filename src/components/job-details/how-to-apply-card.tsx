@@ -20,9 +20,11 @@ const defaultSteps = [
 ]
 
 export function HowToApplyCard({ job }: HowToApplyCardProps) {
-  const steps = job.howToApply && (Array.isArray(job.howToApply) ? job.howToApply.length > 0 : (job.howToApply as string).trim() !== '') 
+  const steps = job.howToApply && Array.isArray(job.howToApply) && job.howToApply.length > 0 
     ? job.howToApply 
     : defaultSteps;
+  
+  const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
 
   return (
     <Card>
@@ -44,7 +46,7 @@ export function HowToApplyCard({ job }: HowToApplyCardProps) {
            <p className="text-muted-foreground italic">No instructions available.</p>
         )}
         <Button asChild size="lg" className="mt-6 bg-secondary text-secondary-foreground hover:bg-secondary/90">
-          <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">Apply Online</a>
+          <a href={applyLink} target="_blank" rel="noopener noreferrer">Apply Online</a>
         </Button>
       </CardContent>
     </Card>

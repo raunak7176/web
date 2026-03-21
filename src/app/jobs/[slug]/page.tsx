@@ -101,6 +101,8 @@ export default function JobDetailPage() {
     )
   }
 
+  const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
+
   return (
     <main className="bg-slate-50 min-h-screen py-8 md:py-12">
       <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-0">
@@ -123,13 +125,13 @@ export default function JobDetailPage() {
             <div className="space-y-8">
                 <JobSummaryCard job={job} />
                 {job.description && <JobDescriptionCard job={job} />}
-                {(job.applicationStartDate || job.applicationEndDate) && <ImportantDatesCard job={job} />}
-                {job.applicationFee && <ApplicationFeeCard job={job} />}
-                {(job.ageLimit || job.qualification) && <EligibilityCard job={job} />}
-                {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
-                {job.selectionProcess && (Array.isArray(job.selectionProcess) ? job.selectionProcess.length > 0 : !!job.selectionProcess) && <SelectionProcessCard job={job} />}
-                {job.howToApply && (Array.isArray(job.howToApply) ? job.howToApply.length > 0 : !!job.howToApply) && <HowToApplyCard job={job} />}
-                {(job.detailsUrl || job.websiteUrl || job.syllabusUrl) && <ImportantLinksCard job={job} />}
+                {job.importantDates?.length > 0 && <ImportantDatesCard job={job} />}
+                {job.applicationFee?.length > 0 && <ApplicationFeeCard job={job} />}
+                {job.eligibility && <EligibilityCard job={job} />}
+                {job.vacancy?.posts?.length > 0 && <VacancyDetailsCard job={job} />}
+                {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
+                {job.howToApply && job.howToApply.length > 0 && <HowToApplyCard job={job} />}
+                {job.importantLinks?.length > 0 && <ImportantLinksCard job={job} />}
                 <FaqCard />
             </div>
 
@@ -144,7 +146,7 @@ export default function JobDetailPage() {
       </div>
        <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/80 backdrop-blur-sm border-t">
           <Button asChild size="lg" className="w-full h-14 text-lg bg-gradient-to-r from-accent to-secondary text-white">
-              <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+              <a href={applyLink} target="_blank" rel="noopener noreferrer">
                   Apply Now
                   <ExternalLink className="ml-2 h-4 w-4" />
               </a>

@@ -17,6 +17,9 @@ interface JobHeaderProps {
 }
 
 export function JobHeader({ job }: JobHeaderProps) {
+  const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
+  const notificationLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('notification'))?.url || job.importantLinks?.[0]?.url || '#';
+
   return (
     <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
@@ -27,12 +30,12 @@ export function JobHeader({ job }: JobHeaderProps) {
         </div>
         <div className="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
           <Button size="lg" asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-            <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+            <a href={applyLink} target="_blank" rel="noopener noreferrer">
               Apply Now <ExternalLink className="w-4 h-4 ml-2" />
             </a>
           </Button>
           <Button size="lg" variant="outline" asChild>
-             <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+             <a href={notificationLink} target="_blank" rel="noopener noreferrer">
               Notification <FileDown className="w-4 h-4 ml-2" />
             </a>
           </Button>
@@ -43,7 +46,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <Users className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Vacancies</p>
-            <p className="font-bold text-foreground">{job.vacancies || 'Not Specified'}</p>
+            <p className="font-bold text-foreground">{job.vacancy?.total || 'Not Specified'}</p>
           </div>
         </div>
         <div className="flex items-start gap-3">
@@ -57,7 +60,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <GraduationCap className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Qualification</p>
-            <p className="font-bold text-foreground">{job.qualification || 'Varies'}</p>
+            <p className="font-bold text-foreground">{job.eligibility?.qualification || 'Varies'}</p>
           </div>
         </div>
          <div className="flex items-start gap-3">

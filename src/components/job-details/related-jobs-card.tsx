@@ -15,6 +15,12 @@ export function RelatedJobsCard({ relatedJobs }: RelatedJobsCardProps) {
     return null
   }
 
+  const getEndDate = (job: JobPosting) => {
+      const endDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date;
+      if (!endDate) return 'N/A';
+      return new Date(endDate).toLocaleDateString('en-IN');
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -28,7 +34,7 @@ export function RelatedJobsCard({ relatedJobs }: RelatedJobsCardProps) {
           <div key={job.id} className="p-3 rounded-lg border hover:bg-slate-50">
             <h4 className="font-semibold text-sm mb-1 line-clamp-2">{job.title}</h4>
             <div className="flex justify-between items-center text-xs">
-              <p className="text-muted-foreground">Last Date: {new Date(job.applicationEndDate).toLocaleDateString('en-IN')}</p>
+              <p className="text-muted-foreground">Last Date: {getEndDate(job)}</p>
               <Button variant="link" size="sm" asChild className="h-auto p-0 text-primary">
                 <Link href={`/jobs/${job.id}`}>View <ArrowRight className="w-3 h-3 ml-1" /></Link>
               </Button>

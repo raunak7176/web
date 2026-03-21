@@ -10,13 +10,9 @@ interface ApplicationFeeCardProps {
 }
 
 export function ApplicationFeeCard({ job }: ApplicationFeeCardProps) {
-  const feeDetails = [
-    { category: 'General / OBC', fee: job.applicationFee?.general },
-    { category: 'SC / ST', fee: job.applicationFee?.sc_st },
-    { category: 'Female (All Category)', fee: job.applicationFee?.female }
-  ].filter(item => typeof item.fee === 'number');
+  const feeDetails = job.applicationFee;
 
-  if (feeDetails.length === 0 && !job.applicationFee?.paymentMode) {
+  if (!feeDetails || feeDetails.length === 0) {
       return null;
   }
 
@@ -42,18 +38,15 @@ export function ApplicationFeeCard({ job }: ApplicationFeeCardProps) {
                 {feeDetails.map((item) => (
                     <TableRow key={item.category}>
                         <TableCell className="font-medium">{item.category}</TableCell>
-                        <TableCell className="text-right font-bold text-foreground">₹{item.fee}</TableCell>
+                        <TableCell className="text-right font-bold text-foreground">
+                            {item.fee === 'Free' ? 'Free' : `₹${item.fee}`}
+                        </TableCell>
                     </TableRow>
                 ))}
                 </TableBody>
             </Table>
             </div>
         )}
-        {job.applicationFee?.paymentMode &&
-            <p className="text-sm text-muted-foreground mt-4">
-                <strong>Payment Mode:</strong> {job.applicationFee.paymentMode}
-            </p>
-        }
       </CardContent>
     </Card>
   )
