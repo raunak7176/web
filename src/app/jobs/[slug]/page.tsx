@@ -6,7 +6,7 @@ import type { JobPosting } from '@/lib/types'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ExternalLink } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -17,6 +17,7 @@ import { JobSummaryCard } from '@/components/job-details/job-summary-card'
 import { JobDescriptionCard } from '@/components/job-details/job-description-card'
 import { ImportantDatesCard } from '@/components/job-details/important-dates-card'
 import { EligibilityCard } from '@/components/job-details/eligibility-card'
+import { ApplicationFeeCard } from '@/components/job-details/application-fee-card'
 import { VacancyDetailsCard } from '@/components/job-details/vacancy-details-card'
 import { SelectionProcessCard } from '@/components/job-details/selection-process-card'
 import { HowToApplyCard } from '@/components/job-details/how-to-apply-card'
@@ -102,7 +103,7 @@ export default function JobDetailPage() {
 
   return (
     <main className="bg-slate-50 min-h-screen py-8 md:py-12">
-      <div className="max-w-7xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-0">
         <Button
           variant="ghost"
           asChild
@@ -123,11 +124,12 @@ export default function JobDetailPage() {
                 <JobSummaryCard job={job} />
                 {job.description && <JobDescriptionCard job={job} />}
                 {(job.applicationStartDate || job.applicationEndDate) && <ImportantDatesCard job={job} />}
-                {(job.detailsUrl || job.websiteUrl || job.syllabusUrl) && <ImportantLinksCard job={job} />}
-                {(job.applicationFee || job.ageLimit || job.qualification) && <EligibilityCard job={job} />}
+                {job.applicationFee && <ApplicationFeeCard job={job} />}
+                {(job.ageLimit || job.qualification) && <EligibilityCard job={job} />}
                 {job.vacancyDetails && job.vacancyDetails.length > 0 && <VacancyDetailsCard job={job} />}
                 {job.selectionProcess && (Array.isArray(job.selectionProcess) ? job.selectionProcess.length > 0 : !!job.selectionProcess) && <SelectionProcessCard job={job} />}
                 {job.howToApply && (Array.isArray(job.howToApply) ? job.howToApply.length > 0 : !!job.howToApply) && <HowToApplyCard job={job} />}
+                {(job.detailsUrl || job.websiteUrl || job.syllabusUrl) && <ImportantLinksCard job={job} />}
                 <FaqCard />
             </div>
 
@@ -139,6 +141,14 @@ export default function JobDetailPage() {
         <div className="mt-12 text-center text-xs text-muted-foreground">
           <p>Disclaimer: Please verify all details on the official job notification before applying.</p>
         </div>
+      </div>
+       <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/80 backdrop-blur-sm border-t">
+          <Button asChild size="lg" className="w-full h-14 text-lg bg-gradient-to-r from-accent to-secondary text-white">
+              <a href={job.detailsUrl} target="_blank" rel="noopener noreferrer">
+                  Apply Now
+                  <ExternalLink className="ml-2 h-4 w-4" />
+              </a>
+          </Button>
       </div>
     </main>
   )

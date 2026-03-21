@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -15,19 +16,20 @@ const formatDate = (dateString?: string) => {
     if (isNaN(date.getTime())) {
       return 'Notified Soon';
     }
-    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
 };
 
 export function JobSummaryCard({ job }: JobSummaryCardProps) {
     const highlights = [
-        { label: "Post Name", value: job.title },
-        { label: "Organization", value: job.organization },
-        { label: "Total Vacancies", value: job.vacancies?.toString() || 'Not Specified' },
-        { label: "Pay Scale / Salary", value: job.salaryRange || 'As per norms' },
+        { label: "Job Title", value: job.title },
+        { label: "Authority / Organization", value: job.organization },
+        { label: "Category", value: job.category },
+        { label: "State", value: job.location },
+        { label: "Total Posts", value: job.vacancies?.toString() || 'Not Specified' },
+        { label: "Application Mode", value: job.applicationMode || 'Online' },
+        { label: "Last Date", value: formatDate(job.applicationEndDate), isBold: true, isDestructive: true },
         { label: "Qualification", value: job.qualification || 'Varies' },
         { label: "Age Limit", value: job.ageLimit ? `${job.ageLimit.min || '...'} - ${job.ageLimit.max || '...'} Years` : 'As per rules' },
-        { label: "Last Date", value: formatDate(job.applicationEndDate), isBold: true, isDestructive: true },
-        { label: "Application Mode", value: job.applicationMode || 'Online' },
     ];
 
   return (
@@ -44,9 +46,9 @@ export function JobSummaryCard({ job }: JobSummaryCardProps) {
             <tbody>
               {highlights.map((item) => (
                 <tr key={item.label} className="border-b last:border-none">
-                  <td className="py-3 pr-4 font-medium text-muted-foreground">{item.label}</td>
+                  <td className="py-3 pr-4 font-medium text-muted-foreground w-1/3">{item.label}</td>
                   <td className={cn(
-                      "py-3 pl-4 text-right font-semibold text-foreground",
+                      "py-3 pl-4 text-left font-semibold text-foreground",
                       item.isBold && "font-bold",
                       item.isDestructive && "text-destructive"
                     )}>

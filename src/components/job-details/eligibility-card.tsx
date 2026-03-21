@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { BadgeDollarSign, User, BookOpen } from "lucide-react"
+import { User, BookOpen } from "lucide-react"
 import type { JobPosting } from "@/lib/types"
 
 interface EligibilityCardProps {
@@ -15,22 +15,6 @@ export function EligibilityCard({ job }: EligibilityCardProps) {
         <CardTitle className="text-2xl font-bold">Eligibility Criteria</CardTitle>
       </CardHeader>
       <CardContent className="space-y-8">
-        {/* Application Fee */}
-        {job.applicationFee && (
-          <div>
-            <h3 className="font-semibold text-lg flex items-center mb-3">
-              <BadgeDollarSign className="w-5 h-5 mr-2 text-primary" />
-              Application Fee
-            </h3>
-            <div className="text-sm grid grid-cols-2 gap-2 text-muted-foreground">
-              <p>General / OBC: <span className="font-bold text-foreground">₹{job.applicationFee.general || 0}</span></p>
-              <p>SC / ST: <span className="font-bold text-foreground">₹{job.applicationFee.sc_st || 0}</span></p>
-              <p>Female (All Category): <span className="font-bold text-foreground">₹{job.applicationFee.female || 0}</span></p>
-              <p>Payment Mode: <span className="font-bold text-foreground">{job.applicationFee.paymentMode || 'Online'}</span></p>
-            </div>
-          </div>
-        )}
-
         {/* Age Limit */}
         {job.ageLimit && (
           <div>
@@ -57,7 +41,7 @@ export function EligibilityCard({ job }: EligibilityCardProps) {
               <BookOpen className="w-5 h-5 mr-2 text-primary" />
               Educational Qualification
             </h3>
-            <div className="prose prose-sm max-w-none text-muted-foreground">
+            <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap">
               <p>{job.qualification}</p>
             </div>
           </div>
