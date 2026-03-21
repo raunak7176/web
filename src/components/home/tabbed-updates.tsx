@@ -52,12 +52,14 @@ const formatDate = (dateString?: string) => {
     }
 };
 
-const UpdateCard = ({ item, category }: { item: any; category: 'jobs' | 'results' | 'admitCards' | 'answerKeys' }) => {
-    const link = `/${category}/${item.id}`;
+const UpdateCard = ({ item, category }: { item: any; category: string }) => {
+    const link = `/${category.replace(/([A-Z])/g, '-$1').toLowerCase()}/${item.id}`;
     const isJob = category === 'jobs';
-    const date = isJob ? item.applicationEndDate : (item.resultDate || item.releaseDate || item.postedDate);
+    const date = isJob ? (item.importantDates?.find((d:any) => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date) : (item.resultDate || item.releaseDate || item.postedDate);
     const daysRemaining = isJob ? getDaysRemaining(date) : null;
     const isUrgent = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
+    const effectiveDate = item.createdAt || item.postedDate || item.resultDate || item.releaseDate;
+
 
     return (
         <Link href={link} className="block group">
@@ -68,23 +70,23 @@ const UpdateCard = ({ item, category }: { item: any; category: 'jobs' | 'results
                 <div className="flex-grow">
                     <div className="flex justify-between items-start">
                         <h4 className="font-bold text-primary group-hover:underline text-sm leading-tight pr-4">{item.title}</h4>
-                        {isNew(item.postedDate || item.resultDate || item.releaseDate) && (
+                        {isNew(effectiveDate) && (
                             <div className="flex-shrink-0 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-green-100 text-green-700">
                                 <Sparkles className="size-3" />
                                 NEW
                             </div>
                         )}
                     </div>
-                    {isJob && item.organization && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{item.organization}</p>}
+                    {isJob && item.authority && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{item.authority}</p>}
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-gray-100 flex justify-between items-center text-xs">
                     {isJob ? (
                         <>
-                            {item.qualification ? (
+                            {item.eligibility?.qualification ? (
                                 <div className="flex items-center gap-1.5 bg-gray-100 text-gray-700 font-medium px-2 py-1 rounded-md overflow-hidden">
                                     <BookText className="size-3 shrink-0" />
-                                    <span className="truncate">{item.qualification}</span>
+                                    <span className="truncate">{item.eligibility.qualification}</span>
                                 </div>
                             ) : <div />}
                             <div className={cn('flex items-center gap-1.5 font-semibold', isUrgent ? 'text-red-500' : 'text-muted-foreground')}>

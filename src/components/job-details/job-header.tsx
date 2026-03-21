@@ -18,7 +18,7 @@ interface JobHeaderProps {
 
 export function JobHeader({ job }: JobHeaderProps) {
   const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
-  const notificationLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('notification'))?.url || job.importantLinks?.[0]?.url || '#';
+  const notificationLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('notification'))?.url || '#';
 
   return (
     <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
@@ -26,7 +26,7 @@ export function JobHeader({ job }: JobHeaderProps) {
         <div>
           <Badge className="mb-3">{job.category}</Badge>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">{job.title}</h1>
-          <h2 className="text-base md:text-lg text-muted-foreground font-medium mt-1">{job.organization}</h2>
+          <h2 className="text-base md:text-lg text-muted-foreground font-medium mt-1">{job.authority}</h2>
         </div>
         <div className="grid grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
           <Button size="lg" asChild className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
@@ -53,7 +53,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <MapPin className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Location</p>
-            <p className="font-bold text-foreground">{job.location}</p>
+            <p className="font-bold text-foreground">{job.state}</p>
           </div>
         </div>
          <div className="flex items-start gap-3">
@@ -67,7 +67,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <Briefcase className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Application Mode</p>
-            <p className="font-bold text-foreground">{job.applicationMode || 'Online'}</p>
+            <p className="font-bold text-foreground">Online</p>
           </div>
         </div>
       </div>

@@ -22,12 +22,12 @@ export default function JobsPage() {
 
   const sortedJobs = useMemo(() => {
     if (!jobs) return [];
-    return [...jobs].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+    return [...jobs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [jobs]);
 
-  const isJobNew = (postedDate: string) => {
+  const isJobNew = (createdAt: string) => {
     try {
-      const postDate = new Date(postedDate);
+      const postDate = new Date(createdAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - postDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -82,7 +82,7 @@ export default function JobsPage() {
                 key={job.id} 
                 job={{
                   ...job,
-                  isNew: isJobNew(job.postedDate),
+                  isNew: isJobNew(job.createdAt),
                 }} 
               />
             ))}

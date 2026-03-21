@@ -19,25 +19,25 @@ export default function Home() {
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), limit(8));
+    return query(collection(db, 'jobs'), orderBy('createdAt', 'desc'), limit(8));
   }, [db]);
   const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
   
   const resultsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'results'), limit(8));
+    return query(collection(db, 'results'), orderBy('postedDate', 'desc'), limit(8));
   }, [db]);
   const { data: results, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
   
   const admitCardsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'admit_cards'), limit(8));
+    return query(collection(db, 'admit_cards'), orderBy('postedDate', 'desc'), limit(8));
   }, [db]);
   const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
 
   const answerKeysQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'answer_keys'), limit(8));
+    return query(collection(db, 'answer_keys'), orderBy('postedDate', 'desc'), limit(8));
   }, [db]);
   const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
 
@@ -46,42 +46,6 @@ export default function Home() {
     return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(5));
   }, [db]);
   const { data: updates, isLoading: updatesLoading } = useCollection<BreakingNews>(updatesQuery);
-
-  const clientSort = (a: any, b: any) => {
-    const dateA = a.postedDate || a.resultDate || a.releaseDate;
-    const dateB = b.postedDate || b.resultDate || b.releaseDate;
-    if (dateA && dateB) {
-      return new Date(dateB).getTime() - new Date(dateA).getTime();
-    }
-    if (dateA) return -1;
-    if (dateB) return 1;
-    return 0;
-  };
-
-  const sortedJobs = useMemo(() => {
-    if (!jobs) return [];
-    return [...jobs].sort(clientSort);
-  }, [jobs]);
-
-  const sortedResults = useMemo(() => {
-    if (!results) return [];
-    return [...results].sort(clientSort);
-  }, [results]);
-
-  const sortedAdmitCards = useMemo(() => {
-    if (!admitCards) return [];
-    return [...admitCards].sort(clientSort);
-  }, [admitCards]);
-  
-  const sortedAnswerKeys = useMemo(() => {
-    if (!answerKeys) return [];
-    return [...answerKeys].sort(clientSort);
-  }, [answerKeys]);
-
-  const sortedUpdates = useMemo(() => {
-    if (!updates) return [];
-    return [...updates].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
-  }, [updates]);
   
   const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading;
 
@@ -90,14 +54,14 @@ export default function Home() {
       <HeroSearch />
       <JobCategories />
       <TabbedUpdates 
-        jobs={sortedJobs} 
-        results={sortedResults} 
-        admitCards={sortedAdmitCards}
-        answerKeys={sortedAnswerKeys}
+        jobs={jobs} 
+        results={results} 
+        admitCards={admitCards}
+        answerKeys={answerKeys}
         isLoading={isCombinedLoading} 
       />
       <WhyChooseUs />
-      <ImportantUpdates updates={sortedUpdates} isLoading={updatesLoading} />
+      <ImportantUpdates updates={updates} isLoading={updatesLoading} />
        <WebsiteStats 
         jobsCount={15000}
         studentsCount={50000}

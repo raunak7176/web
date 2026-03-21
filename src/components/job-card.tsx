@@ -111,21 +111,21 @@ export function JobCard({ job }: JobCardProps) {
                         </div>
                     </div>
                 )}
-                {job.organization && (
+                {job.authority && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <Building2 className="size-4 shrink-0 mt-0.5 text-primary/70" />
                          <div>
-                            <p className="text-xs">Department</p>
-                            <p className="font-semibold text-foreground line-clamp-2">{job.organization}</p>
+                            <p className="text-xs">Authority</p>
+                            <p className="font-semibold text-foreground line-clamp-2">{job.authority}</p>
                         </div>
                     </div>
                 )}
-                {job.location && (
+                {job.state && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <MapPin className="size-4 shrink-0 mt-0.5 text-primary/70" />
                          <div>
                             <p className="text-xs">Location</p>
-                            <p className="font-semibold text-foreground">{job.location}</p>
+                            <p className="font-semibold text-foreground">{job.state}</p>
                         </div>
                     </div>
                 )}

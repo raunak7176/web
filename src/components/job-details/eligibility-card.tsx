@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { User, BookOpen } from "lucide-react"
+import { User, BookOpen, Globe } from "lucide-react"
 import type { JobPosting } from "@/lib/types"
 
 interface EligibilityCardProps {
@@ -9,7 +9,7 @@ interface EligibilityCardProps {
 }
 
 export function EligibilityCard({ job }: EligibilityCardProps) {
-  if (!job.eligibility) {
+  if (!job.eligibility && !job.whoCanApply) {
       return null;
   }
   
@@ -47,6 +47,20 @@ export function EligibilityCard({ job }: EligibilityCardProps) {
             </h3>
             <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap">
               <p>{job.eligibility.qualification}</p>
+              {job.eligibility.extra && <p className="mt-2 text-sm"><strong>Extra:</strong> {job.eligibility.extra}</p>}
+            </div>
+          </div>
+        )}
+
+        {/* Who Can Apply */}
+        {job.whoCanApply && (
+          <div>
+            <h3 className="font-semibold text-lg flex items-center mb-3">
+              <Globe className="w-5 h-5 mr-2 text-primary" />
+              Who Can Apply
+            </h3>
+            <div className="prose prose-sm max-w-none text-muted-foreground">
+              <p>{job.whoCanApply}</p>
             </div>
           </div>
         )}

@@ -25,21 +25,21 @@ function SearchContent() {
     if (!allJobs) return [];
     const filtered = allJobs.filter(job => 
       job.title.toLowerCase().includes(queryText.toLowerCase()) ||
-      job.organization.toLowerCase().includes(queryText.toLowerCase()) ||
-      job.location.toLowerCase().includes(queryText.toLowerCase())
+      job.authority.toLowerCase().includes(queryText.toLowerCase()) ||
+      job.state.toLowerCase().includes(queryText.toLowerCase())
     );
     return [...filtered].sort((a, b) => {
         try {
-          return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
         } catch (e) {
           return 0;
         }
       });
   }, [allJobs, queryText]);
 
-  const isJobNew = (postedDate: string) => {
+  const isJobNew = (createdAt: string) => {
     try {
-      const postDate = new Date(postedDate);
+      const postDate = new Date(createdAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - postDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -75,7 +75,7 @@ function SearchContent() {
                 key={job.id} 
                 job={{
                   ...job,
-                  isNew: isJobNew(job.postedDate)
+                  isNew: isJobNew(job.createdAt)
                 }} 
               />
             ))}

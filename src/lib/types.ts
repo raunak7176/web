@@ -9,21 +9,18 @@ export type Category =
 export interface BaseEntity {
   id: string
   title: string
-  postedDate: string
+  postedDate: string // Generic date field
   category: string
 }
 
-export interface JobPosting extends BaseEntity {
-  organization: string; // Corresponds to user's 'authority'
-  description: string;
-  location: string; // Corresponds to user's 'state'
-  applicationMode?: 'Online' | 'Offline';
-  isNew?: boolean;
-  isFeatured?: boolean;
-  salaryRange?: string;
-  selectionProcess?: string[];
-  howToApply?: string[] | string;
-
+export interface JobPosting {
+  id: string; // The URL slug, used as document ID
+  title: string;
+  authority: string;
+  category: string;
+  state: string;
+  description?: string;
+  
   importantDates: {
     title: string;
     date: string;
@@ -35,31 +32,46 @@ export interface JobPosting extends BaseEntity {
     maxAge?: number;
     relaxation?: string;
     qualification: string;
+    extra?: string;
   };
 
-  applicationFee: {
+  applicationFee?: {
     category: string;
-    fee: number | 'Free';
+    fee: number | 'Free' | string;
   }[];
 
-  vacancy: {
+  vacancy?: {
     total?: number;
-    posts: {
+    posts?: {
       name: string;
       count: number;
     }[];
+    categoryWise?: {
+      category: string;
+      count: number;
+    }[];
   };
-
+  
   documents?: {
     name: string;
-    desc: string;
+    desc?: string;
   }[];
 
+  whoCanApply?: string;
+  howToApply?: string[];
+  selectionProcess?: string[];
+  
   importantLinks: {
     title: string;
     url: string;
   }[];
+
+  createdAt: string;
+  status?: 'published' | 'draft' | 'archived';
+  isFeatured?: boolean;
+  isNew?: boolean;
 }
+
 
 export interface JobResult extends BaseEntity {
   examName: string

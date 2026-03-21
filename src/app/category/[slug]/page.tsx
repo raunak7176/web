@@ -44,16 +44,16 @@ export default function CategoryFilterPage() {
     if (!jobs) return [];
     return [...jobs].sort((a, b) => {
       try {
-        return new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime();
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       } catch (e) {
         return 0;
       }
     });
   }, [jobs]);
 
-  const isJobNew = (postedDate: string) => {
+  const isJobNew = (createdAt: string) => {
     try {
-      const postDate = new Date(postedDate);
+      const postDate = new Date(createdAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - postDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -91,7 +91,7 @@ export default function CategoryFilterPage() {
                 key={job.id} 
                 job={{
                   ...job,
-                  isNew: isJobNew(job.postedDate),
+                  isNew: isJobNew(job.createdAt),
                 }} 
               />
             ))}

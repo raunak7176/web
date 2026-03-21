@@ -24,6 +24,7 @@ import { HowToApplyCard } from '@/components/job-details/how-to-apply-card'
 import { ImportantLinksCard } from '@/components/job-details/important-links-card'
 import { JobSidebar } from '@/components/job-details/job-sidebar'
 import { FaqCard } from '@/components/job-details/faq-card'
+import { DocumentsCard } from '@/components/job-details/documents-card'
 
 const PageSkeleton = () => (
   <div className="max-w-7xl mx-auto px-4 py-8">
@@ -126,9 +127,10 @@ export default function JobDetailPage() {
                 <JobSummaryCard job={job} />
                 {job.description && <JobDescriptionCard job={job} />}
                 {job.importantDates?.length > 0 && <ImportantDatesCard job={job} />}
-                {job.applicationFee?.length > 0 && <ApplicationFeeCard job={job} />}
+                {job.applicationFee && job.applicationFee.length > 0 && <ApplicationFeeCard job={job} />}
                 {job.eligibility && <EligibilityCard job={job} />}
-                {job.vacancy?.posts?.length > 0 && <VacancyDetailsCard job={job} />}
+                {job.vacancy?.posts && job.vacancy.posts.length > 0 && <VacancyDetailsCard job={job} />}
+                {job.documents && job.documents.length > 0 && <DocumentsCard job={job} />}
                 {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
                 {job.howToApply && job.howToApply.length > 0 && <HowToApplyCard job={job} />}
                 {job.importantLinks?.length > 0 && <ImportantLinksCard job={job} />}
