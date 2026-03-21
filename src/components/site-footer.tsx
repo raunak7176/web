@@ -21,11 +21,11 @@ const footerLinks = {
     { name: 'Sitemap', href: '/sitemap.xml' },
   ],
   community: [
-    { name: 'Telegram Channel', href: '#' },
+    { name: 'Telegram Channel', href: 'https://t.me/TrueJobsIndia' },
     { name: 'WhatsApp Updates', href: '#' },
   ],
   socials: [
-    { icon: Send, href: '#', label: 'Telegram' },
+    { icon: Send, href: 'https://t.me/TrueJobsIndia', label: 'Telegram' },
     { icon: Youtube, href: '#', label: 'YouTube' },
     { icon: Instagram, href: '#', label: 'Instagram' },
     { icon: Facebook, href: '#', label: 'Facebook' },
