@@ -236,8 +236,7 @@ export function HeroSearch() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-7xl">
-            <span className="block">Find Your Dream</span>
-            <span className="block">Government Job</span>
+            Find Your Dream Government Job
           </h1>
           <p className="mt-6 text-lg leading-8 text-accent-foreground/80">
             Search jobs, results, admit cards, and all exam updates from one place.
@@ -347,3 +346,4 @@ export function HeroSearch() {
     </section>
   )
 }
+    
