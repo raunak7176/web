@@ -105,7 +105,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-accent/20 bg-accent text-accent-foreground">
+    <header className="sticky top-0 z-40 w-full border-b border-primary/20 bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
           <Briefcase className="h-8 w-8 text-white" />
@@ -133,7 +133,7 @@ export function Navbar() {
                           'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
                           isActive
                             ? 'bg-white/10 text-white'
-                            : 'text-accent-foreground/80 hover:text-white',
+                            : 'text-primary-foreground/80 hover:text-white',
                           'data-[state=open]:bg-white/10 data-[state=open]:text-white'
                         )}
                         onMouseEnter={() => setOpenMenu(link.menuKey!)}
@@ -189,7 +189,7 @@ export function Navbar() {
                   'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
                   isActive
                     ? 'bg-white/10 text-white'
-                    : 'text-accent-foreground/80 hover:text-white'
+                    : 'text-primary-foreground/80 hover:text-white'
                 )}
               >
                 {link.label}

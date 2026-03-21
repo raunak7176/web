@@ -9,21 +9,21 @@
     --card-foreground: 224 71.4% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 224 71.4% 4.1%;
-    --primary: 240 100% 25%; /* Navy Blue #000080 */
+    --primary: 219 79% 15%; /* #0A2540 */
     --primary-foreground: 210 20% 98%;
     --secondary: 115 83% 30%; /* Indian Green #138808 */
     --secondary-foreground: 210 20% 98%;
     --muted: 220 14.3% 95.9%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 219 79% 15%; /* Navy Blue #0A2540 */
-    --accent-foreground: 210 20% 98%;
+    --accent: 36 100% 60%; /* Saffron #FF9933 */
+    --accent-foreground: 224 71.4% 4.1%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
     --success: 142 71% 45%;
     --urgent: 0 84.2% 60.2%;
     --border: 0 0% 94.5%; /* #f1f1f1 */
     --input: 0 0% 94.5%;
-    --ring: 240 100% 25%; /* Navy Blue */
+    --ring: 219 79% 15%; /* #0A2540 */
     --radius: 0.8rem;
   }
 
