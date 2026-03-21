@@ -109,7 +109,7 @@ export function Navbar() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
           <Briefcase className="h-8 w-8 text-white" />
-          <span className="text-2xl font-bold tracking-tight text-accent-foreground">
+          <span className="text-xl sm:text-2xl font-bold tracking-tight text-accent-foreground">
             True Jobs India
           </span>
         </Link>
@@ -217,7 +217,7 @@ export function Navbar() {
                     onClick={() => setIsOpen(false)}
                   >
                     <Briefcase className="h-7 w-7 text-primary" />
-                    <span className="text-xl font-bold text-foreground">
+                    <span className="text-lg sm:text-xl font-bold text-foreground">
                       True Jobs India
                     </span>
                   </Link>

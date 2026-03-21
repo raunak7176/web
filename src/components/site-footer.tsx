@@ -40,7 +40,7 @@ export function SiteFooter() {
           <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="mb-6 inline-flex items-center gap-2">
               <Briefcase className="h-8 w-8 text-primary" />
-              <span className="text-2xl font-bold text-white">
+              <span className="text-xl sm:text-2xl font-bold text-white">
                 True Jobs India
               </span>
             </Link>

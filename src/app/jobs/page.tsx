@@ -6,13 +6,16 @@ import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Briefcase, Search } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 
 export default function JobsPage() {
   const db = useFirestore();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'jobs'));
@@ -20,10 +23,25 @@ export default function JobsPage() {
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
 
-  const sortedJobs = useMemo(() => {
+  const filteredJobs = useMemo(() => {
     if (!jobs) return [];
-    return [...jobs].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [jobs]);
+
+    let currentJobs = [...jobs];
+
+    if (searchTerm) {
+        currentJobs = currentJobs.filter(job => 
+            job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            job.authority.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }
+
+    if (selectedCategory !== 'all') {
+        currentJobs = currentJobs.filter(job => job.category === selectedCategory);
+    }
+
+    return currentJobs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  }, [jobs, searchTerm, selectedCategory]);
 
   const isJobNew = (createdAt: string) => {
     try {
@@ -51,14 +69,28 @@ export default function JobsPage() {
         </div>
 
         <div className="bg-white p-4 rounded-xl border mb-12 shadow-sm">
-           <form className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-              <Input placeholder="Search Job Title..." className="h-12 lg:col-span-2" />
-              <Select>
+           <form className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end" onSubmit={(e) => e.preventDefault()}>
+              <Input 
+                placeholder="Search Job Title or Authority..." 
+                className="h-12 lg:col-span-2"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+              <Select onValueChange={setSelectedCategory} defaultValue="all">
                 <SelectTrigger className="h-12 text-muted-foreground"><SelectValue placeholder="Category" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ssc">SSC</SelectItem>
-                  <SelectItem value="railway">Railway</SelectItem>
-                  <SelectItem value="banking">Banking</SelectItem>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  <SelectItem value="SSC">SSC</SelectItem>
+                  <SelectItem value="Railway">Railway</SelectItem>
+                  <SelectItem value="Banking">Banking</SelectItem>
+                  <SelectItem value="Defence">Defence</SelectItem>
+                  <SelectItem value="Police">Police</SelectItem>
+                  <SelectItem value="State Govt">State Government</SelectItem>
+                  <SelectItem value="Teaching">Teaching</SelectItem>
+                  <SelectItem value="Engineering">Engineering</SelectItem>
+                  <SelectItem value="UPSC">UPSC</SelectItem>
+                  <SelectItem value="Medical">Medical</SelectItem>
+                  <SelectItem value="Agriculture">Agriculture</SelectItem>
                 </SelectContent>
               </Select>
               <Button type="submit" className="h-12 w-full bg-secondary text-base font-semibold text-secondary-foreground hover:bg-secondary/90">
@@ -75,9 +107,9 @@ export default function JobsPage() {
               <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
-        ) : sortedJobs && sortedJobs.length > 0 ? (
+        ) : filteredJobs && filteredJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {sortedJobs.map((job) => (
+            {filteredJobs.map((job) => (
               <JobCard 
                 key={job.id} 
                 job={{
@@ -89,7 +121,7 @@ export default function JobsPage() {
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-3xl border border-dashed">
-            <p className="text-muted-foreground font-medium">No active jobs found at the moment. Please check back later.</p>
+            <p className="text-muted-foreground font-medium">No jobs found matching your criteria. Please adjust your filters or check back later.</p>
           </div>
         )}
       </div>
