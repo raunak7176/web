@@ -105,12 +105,14 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-primary/20 bg-primary text-primary-foreground">
+    <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
           <Briefcase className="h-8 w-8 text-white" />
-          <span className="text-xl sm:text-2xl font-bold tracking-tight text-accent-foreground">
-            True Jobs India
+          <span className="text-xl sm:text-2xl font-bold tracking-tight">
+            <span style={{ color: '#FF9933' }}>True</span>{' '}
+            <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
+            <span style={{ color: '#138808' }}>India</span>
           </span>
         </Link>
 
@@ -217,8 +219,10 @@ export function Navbar() {
                     onClick={() => setIsOpen(false)}
                   >
                     <Briefcase className="h-7 w-7 text-primary" />
-                    <span className="text-lg sm:text-xl font-bold text-foreground">
-                      True Jobs India
+                    <span className="text-lg sm:text-xl font-bold">
+                       <span style={{ color: '#FF9933' }}>True</span>{' '}
+                       <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
+                       <span style={{ color: '#138808' }}>India</span>
                     </span>
                   </Link>
                   <Button
