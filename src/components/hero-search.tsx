@@ -235,7 +235,7 @@ export function HeroSearch() {
     <section className="bg-accent text-accent-foreground pt-16 sm:pt-20 lg:pt-24 pb-12">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-7xl">
             Find Your Dream Government Job
           </h1>
           <p className="mt-6 text-lg leading-8 text-accent-foreground/80">
