@@ -67,7 +67,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <Briefcase className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Application Mode</p>
-            <p className="font-bold text-foreground">Online</p>
+            <p className="font-bold text-foreground">{job.applicationMode || 'Online'}</p>
           </div>
         </div>
       </div>

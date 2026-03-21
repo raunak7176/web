@@ -72,6 +72,7 @@ const jobFormSchema = z.object({
   authority: z.string().min(3, { message: "Authority name is required." }),
   category: z.string({ required_error: "Please select a category." }),
   state: z.string().min(2, { message: "State is required." }),
+  applicationMode: z.enum(["Online", "Offline"]).default("Online"),
   description: z.string().optional(),
   
   importantDates: z.array(z.object({
@@ -130,6 +131,7 @@ const defaultValues: Partial<JobFormValues> = {
   isNew: true,
   isFeatured: false,
   status: "published",
+  applicationMode: "Online",
   importantDates: [
     { title: 'Application Start', date: '' },
     { title: 'Application End', date: '' }
@@ -236,6 +238,30 @@ export function JobForm() {
                    <FormField control={form.control} name="state" render={({ field }) => (
                     <FormItem><FormLabel>Job State</FormLabel><FormControl><Input {...field} placeholder="e.g., All India, Bihar" /></FormControl><FormMessage /></FormItem>
                   )} />
+                  <FormField
+                    control={form.control}
+                    name="applicationMode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Application Mode</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select application mode" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Online">Online</SelectItem>
+                            <SelectItem value="Offline">Offline</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField control={form.control} name="description" render={({ field }) => (
                     <FormItem className="md:col-span-2"><FormLabel>Job Description</FormLabel><FormControl><Textarea {...field} placeholder="A brief summary of the job." /></FormControl><FormMessage /></FormItem>
                   )} />

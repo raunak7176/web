@@ -20,6 +20,7 @@ export interface JobPosting {
   category: string;
   state: string;
   description?: string;
+  applicationMode?: 'Online' | 'Offline';
   
   importantDates: {
     title: string;
