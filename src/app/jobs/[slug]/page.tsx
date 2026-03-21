@@ -124,9 +124,6 @@ export default function JobDetailPage() {
             <JobDetailsGrid>
             {/* Main Content */}
             <div className="space-y-8">
-                <pre className="text-xs bg-black text-white p-3 rounded-lg overflow-x-auto">
-                  {JSON.stringify(job, null, 2)}
-                </pre>
                 <JobSummaryCard job={job} />
                 {job.description && <JobDescriptionCard job={job} />}
                 {job.importantDates?.length > 0 && <ImportantDatesCard job={job} />}
