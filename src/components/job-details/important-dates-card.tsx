@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Calendar } from "lucide-react"
 import type { JobPosting } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
 
 interface ImportantDatesCardProps {
   job: JobPosting
@@ -22,8 +23,12 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
     if (isNaN(date.getTime())) {
       return 'Notified Soon';
     }
-    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   };
+
+  const isUrgent = (title: string) => {
+      return title.toLowerCase().includes('last') || title.toLowerCase().includes('end');
+  }
 
   return (
     <Card>
@@ -34,22 +39,22 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <tbody>
+        <div className="overflow-x-auto rounded-lg border">
+          <Table>
+            <TableBody>
               {dates.map((item) => (
-                <tr key={item.title} className="border-b last:border-none">
-                  <td className="py-3 pr-4 font-medium text-muted-foreground">{item.title}</td>
-                  <td className={cn(
-                    "py-3 pl-4 font-bold text-right",
-                    item.highlight || item.title.toLowerCase().includes('last') ? "text-destructive" : "text-foreground"
+                <TableRow key={item.title} className="last:border-none">
+                  <TableCell className="font-medium text-muted-foreground w-1/2">{item.title}</TableCell>
+                  <TableCell className={cn(
+                    "font-bold text-foreground",
+                    isUrgent(item.title) && "text-destructive"
                   )}>
                     {formatDate(item.date)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </CardContent>
     </Card>
