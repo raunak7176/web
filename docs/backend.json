@@ -35,7 +35,7 @@
         "relatedEntityType": {
           "type": "string",
           "description": "The type of entity this news is related to (e.g., 'jobs', 'results'). This should be the collection name.",
-          "enum": ["jobs", "results", "admit_cards", "answer_keys", "syllabus", "scholarships"]
+          "enum": ["jobs", "results", "admit_cards", "answer_keys", "syllabus", "other_exams"]
         },
         "relatedEntityId": {
           "type": "string",
@@ -373,57 +373,66 @@
         "postedDate"
       ]
     },
-    "Scholarship": {
+    "OtherExam": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Scholarship",
+      "title": "Other Exam",
       "type": "object",
-      "description": "Represents information about available scholarships for students.",
+      "description": "Represents scholarships and various entrance exams like Navodaya, Sainik School, ITI, Polytechnic, etc.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Scholarship entity."
+          "description": "Unique identifier for the entity."
         },
         "title": {
           "type": "string",
-          "description": "The name of the scholarship (e.g., 'National Scholarship Scheme')."
+          "description": "The name of the exam or scholarship."
         },
-        "organization": {
+        "authority": {
           "type": "string",
-          "description": "The organization or institution offering the scholarship."
+          "description": "The organization or authority conducting the exam or offering the scholarship."
         },
-        "eligibility": {
+        "description": {
           "type": "string",
-          "description": "A brief description of the eligibility criteria for the scholarship."
+          "description": "A brief description of the exam or scholarship."
         },
         "detailsUrl": {
           "type": "string",
-          "description": "A URL linking to the full scholarship details and application portal.",
+          "description": "A URL linking to full details and application portal.",
           "format": "uri"
         },
-        "applicationDeadline": {
+        "examDate": {
           "type": "string",
-          "description": "The last date by which scholarship applications must be submitted.",
+          "description": "The last date to apply or the date of the examination.",
           "format": "date-time"
         },
         "category": {
           "type": "string",
-          "description": "The category of the scholarship (e.g., 'Merit-based', 'Need-based', 'Minority')."
+          "description": "The category (e.g., 'Scholarship', 'Entrance Exam', 'ITI')."
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of entry.",
+          "enum": [
+            "Scholarship",
+            "Entrance Exam"
+          ]
         },
         "postedDate": {
           "type": "string",
-          "description": "The date and time when the scholarship information was added to the portal.",
+          "description": "The date it was posted on the portal.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
         "title",
-        "organization",
-        "eligibility",
+        "authority",
+        "description",
         "detailsUrl",
-        "applicationDeadline",
+        "examDate",
         "category",
-        "postedDate"
+        "postedDate",
+        "type"
       ]
     }
   },
@@ -496,13 +505,13 @@
         }
       },
       {
-        "path": "/scholarships",
+        "path": "/other_exams",
         "definition": {
-          "entityName": "Scholarship",
+          "entityName": "OtherExam",
           "schema": {
-            "$ref": "#/backend/entities/Scholarship"
+            "$ref": "#/backend/entities/OtherExam"
           },
-          "description": "Top-level collection for scholarship information. All documents are publicly readable. No authentication required."
+          "description": "Top-level collection for scholarships and other entrance exams. All documents are publicly readable. No authentication required."
         }
       }
     ],

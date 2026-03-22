@@ -18,12 +18,13 @@ import {
   School,
   ShieldCheck,
   FileText,
-  Ticket
+  Ticket,
+  BookOpen
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } from '@/lib/types';
+import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, OtherExam } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: React.ElementType; href: string; }, count: number, isLoading: boolean }) => {
@@ -65,7 +66,7 @@ const categories = [
     { name: 'Admit Cards', icon: Ticket, href: '/admit-cards', collection: 'admit_cards' as const },
     { name: 'Syllabus', icon: BookCopy, href: '/syllabus', collection: 'syllabus' as const },
     { name: 'Answer Key', icon: KeySquare, href: '/answer-keys', collection: 'answer_keys' as const },
-    { name: 'Scholarships', icon: GraduationCap, href: '/scholarships', collection: 'scholarships' as const },
+    { name: 'Other Exams', icon: BookOpen, href: '/other-exams', collection: 'other_exams' as const },
 ];
 
 export function JobCategories() {
@@ -76,7 +77,7 @@ export function JobCategories() {
     { text: 'Results', href: '/results' },
     { text: 'Admit Cards', href: '/admit-cards' },
     { text: 'Syllabus', href: '/syllabus' },
-    { text: 'Scholarships', href: '/scholarships' },
+    { text: 'Other Exams', href: '/other-exams' },
     { text: 'Answer Keys', href: '/answer-keys' },
   ], []);
 
@@ -109,14 +110,14 @@ export function JobCategories() {
   const admitCardsQuery = useMemoFirebase(() => db ? collection(db, 'admit_cards') : null, [db]);
   const syllabusQuery = useMemoFirebase(() => db ? collection(db, 'syllabus') : null, [db]);
   const answerKeysQuery = useMemoFirebase(() => db ? collection(db, 'answer_keys') : null, [db]);
-  const scholarshipsQuery = useMemoFirebase(() => db ? collection(db, 'scholarships') : null, [db]);
+  const otherExamsQuery = useMemoFirebase(() => db ? collection(db, 'other_exams') : null, [db]);
 
   const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
   const { data: results, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
   const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
   const { data: syllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(syllabusQuery);
   const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
-  const { data: scholarships, isLoading: scholarshipsLoading } = useCollection<Scholarship>(scholarshipsQuery);
+  const { data: otherExams, isLoading: otherExamsLoading } = useCollection<OtherExam>(otherExamsQuery);
 
   const collectionsData = {
     jobs: { data: jobs, isLoading: jobsLoading },
@@ -124,7 +125,7 @@ export function JobCategories() {
     admit_cards: { data: admitCards, isLoading: admitCardsLoading },
     syllabus: { data: syllabus, isLoading: syllabusLoading },
     answer_keys: { data: answerKeys, isLoading: answerKeysLoading },
-    scholarships: { data: scholarships, isLoading: scholarshipsLoading },
+    other_exams: { data: otherExams, isLoading: otherExamsLoading },
   };
 
   const departmentCounts = useMemo(() => {

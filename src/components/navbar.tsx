@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, limit } from 'firebase/firestore';
-import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } from '@/lib/types';
+import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, OtherExam } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 
 const navLinks = [
@@ -28,7 +28,7 @@ const navLinks = [
   { label: 'Admit Card', href: '/admit-cards', menuKey: 'admitCards' as const },
   { label: 'Answer Keys', href: '/answer-keys', menuKey: 'answerKeys' as const },
   { label: 'Syllabus', href: '/syllabus', menuKey: 'syllabus' as const },
-  { label: 'Scholarships', href: '/scholarships', menuKey: 'scholarships' as const },
+  { label: 'Other Exams', href: '/other-exams', menuKey: 'otherExams' as const },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -68,8 +68,8 @@ export function Navbar() {
   const { data: rawSyllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(useMemoFirebase(() => db ? query(collection(db, 'syllabus'), limit(10)) : null, [db]));
   const syllabus = useMemo(() => rawSyllabus?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawSyllabus]);
 
-  const { data: rawScholarships, isLoading: scholarshipsLoading } = useCollection<Scholarship>(useMemoFirebase(() => db ? query(collection(db, 'scholarships'), limit(10)) : null, [db]));
-  const scholarships = useMemo(() => rawScholarships?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawScholarships]);
+  const { data: rawOtherExams, isLoading: otherExamsLoading } = useCollection<OtherExam>(useMemoFirebase(() => db ? query(collection(db, 'other_exams'), limit(10)) : null, [db]));
+  const otherExams = useMemo(() => rawOtherExams?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawOtherExams]);
 
   const menuData = {
     jobs: { title: 'Recent Jobs', items: jobs, isLoading: jobsLoading, viewAllLink: '/jobs' },
@@ -77,7 +77,7 @@ export function Navbar() {
     admitCards: { title: 'Recent Admit Cards', items: admitCards, isLoading: admitCardsLoading, viewAllLink: '/admit-cards' },
     answerKeys: { title: 'Recent Answer Keys', items: answerKeys, isLoading: answerKeysLoading, viewAllLink: '/answer-keys' },
     syllabus: { title: 'Recent Syllabus', items: syllabus, isLoading: syllabusLoading, viewAllLink: '/syllabus' },
-    scholarships: { title: 'Recent Scholarships', items: scholarships, isLoading: scholarshipsLoading, viewAllLink: '/scholarships' },
+    otherExams: { title: 'Recent Exams & Scholarships', items: otherExams, isLoading: otherExamsLoading, viewAllLink: '/other-exams' },
   };
 
   const getLinkUrl = (item: any, category: string): { href: string; isExternal: boolean } => {
@@ -92,8 +92,8 @@ export function Navbar() {
         return { href: `/answer-keys/${item.id}`, isExternal: false };
       case 'syllabus':
         return { href: `/syllabus/${item.id}`, isExternal: false };
-      case 'scholarships':
-        return { href: item.detailsUrl || '#', isExternal: true };
+      case 'otherExams':
+        return { href: item.detailsUrl || `/other-exams#${item.id}`, isExternal: !!item.detailsUrl };
       default:
         return { href: '#', isExternal: false };
     }

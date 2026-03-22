@@ -4,7 +4,7 @@ export type Category =
   | 'admit_cards'
   | 'answer_keys'
   | 'syllabus'
-  | 'scholarships'
+  | 'other_exams'
 
 export interface BaseEntity {
   id: string
@@ -109,11 +109,12 @@ export interface Syllabus extends BaseEntity {
   downloadUrl: string
 }
 
-export interface Scholarship extends BaseEntity {
-  organization: string
-  eligibility: string
-  detailsUrl: string
-  applicationDeadline: any
+export interface OtherExam extends BaseEntity {
+  authority: string;
+  description: string;
+  detailsUrl: string;
+  examDate: any;
+  type: 'Scholarship' | 'Entrance Exam';
 }
 
 export interface BreakingNews {
@@ -123,7 +124,7 @@ export interface BreakingNews {
   publicationDate: any
   priority?: number
   url?: string
-  relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'scholarships'
+  relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'other_exams'
   relatedEntityId?: string
 }
 
@@ -142,6 +143,6 @@ export type SearchResult = {
   id: string;
   title: string;
   url: string;
-  category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Scholarship';
+  category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Other Exam';
   date: any;
 };

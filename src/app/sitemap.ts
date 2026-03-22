@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/admit-cards',
     '/answer-keys',
     '/syllabus',
-    '/scholarships',
+    '/other-exams',
     '/notifications',
     '/breaking-news',
   ];
