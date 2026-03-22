@@ -9,7 +9,7 @@ export type Category =
 export interface BaseEntity {
   id: string
   title: string
-  postedDate: string // Generic date field
+  postedDate: any // Can be string or Firestore Timestamp
   category: string
 }
 
@@ -67,7 +67,8 @@ export interface JobPosting {
     url: string;
   }[];
 
-  createdAt: string;
+  createdAt: any; // Can be string or Firestore Timestamp
+  postedDate: any; // Can be string or Firestore Timestamp
   status?: 'published' | 'draft' | 'archived';
   isFeatured?: boolean;
   isNew?: boolean;
@@ -76,9 +77,9 @@ export interface JobPosting {
 
 export interface JobResult extends BaseEntity {
   examName: string
-  resultDate: string
+  resultDate: any
   detailsUrl: string
-  examDate?: string
+  examDate?: any
   conductingAuthority?: string
   examMode?: string
   totalCandidatesAppeared?: number
@@ -89,17 +90,17 @@ export interface JobResult extends BaseEntity {
 
 export interface AdmitCard extends BaseEntity {
   examName: string
-  releaseDate: string
+  releaseDate: any
   downloadUrl: string
-  examDate?: string
+  examDate?: any
 }
 
 export interface AnswerKey extends BaseEntity {
   examName: string
   description: string
-  releaseDate: string
+  releaseDate: any
   downloadUrl: string
-  examDate?: string
+  examDate?: any
 }
 
 export interface Syllabus extends BaseEntity {
@@ -112,14 +113,14 @@ export interface Scholarship extends BaseEntity {
   organization: string
   eligibility: string
   detailsUrl: string
-  applicationDeadline: string
+  applicationDeadline: any
 }
 
 export interface BreakingNews {
   id: string
   title: string
   content: string
-  publicationDate: string
+  publicationDate: any
   priority?: number
   url?: string
   relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'scholarships'
@@ -130,7 +131,7 @@ export interface PortalItem {
   id: string
   title: string
   category: Category
-  publishDate: string
+  publishDate: any
   description?: string
   link: string
   organization?: string
@@ -142,5 +143,5 @@ export type SearchResult = {
   title: string;
   url: string;
   category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Scholarship';
-  date: string;
+  date: any;
 };

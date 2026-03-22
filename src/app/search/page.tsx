@@ -9,6 +9,20 @@ import { JobCard } from '@/components/JobCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search as SearchIcon } from 'lucide-react';
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
+
 function SearchContent() {
   const searchParams = useSearchParams();
   const queryText = searchParams.get('q') || '';
@@ -30,16 +44,16 @@ function SearchContent() {
     );
     return [...filtered].sort((a, b) => {
         try {
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+          return toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime();
         } catch (e) {
           return 0;
         }
       });
   }, [allJobs, queryText]);
 
-  const isJobNew = (createdAt: string) => {
+  const isJobNew = (createdAt: any) => {
     try {
-      const postDate = new Date(createdAt);
+      const postDate = toDate(createdAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - postDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));

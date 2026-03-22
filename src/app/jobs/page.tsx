@@ -11,6 +11,20 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
+
 export default function JobsPage() {
   const db = useFirestore();
   const [searchTerm, setSearchTerm] = useState('');
@@ -39,13 +53,13 @@ export default function JobsPage() {
         currentJobs = currentJobs.filter(job => job.category === selectedCategory);
     }
 
-    return currentJobs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return currentJobs.sort((a, b) => toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime());
 
   }, [jobs, searchTerm, selectedCategory]);
 
-  const isJobNew = (createdAt: string) => {
+  const isJobNew = (createdAt: any) => {
     try {
-      const postDate = new Date(createdAt);
+      const postDate = toDate(createdAt);
       const now = new Date();
       const diffTime = Math.abs(now.getTime() - postDate.getTime());
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));

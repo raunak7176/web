@@ -6,7 +6,7 @@ import { useFieldArray, useForm } from "react-hook-form"
 import * as z from "zod"
 import { cn } from "@/lib/utils"
 import React from "react"
-import { doc } from "firebase/firestore"
+import { doc, serverTimestamp } from "firebase/firestore"
 import { useFirestore } from "@/firebase"
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
@@ -181,7 +181,7 @@ export function JobForm() {
       toast({ variant: 'destructive', title: 'Database connection failed', description: 'Please try again later.' });
       return;
     }
-    const jobData = { ...data, createdAt: new Date().toISOString() };
+    const jobData = { ...data, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
     const jobRef = doc(db, "jobs", data.id);
     setDocumentNonBlocking(jobRef, jobData, { merge: true });
     toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });

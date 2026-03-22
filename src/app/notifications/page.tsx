@@ -27,6 +27,19 @@ const isExternalLink = (link: string) => {
   return link.startsWith('http');
 };
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
 
 export default function NotificationsPage() {
 
@@ -46,13 +59,13 @@ export default function NotificationsPage() {
 
   const sortedNews = useMemo(() => {
     if (!news) return [];
-    return [...news].sort((a, b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+    return [...news].sort((a, b) => toDate(b.publicationDate).getTime() - toDate(a.publicationDate).getTime());
   }, [news]);
 
-  const isNew = (publicationDate: string) => {
+  const isNew = (publicationDate: any) => {
     if (!publicationDate) return false;
     try {
-      const postDate = new Date(publicationDate);
+      const postDate = toDate(publicationDate);
       const now = new Date();
       const diffTime = now.getTime() - postDate.getTime();
       const diffDays = diffTime / (1000 * 60 * 60 * 24);
@@ -62,15 +75,15 @@ export default function NotificationsPage() {
     }
   };
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: any) => {
     try {
-      return new Date(dateString).toLocaleDateString("en-IN", {
+      return toDate(dateString).toLocaleDateString("en-IN", {
         day: '2-digit',
         month: 'short',
         year: 'numeric'
       });
     } catch (e) {
-      return dateString;
+      return 'Invalid Date';
     }
   }
 

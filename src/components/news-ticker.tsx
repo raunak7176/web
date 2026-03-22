@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, limit, orderBy } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
 import { BreakingNews, JobPosting } from '@/lib/types';
 import { Bell } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +22,19 @@ const isExternalLink = (link: string) => {
   return link.startsWith('http');
 };
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
 
 export function NewsTicker() {
   const db = useFirestore();
@@ -33,12 +46,12 @@ export function NewsTicker() {
 
   const newsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'breaking_news'), orderBy('publicationDate', 'desc'), limit(5));
+    return query(collection(db, 'breaking_news'), limit(5));
   }, [db]);
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(5));
+    return query(collection(db, 'jobs'), limit(5));
   }, [db]);
 
   const { data: news, isLoading: newsLoading } = useCollection<BreakingNews>(newsQuery);
@@ -68,18 +81,18 @@ export function NewsTicker() {
 
     if (combined.length === 0) {
        return [
-        { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: '2024-01-01T00:00:00.000Z' }
+        { id: '1', title: '🔥 Welcome to True Jobs India! Your trusted source for all government job updates.', content: '', publicationDate: new Date().toISOString() }
       ];
     }
     
-    return combined.sort((a,b) => new Date(b.publicationDate).getTime() - new Date(a.publicationDate).getTime());
+    return combined.sort((a,b) => toDate(b.publicationDate).getTime() - toDate(a.publicationDate).getTime());
 
   }, [news, jobs, newsLoading, jobsLoading]);
   
-  const isNew = (publicationDate?: string) => {
+  const isNew = (publicationDate?: any) => {
     if (!isClient || !publicationDate) return false;
     try {
-      const postDate = new Date(publicationDate);
+      const postDate = toDate(publicationDate);
       const now = new Date();
       const diffTime = now.getTime() - postDate.getTime();
       const diffDays = diffTime / (1000 * 60 * 60 * 24);

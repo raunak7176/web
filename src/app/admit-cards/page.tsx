@@ -9,6 +9,19 @@ import { CreditCard } from 'lucide-react'
 import Link from 'next/link'
 import { PortalCard } from '@/components/PortalCard'
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
 export default function AdmitCardsPage() {
   const db = useFirestore()
 
@@ -21,7 +34,7 @@ export default function AdmitCardsPage() {
 
   const sortedCards = useMemo(() => {
     if (!cards) return [];
-    return [...cards].sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+    return [...cards].sort((a, b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime());
   }, [cards]);
 
   return (

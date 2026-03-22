@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
 import { JobPosting, JobResult, AdmitCard, AnswerKey, Syllabus, Scholarship } from '@/lib/types';
 import { Skeleton } from './ui/skeleton';
 
@@ -32,6 +32,20 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
+// Helper function to convert Firestore Timestamps or strings to Date objects
+const toDate = (date: any): Date => {
+  if (!date) return new Date(0); // Return epoch for null/undefined dates
+  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return new Date(0);
+    return d;
+  } catch (e) {
+    return new Date(0);
+  }
+};
+
+
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -39,42 +53,23 @@ export function Navbar() {
   const router = useRouter();
   const db = useFirestore();
 
-  const jobsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('postedDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
+  const { data: rawJobs, isLoading: jobsLoading } = useCollection<JobPosting>(useMemoFirebase(() => db ? query(collection(db, 'jobs'), limit(10)) : null, [db]));
+  const jobs = useMemo(() => rawJobs?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawJobs]);
 
-  const resultsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'results'), orderBy('resultDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: results, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
+  const { data: rawResults, isLoading: resultsLoading } = useCollection<JobResult>(useMemoFirebase(() => db ? query(collection(db, 'results'), limit(10)) : null, [db]));
+  const results = useMemo(() => rawResults?.sort((a,b) => toDate(b.resultDate).getTime() - toDate(a.resultDate).getTime()), [rawResults]);
 
-  const admitCardsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'admit_cards'), orderBy('releaseDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: admitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
+  const { data: rawAdmitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(useMemoFirebase(() => db ? query(collection(db, 'admit_cards'), limit(10)) : null, [db]));
+  const admitCards = useMemo(() => rawAdmitCards?.sort((a,b) => toDate(b.releaseDate).getTime() - toDate(a.releaseDate).getTime()), [rawAdmitCards]);
 
-  const answerKeysQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'answer_keys'), orderBy('releaseDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
+  const { data: rawAnswerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(useMemoFirebase(() => db ? query(collection(db, 'answer_keys'), limit(10)) : null, [db]));
+  const answerKeys = useMemo(() => rawAnswerKeys?.sort((a,b) => toDate(b.releaseDate).getTime() - toDate(a.releaseDate).getTime()), [rawAnswerKeys]);
 
-  const syllabusQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'syllabus'), orderBy('postedDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: syllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(syllabusQuery);
+  const { data: rawSyllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(useMemoFirebase(() => db ? query(collection(db, 'syllabus'), limit(10)) : null, [db]));
+  const syllabus = useMemo(() => rawSyllabus?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawSyllabus]);
 
-  const scholarshipsQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'scholarships'), orderBy('postedDate', 'desc'), limit(10));
-  }, [db]);
-  const { data: scholarships, isLoading: scholarshipsLoading } = useCollection<Scholarship>(scholarshipsQuery);
-
+  const { data: rawScholarships, isLoading: scholarshipsLoading } = useCollection<Scholarship>(useMemoFirebase(() => db ? query(collection(db, 'scholarships'), limit(10)) : null, [db]));
+  const scholarships = useMemo(() => rawScholarships?.sort((a,b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()), [rawScholarships]);
 
   const menuData = {
     jobs: { title: 'Recent Jobs', items: jobs, isLoading: jobsLoading, viewAllLink: '/jobs' },
