@@ -3,7 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Briefcase, Award, Ticket, KeySquare, Calendar, BookText, User } from 'lucide-react';
+import { ArrowRight, Sparkles, Briefcase, Award, Ticket, KeySquare, Calendar, BookText, User, Cake, Users } from 'lucide-react';
 import { JobPosting, JobResult, AdmitCard, AnswerKey } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 import { useState, useMemo } from 'react';
@@ -74,6 +74,8 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const minAge = isJob ? (item.eligibility?.minAge || (item as any).minAge) : null;
     const maxAge = isJob ? (item.eligibility?.maxAge || (item as any).maxAge) : null;
     const ageLimit = (minAge && maxAge) ? `${minAge}-${maxAge} Yrs` : null;
+    const totalVacancy = isJob ? (item.vacancy?.total || (item as any).totalPosts) : null;
+
 
     return (
         <Link href={link} className="block group h-full">
@@ -118,8 +120,14 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
                             )}
                             {ageLimit && (
                                 <div className="flex items-center gap-1.5">
-                                    <User className="size-3.5 text-primary/70" />
+                                    <Cake className="size-3.5 text-primary/70" />
                                     <span className="font-medium text-foreground">{ageLimit}</span>
+                                </div>
+                            )}
+                            {totalVacancy && (
+                                <div className="flex items-center gap-1.5">
+                                    <Users className="size-3.5 text-primary/70" />
+                                    <span className="font-medium text-foreground">{totalVacancy} Posts</span>
                                 </div>
                             )}
                         </>
