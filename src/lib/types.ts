@@ -28,7 +28,7 @@ export interface JobPosting {
     highlight?: boolean;
   }[];
 
-  eligibility: {
+  eligibility?: {
     minAge?: number;
     maxAge?: number;
     relaxation?: string;

@@ -60,7 +60,7 @@ export function JobHeader({ job }: JobHeaderProps) {
           <GraduationCap className="w-5 h-5 text-primary mt-0.5 shrink-0" />
           <div>
             <p className="text-muted-foreground">Qualification</p>
-            <p className="font-bold text-foreground">{job.eligibility?.qualification || 'Varies'}</p>
+            <p className="font-bold text-foreground">{job.eligibility?.qualification || (job as any).minQualification || 'Varies'}</p>
           </div>
         </div>
          <div className="flex items-start gap-3">

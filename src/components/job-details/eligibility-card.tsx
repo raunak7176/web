@@ -15,9 +15,16 @@ const getValue = (value: string | number | undefined) => {
 }
 
 export function EligibilityCard({ job }: EligibilityCardProps) {
-  const { eligibility, whoCanApply } = job;
+  const minAge = job.eligibility?.minAge || (job as any).minAge;
+  const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
+  const relaxation = job.eligibility?.relaxation;
+  const qualification = job.eligibility?.qualification || (job as any).minQualification;
+  const extra = job.eligibility?.extra || (job as any).additionalEligibility;
+  const { whoCanApply } = job;
 
-  if (!eligibility && !whoCanApply) {
+  const hasAnyData = minAge || maxAge || relaxation || qualification || extra || whoCanApply;
+
+  if (!hasAnyData) {
       return null;
   }
   
@@ -33,34 +40,34 @@ export function EligibilityCard({ job }: EligibilityCardProps) {
         <div className="overflow-x-auto rounded-lg border">
             <Table>
                 <TableBody>
-                    {eligibility.minAge && (
+                    {minAge && (
                         <TableRow>
                             <TableCell className="font-medium text-muted-foreground">Minimum Age</TableCell>
-                            <TableCell className="font-semibold">{getValue(eligibility.minAge)} Years</TableCell>
+                            <TableCell className="font-semibold">{getValue(minAge)} Years</TableCell>
                         </TableRow>
                     )}
-                    {eligibility.maxAge && (
+                    {maxAge && (
                          <TableRow>
                             <TableCell className="font-medium text-muted-foreground">Maximum Age</TableCell>
-                            <TableCell className="font-semibold">{getValue(eligibility.maxAge)} Years</TableCell>
+                            <TableCell className="font-semibold">{getValue(maxAge)} Years</TableCell>
                         </TableRow>
                     )}
-                    {eligibility.relaxation && (
+                    {relaxation && (
                          <TableRow>
                             <TableCell className="font-medium text-muted-foreground">Age Relaxation</TableCell>
-                            <TableCell className="font-semibold">{getValue(eligibility.relaxation)}</TableCell>
+                            <TableCell className="font-semibold">{getValue(relaxation)}</TableCell>
                         </TableRow>
                     )}
-                    {eligibility.qualification && (
+                    {qualification && (
                         <TableRow>
                             <TableCell className="font-medium text-muted-foreground">Educational Qualification</TableCell>
-                            <TableCell className="font-semibold">{getValue(eligibility.qualification)}</TableCell>
+                            <TableCell className="font-semibold">{getValue(qualification)}</TableCell>
                         </TableRow>
                     )}
-                     {eligibility.extra && (
+                     {extra && (
                         <TableRow>
                             <TableCell className="font-medium text-muted-foreground">Extra Requirements</TableCell>
-                            <TableCell className="font-semibold">{getValue(eligibility.extra)}</TableCell>
+                            <TableCell className="font-semibold">{getValue(extra)}</TableCell>
                         </TableRow>
                     )}
                     {whoCanApply && (

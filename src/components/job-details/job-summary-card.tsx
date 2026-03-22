@@ -21,6 +21,10 @@ const formatDate = (dateString?: string) => {
 
 export function JobSummaryCard({ job }: JobSummaryCardProps) {
     const lastDate = job.importantDates?.find(d => d.title.toLowerCase().includes('last') || d.title.toLowerCase().includes('end'))?.date;
+    const qualification = job.eligibility?.qualification || (job as any).minQualification || 'Varies';
+    const minAge = job.eligibility?.minAge || (job as any).minAge;
+    const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
+    const ageLimit = minAge && maxAge ? `${minAge}-${maxAge} Years` : 'As per rules';
 
     const highlights = [
         { label: "Job Title", value: job.title },
@@ -30,8 +34,8 @@ export function JobSummaryCard({ job }: JobSummaryCardProps) {
         { label: "Total Posts", value: job.vacancy?.total?.toString() || 'Not Specified' },
         { label: "Application Mode", value: job.applicationMode || 'Online' },
         { label: "Last Date", value: formatDate(lastDate), isBold: true, isDestructive: true },
-        { label: "Qualification", value: job.eligibility?.qualification || 'Varies' },
-        { label: "Age Limit", value: job.eligibility ? `${job.eligibility.minAge || '...'} - ${job.eligibility.maxAge || '...'} Years` : 'As per rules' },
+        { label: "Qualification", value: qualification },
+        { label: "Age Limit", value: ageLimit },
     ];
 
   return (

@@ -48,6 +48,10 @@ export function JobCard({ job }: JobCardProps) {
   const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
   const isExpired = daysRemaining === 0;
 
+  const qualification = job.eligibility?.qualification || (job as any).minQualification;
+  const minAge = job.eligibility?.minAge || (job as any).minAge;
+  const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
+
   return (
     <article
       className={cn(
@@ -102,12 +106,12 @@ export function JobCard({ job }: JobCardProps) {
         <div className="my-auto">
             {/* BOTTOM SECTION - Key Details Grid */}
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mb-5">
-                {job?.eligibility?.qualification && (
+                {qualification && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <GraduationCap className="size-4 shrink-0 mt-0.5 text-primary/70" />
                         <div>
                             <p className="text-xs">Qualification</p>
-                            <p className="font-semibold text-foreground">{job.eligibility.qualification}</p>
+                            <p className="font-semibold text-foreground">{qualification}</p>
                         </div>
                     </div>
                 )}
@@ -129,12 +133,12 @@ export function JobCard({ job }: JobCardProps) {
                         </div>
                     </div>
                 )}
-                 {job.eligibility?.minAge && job.eligibility?.maxAge && (
+                 {minAge && maxAge && (
                     <div className="flex items-start gap-2 text-muted-foreground">
                         <Cake className="size-4 shrink-0 mt-0.5 text-primary/70" />
                          <div>
                             <p className="text-xs">Age Limit</p>
-                            <p className="font-semibold text-foreground">{job.eligibility?.minAge}-{job.eligibility?.maxAge} Years</p>
+                            <p className="font-semibold text-foreground">{minAge}-{maxAge} Years</p>
                         </div>
                     </div>
                 )}
