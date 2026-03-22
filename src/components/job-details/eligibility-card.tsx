@@ -15,11 +15,7 @@ const getValue = (value: string | number | undefined) => {
 }
 
 export function EligibilityCard({ job }: EligibilityCardProps) {
-  const minAge = job.eligibility?.minAge || (job as any).minAge;
-  const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
-  const relaxation = job.eligibility?.relaxation;
-  const qualification = job.eligibility?.qualification || (job as any).minQualification;
-  const extra = job.eligibility?.extra || (job as any).additionalEligibility;
+  const { minAge, maxAge, relaxation, qualification, extra } = job.eligibility || {};
   const { whoCanApply } = job;
 
   const hasAnyData = minAge || maxAge || relaxation || qualification || extra || whoCanApply;

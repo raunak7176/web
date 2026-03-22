@@ -31,7 +31,7 @@ export function ApplicationFeeCard({ job }: ApplicationFeeCardProps) {
                 <TableHeader>
                 <TableRow>
                     <TableHead>Category</TableHead>
-                    <TableHead className="text-right">Fee (₹)</TableHead>
+                    <TableHead className="text-right">Fee</TableHead>
                 </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -39,7 +39,7 @@ export function ApplicationFeeCard({ job }: ApplicationFeeCardProps) {
                     <TableRow key={item.category}>
                         <TableCell className="font-medium">{item.category}</TableCell>
                         <TableCell className="text-right font-bold text-foreground">
-                            {item.fee === 'Free' ? 'Free' : `₹${item.fee}`}
+                            {typeof item.fee === 'number' ? `₹${item.fee}` : item.fee}
                         </TableCell>
                     </TableRow>
                 ))}

@@ -21,9 +21,9 @@ const formatDate = (dateString?: string) => {
 
 export function JobSummaryCard({ job }: JobSummaryCardProps) {
     const lastDate = job.importantDates?.find(d => d.title.toLowerCase().includes('last') || d.title.toLowerCase().includes('end'))?.date;
-    const qualification = job.eligibility?.qualification || (job as any).minQualification || 'Varies';
-    const minAge = job.eligibility?.minAge || (job as any).minAge;
-    const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
+    const qualification = job.eligibility?.qualification || 'Varies';
+    const minAge = job.eligibility?.minAge;
+    const maxAge = job.eligibility?.maxAge;
     const ageLimit = minAge && maxAge ? `${minAge}-${maxAge} Years` : 'As per rules';
 
     const highlights = [
@@ -51,16 +51,18 @@ export function JobSummaryCard({ job }: JobSummaryCardProps) {
           <table className="w-full text-sm">
             <tbody>
               {highlights.map((item) => (
-                <tr key={item.label} className="border-b last:border-none">
-                  <td className="py-3 pr-4 font-medium text-muted-foreground w-1/3">{item.label}</td>
-                  <td className={cn(
-                      "py-3 pl-4 text-left font-semibold text-foreground",
-                      item.isBold && "font-bold",
-                      item.isDestructive && "text-destructive"
-                    )}>
-                    {item.value}
-                  </td>
-                </tr>
+                item.value ? (
+                  <tr key={item.label} className="border-b last:border-none">
+                    <td className="py-3 pr-4 font-medium text-muted-foreground w-1/3">{item.label}</td>
+                    <td className={cn(
+                        "py-3 pl-4 text-left font-semibold text-foreground",
+                        item.isBold && "font-bold",
+                        item.isDestructive && "text-destructive"
+                      )}>
+                      {item.value}
+                    </td>
+                  </tr>
+                ) : null
               ))}
             </tbody>
           </table>
