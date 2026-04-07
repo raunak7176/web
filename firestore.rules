@@ -23,49 +23,49 @@ service cloud.firestore {
     }
     
     match /breaking_news/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /jobs/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /results/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /admit_cards/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /answer_keys/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /syllabus/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /other_exams/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
     
     match /notifications/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow create, update, delete: if isAdmin();
     }
 
     // ===== TAXONOMY & FEEDBACK =====
     
     match /categories/{docId} {
-      allow read: if true;
+      allow list, get: if true;
       allow write: if isAdmin();
     }
 
