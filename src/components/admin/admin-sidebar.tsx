@@ -32,7 +32,7 @@ const menuItems = [
   { href: "/admin/admit-cards", label: "Admit Cards", icon: BookUser },
   { href: "/admin/answer-keys", label: "Answer Keys", icon: KeySquare },
   { href: "/admin/syllabus", label: "Syllabus", icon: BookOpen },
-  { href: "/admin/scholarships", label: "Scholarships", icon: GraduationCap },
+  { href: "/admin/other-exams", label: "Other Exams", icon: GraduationCap },
   { href: "/admin/users", label: "Users", icon: Users },
 ];
 
