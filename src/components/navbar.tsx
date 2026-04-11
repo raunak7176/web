@@ -33,6 +33,13 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
+const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <circle cx="12" cy="12" r="11" stroke="currentColor" strokeWidth="2"/>
+    <path d="M8 12.5L10.5 15L16 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
 // Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
   if (!date) return new Date(0); // Return epoch for null/undefined dates
@@ -104,7 +111,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <Image src="/icon.png" alt="True Jobs India Logo" width={32} height={32} />
+          <TrueJobsLogo className="h-8 w-8" />
           <span className="text-xl sm:text-2xl font-bold tracking-tight">
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
@@ -214,7 +221,7 @@ export function Navbar() {
                     className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
                   >
-                    <Image src="/icon.png" alt="True Jobs India Logo" width={28} height={28} />
+                    <TrueJobsLogo className="h-7 w-7 text-primary" />
                     <span className="text-lg sm:text-xl font-bold">
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
