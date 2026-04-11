@@ -32,6 +32,16 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
+const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <circle cx="28" cy="28" r="27" stroke="currentColor" strokeOpacity="0.8" strokeWidth="2" />
+    <path d="M18 29.5L27.3333 39L42 24" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M32 32L42 22L52 32" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="28" cy="20" r="4" fill="currentColor" />
+  </svg>
+);
+
+
 // Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
   if (!date) return new Date(0); // Return epoch for null/undefined dates
@@ -103,7 +113,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <Briefcase className="h-8 w-8 text-white" />
+          <TrueJobsLogo className="h-8 w-8 text-white" />
           <span className="text-xl sm:text-2xl font-bold tracking-tight">
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
@@ -213,7 +223,7 @@ export function Navbar() {
                     className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
                   >
-                    <Briefcase className="h-7 w-7 text-primary" />
+                    <TrueJobsLogo className="h-7 w-7 text-primary" />
                     <span className="text-lg sm:text-xl font-bold">
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
