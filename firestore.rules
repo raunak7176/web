@@ -4,30 +4,24 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ===== CORE HELPER FUNCTIONS =====
-    
-    function isSignedIn() {
-      return request.auth != null;
-    }
-    
+    // ===== HELPER FUNCTION =====
     function isAdmin() {
-      return isSignedIn() && 
+      return request.auth != null && 
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    // ===== ADMINISTRATIVE ROLE MANAGEMENT =====
-    
+    // ===== ADMIN ROLE MANAGEMENT =====
     match /roles_admin/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid;
       allow update, delete: if isAdmin();
     }
 
-    // ===== PUBLIC CONTENT COLLECTIONS =====
+    // ===== ALL CONTENT COLLECTIONS (Public Read, Admin Write) =====
     
     match /jobs/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow read: if true;           // koi bhi padh sakta hai
+      allow write: if isAdmin();     // sirf Admin likh sakta hai
     }
     
     match /results/{docId} {
@@ -40,7 +34,7 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     
-    match /answer-keys/{docId} {
+    match /answer-keys/{docId} {     // FIXED: hyphen (-)
       allow read: if true;
       allow write: if isAdmin();
     }
@@ -60,12 +54,29 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     
-    match /breaking_news/{docId} {
+    match /breaking_news/{docId} {   // FIXED: underscore (_)
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // ===== TAXONOMY, SETTINGS & FEEDBACK =====
+    // ===== ADDITIONAL COLLECTIONS =====
+    
+    match /job_postings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /contents/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /feed/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== CATEGORIES & SETTINGS =====
     
     match /categories/{docId} {
       allow read: if true;
@@ -78,8 +89,13 @@ service cloud.firestore {
     }
 
     match /feedback/{docId} {
-      allow create: if true;
+      allow create: if true;         // koi bhi feedback bhej sakta hai
       allow read, delete: if isAdmin();
+    }
+
+    // ===== DEFAULT DENY =====
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
