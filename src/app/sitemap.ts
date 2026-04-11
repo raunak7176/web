@@ -3,25 +3,16 @@ import { MetadataRoute } from 'next'
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.truejobsindia.com'
 
-  const staticPages = [
-    '/',
-    '/about',
-    '/contact',
-    '/disclaimer',
-    '/help',
-    '/privacy',
-    '/terms',
-    '/jobs',
-    '/results',
-    '/admit-cards',
-    '/answer-keys',
+  const mainPages = ['/jobs', '/results', '/admit-cards', '/answer-keys'];
+  const secondaryPages = [
     '/syllabus',
     '/other-exams',
     '/notifications',
     '/breaking-news',
-    '/sitemap',
+    '/contact',
+    '/about',
   ];
-
+  const utilityPages = ['/privacy', '/terms', '/disclaimer', '/help', '/sitemap'];
   const categoryPages = [
     'ssc',
     'railway',
@@ -35,11 +26,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'agriculture',
   ];
 
-  const staticUrls = staticPages.map((path) => ({
+  const mainUrls = mainPages.map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: new Date().toISOString(),
     changeFrequency: 'daily' as const,
-    priority: path === '/' ? 1.0 : 0.8,
+    priority: 0.9,
+  }));
+  
+  const secondaryUrls = secondaryPages.map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }));
+
+  const utilityUrls = utilityPages.map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: new Date().toISOString(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.5,
   }));
 
   const categoryUrls = categoryPages.map((slug) => ({
@@ -49,8 +54,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  const homeUrl = {
+    url: baseUrl,
+    lastModified: new Date().toISOString(),
+    changeFrequency: 'daily' as const,
+    priority: 1.0,
+  };
+
   return [
-    ...staticUrls,
+    homeUrl,
+    ...mainUrls,
+    ...secondaryUrls,
     ...categoryUrls,
+    ...utilityUrls,
   ];
 }
