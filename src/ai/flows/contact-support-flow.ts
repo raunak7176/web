@@ -40,7 +40,8 @@ const sendContactMessageFlow = ai.defineFlow(
 
     return {
       success: true,
-      message: 'Your message has been sent successfully!',
+      message:
+        'Thanks for contacting us! Our team will be in touch with a response to your queries as soon as possible.',
     };
   }
 );

@@ -41,8 +41,8 @@ export default function ContactPage() {
       const result = await submitContactForm(data);
       if (result.success) {
         toast({
-          title: 'Message Sent!',
-          description: 'Thank you for reaching out. We will get back to you soon.',
+          title: 'Thank You!',
+          description: result.message,
         });
         form.reset();
       } else {
