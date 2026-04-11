@@ -39,17 +39,14 @@ const footerLinks = {
 };
 
 const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
         <defs>
-            <linearGradient id="TJI-grad-green-cyan" x1="0.5" y1="1" x2="0.5" y2="0">
-                <stop offset="0%" stop-color="#10B981" />
-                <stop offset="100%" stop-color="#06B6D4" />
+            <linearGradient id="TJI-logo-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#10B981" />
+                <stop offset="100%" stopColor="#06B6D4" />
             </linearGradient>
         </defs>
-        <path d="M6 40 L40 74 L68 46 L54 32 L40 46 L20 26 L6 40Z" fill="url(#TJI-grad-green-cyan)" />
-        <path d="M50 42 L94 0 L78 20 L50 42Z" fill="url(#TJI-grad-green-cyan)" />
-        <circle cx="48" cy="24" r="8" fill="#2563EB" />
-        <path d="M36 42 C 40 32, 56 32, 60 42 L 48 52 L 36 42Z" fill="#2563EB"/>
+        <path d="M25 50 L45 70 L85 30" stroke="url(#TJI-logo-grad)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 );
 
