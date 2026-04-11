@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -31,19 +32,6 @@ const navLinks = [
   { label: 'Other Exams', href: '/other-exams', menuKey: 'otherExams' as const },
   { label: 'Contact', href: '/contact' },
 ];
-
-const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <defs>
-            <linearGradient id="TJI-logo-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#10B981" />
-                <stop offset="100%" stopColor="#06B6D4" />
-            </linearGradient>
-        </defs>
-        <path d="M25 50 L45 70 L85 30" stroke="url(#TJI-logo-grad)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-);
-
 
 // Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
@@ -116,7 +104,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <TrueJobsLogo className="h-8 w-8 text-white" />
+          <Image src="/icon.png" alt="True Jobs India Logo" width={32} height={32} />
           <span className="text-xl sm:text-2xl font-bold tracking-tight">
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
@@ -226,7 +214,7 @@ export function Navbar() {
                     className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
                   >
-                    <TrueJobsLogo className="h-7 w-7 text-primary" />
+                    <Image src="/icon.png" alt="True Jobs India Logo" width={28} height={28} />
                     <span className="text-lg sm:text-xl font-bold">
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
