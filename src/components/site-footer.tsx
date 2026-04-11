@@ -39,11 +39,17 @@ const footerLinks = {
 };
 
 const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-      <circle cx="28" cy="28" r="26" stroke="currentColor" strokeWidth="4" />
-      <path d="M18 29.5L27.3333 39L42 24" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <circle cx="32" cy="32" r="30" stroke="currentColor" strokeWidth="3" />
+        <path d="M18 36L28 46L54 20" stroke="#16a34a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        <g stroke="currentColor" fill="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="32" cy="20" r="4" />
+            <path d="M25 28L32 35" />
+            <path d="M32 35L46 21" />
+            <path d="M41 16L46 21L41 26" fill="none" />
+        </g>
     </svg>
-  );
+);
 
 export function SiteFooter() {
   return (
