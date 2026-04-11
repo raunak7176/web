@@ -2,18 +2,17 @@
 /**
  * @fileOverview A flow to handle contact form submissions.
  * - submitContactForm - A function that handles the contact form submission.
- * - ContactFormInputSchema - The input schema for the contact form.
  */
 import { z } from 'zod';
 import { ai } from '@/ai/genkit';
 
-export const ContactFormInputSchema = z.object({
+const ContactFormInputSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   email: z.string().email('Invalid email address.'),
   subject: z.string().min(1, 'Subject is required.'),
   message: z.string().min(10, 'Message must be at least 10 characters.'),
 });
-type ContactFormInput = z.infer<typeof ContactFormInputSchema>;
+export type ContactFormInput = z.infer<typeof ContactFormInputSchema>;
 
 const ContactFormOutputSchema = z.object({
   success: z.boolean(),

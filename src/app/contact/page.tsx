@@ -11,8 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { submitContactForm, ContactFormInputSchema } from '@/ai/flows/contact-support-flow';
+import { submitContactForm } from '@/ai/flows/contact-support-flow';
 
+const ContactFormInputSchema = z.object({
+  name: z.string().min(1, 'Name is required.'),
+  email: z.string().email('Invalid email address.'),
+  subject: z.string().min(1, 'Subject is required.'),
+  message: z.string().min(10, 'Message must be at least 10 characters.'),
+});
 
 type ContactFormValues = z.infer<typeof ContactFormInputSchema>;
 
