@@ -27,7 +27,7 @@ const siteConfig = {
   name: 'True Jobs India',
   url: 'https://www.truejobsindia.com',
   title:
-    'True Jobs India - सरकारी नौकरी का सबसे भरोसेमंद साथी | Government Job Portal',
+    'सरकारी नौकरी का सबसे भरोसेमंद साथी | Government Job Portal',
   description:
     "True Jobs India - India's most trusted government job portal. 50,000+ active sarkari naukri listings, admit cards, results & exam updates. 100% free for all students.",
   keywords: [
@@ -54,7 +54,7 @@ const siteConfig = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.title,
+    default: `${siteConfig.name} - ${siteConfig.title}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_IN',
     url: siteConfig.url,
-    title: siteConfig.title,
+    title: `${siteConfig.name} - ${siteConfig.title}`,
     description: siteConfig.description,
     siteName: siteConfig.name,
     images: [
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: siteConfig.title,
+    title: `${siteConfig.name} - ${siteConfig.title}`,
     description: siteConfig.description,
     images: [`/og-image.png`], // Assumes it's in the public folder
     creator: '@Official_true55',
