@@ -40,8 +40,9 @@ const siteConfig = {
     'state government jobs',
     'admit card',
     'result',
+    'sarkari result'
   ],
-  logo: 'https://www.truejobsindia.com/logo.png', // Assuming a logo exists at this path
+  logo: '/icon.png', // Local path use kiya
   social: {
     twitter: 'https://x.com/Official_true55',
     youtube: 'https://www.youtube.com/@truejobsindia',
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: `/og-image.png`, // Assumes it's in the public folder
+        url: `/og-image.png`, 
         width: 1200,
         height: 630,
         alt: siteConfig.name,
@@ -86,13 +87,14 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteConfig.name} - ${siteConfig.title}`,
     description: siteConfig.description,
-    images: [`/og-image.png`], // Assumes it's in the public folder
+    images: [`/og-image.png`], 
     creator: '@Official_true55',
   },
+  // Yahan changes kiye gaye hain
   icons: {
-    icon: '/favicon.ico', // Assumes files are in the public folder
-    shortcut: '/favicon-16x16.png',
-    apple: '/apple-touch-icon.png',
+    icon: '/icon.png', 
+    shortcut: '/icon.png',
+    apple: '/icon.png',
   },
   manifest: `/site.webmanifest`,
 };
@@ -115,7 +117,7 @@ export default function RootLayout({
         '@type': 'Organization',
         name: siteConfig.name,
         url: siteConfig.url,
-        logo: siteConfig.logo,
+        logo: `${siteConfig.url}${siteConfig.logo}`,
         sameAs: Object.values(siteConfig.social),
       },
       {

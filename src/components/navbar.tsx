@@ -33,21 +33,17 @@ const navLinks = [
 ];
 
 const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
         <defs>
-            <linearGradient id="TJI-grad-green-cyan" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0%" stopColor="#34D399" />
-                <stop offset="100%" stopColor="#22D3EE" />
-            </linearGradient>
-            <linearGradient id="TJI-grad-blue" x1="0.5" y1="1" x2="0.5" y2="0">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="100%" stopColor="#60A5FA" />
+            <linearGradient id="TJI-grad-green-cyan" x1="0.5" y1="1" x2="0.5" y2="0">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#06B6D4" />
             </linearGradient>
         </defs>
-        <path d="M8 36 C18 52, 28 62, 28 62 L60 12" stroke="url(#TJI-grad-green-cyan)" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <path d="M48 24 L60 12 L51 28" fill="url(#TJI-grad-green-cyan)" />
-        <circle cx="33" cy="22" r="6" fill="url(#TJI-grad-blue)" />
-        <path d="M24 36 L33 48 L42 36 L33 32Z" fill="url(#TJI-grad-blue)" />
+        <path d="M6 40 L40 74 L68 46 L54 32 L40 46 L20 26 L6 40Z" fill="url(#TJI-grad-green-cyan)" />
+        <path d="M50 42 L94 0 L78 20 L50 42Z" fill="url(#TJI-grad-green-cyan)" />
+        <circle cx="48" cy="24" r="8" fill="#2563EB" />
+        <path d="M36 42 C 40 32, 56 32, 60 42 L 48 52 L 36 42Z" fill="#2563EB"/>
     </svg>
 );
 
