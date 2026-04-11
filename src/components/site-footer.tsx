@@ -101,6 +101,8 @@ export function SiteFooter() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-sm text-gray-400 hover:text-primary"
                   >
                     {link.name}
@@ -120,6 +122,8 @@ export function SiteFooter() {
               <a
                 key={social.label}
                 href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label={social.label}
                 className="text-gray-500 hover:text-primary"
               >
