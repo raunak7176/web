@@ -39,14 +39,15 @@ const footerLinks = {
 };
 
 const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-        <defs>
-            <linearGradient id="TJI-logo-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#10B981" />
-                <stop offset="100%" stopColor="#06B6D4" />
-            </linearGradient>
-        </defs>
-        <path d="M25 50 L45 70 L85 30" stroke="url(#TJI-logo-grad)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <circle cx="60" cy="60" r="58" stroke="white" strokeWidth="3" />
+        <path d="M40 62 L58 80 L85 45" stroke="#10B981" fill="none" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="60" y="38" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold" fontFamily="sans-serif">
+            TRUE JOBS
+        </text>
+         <text x="60" y="102" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold" fontFamily="sans-serif">
+            INDIA
+        </text>
     </svg>
 );
 
@@ -56,15 +57,15 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 py-16 md:grid-cols-4 lg:grid-cols-5">
           <div className="col-span-2 lg:col-span-1">
-            <Link href="/" className="mb-6 inline-flex items-center gap-2">
-              <TrueJobsLogo className="h-8 w-8 text-white" />
-              <span className="text-xl sm:text-2xl font-bold tracking-tight">
-                <span style={{ color: '#FF9933' }}>True</span>{' '}
-                <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
-                <span style={{ color: '#138808' }}>India</span>
+            <Link href="/" className="inline-block">
+              <span className="text-2xl font-bold text-white">
+                True Jobs India
               </span>
+              <div className="mt-4">
+                  <TrueJobsLogo className="h-24 w-24" />
+              </div>
             </Link>
-            <p className="text-sm text-gray-400">
+            <p className="mt-4 text-sm text-gray-400">
               Your trusted partner for the latest government job updates in
               India.
             </p>
