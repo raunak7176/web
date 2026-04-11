@@ -33,13 +33,11 @@ const navLinks = [
 ];
 
 const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <circle cx="28" cy="28" r="27" stroke="currentColor" strokeOpacity="0.8" strokeWidth="2" />
-    <path d="M18 29.5L27.3333 39L42 24" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M32 32L42 22L52 32" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="28" cy="20" r="4" fill="currentColor" />
-  </svg>
-);
+    <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+      <circle cx="28" cy="28" r="26" stroke="currentColor" strokeWidth="4" />
+      <path d="M18 29.5L27.3333 39L42 24" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 
 
 // Helper function to convert Firestore Timestamps or strings to Date objects

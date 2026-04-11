@@ -36,6 +36,14 @@ const menuItems = [
   { href: "/admin/users", label: "Users", icon: Users },
 ];
 
+const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <circle cx="28" cy="28" r="26" stroke="currentColor" strokeWidth="4" />
+    <path d="M18 29.5L27.3333 39L42 24" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+
 export function AdminSidebar() {
   const pathname = usePathname();
 
@@ -43,7 +51,7 @@ export function AdminSidebar() {
     <Sidebar>
       <SidebarHeader>
         <Link href="/admin" className="flex items-center gap-2">
-          <Briefcase className="h-7 w-7 text-primary" />
+          <TrueJobsLogo className="h-7 w-7 text-primary" />
           <span className="text-xl font-bold text-foreground">
             True Jobs Admin
           </span>
