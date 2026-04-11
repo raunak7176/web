@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Briefcase, Send, Youtube, Instagram, Facebook } from 'lucide-react';
+import { Briefcase, Send, Youtube, Instagram, Facebook, Twitter, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const footerLinks = {
@@ -23,12 +23,18 @@ const footerLinks = {
   community: [
     { name: 'Telegram Channel', href: 'https://t.me/TrueJobsIndia' },
     { name: 'WhatsApp Updates', href: 'https://whatsapp.com/channel/0029VbCoHAlHwXb8toLupw04' },
+    { name: 'YouTube', href: '#' },
+    { name: 'Instagram', href: '#' },
+    { name: 'Facebook', href: '#' },
+    { name: 'X (Twitter)', href: '#' },
   ],
   socials: [
-    { icon: Send, href: 'https://t.me/TrueJobsIndia', label: 'Telegram' },
-    { icon: Youtube, href: '#', label: 'YouTube' },
     { icon: Instagram, href: '#', label: 'Instagram' },
     { icon: Facebook, href: '#', label: 'Facebook' },
+    { icon: Twitter, href: '#', label: 'X' },
+    { icon: Youtube, href: '#', label: 'YouTube' },
+    { icon: Send, href: 'https://t.me/TrueJobsIndia', label: 'Telegram' },
+    { icon: MessageSquare, href: 'https://whatsapp.com/channel/0029VbCoHAlHwXb8toLupw04', label: 'WhatsApp' },
   ],
 };
 
