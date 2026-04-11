@@ -15,7 +15,7 @@ export default function AnswerKeyDetailPage() {
   const db = useFirestore();
   const keyRef = useMemoFirebase(() => {
     if (!db || !params.id) return null;
-    return doc(db, 'answer_keys', params.id as string);
+    return doc(db, 'answer-keys', params.id as string);
   }, [db, params.id]);
 
   const { data: key, isLoading } = useDoc<AnswerKey>(keyRef);

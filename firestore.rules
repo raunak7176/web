@@ -1,8 +1,11 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ===== CORE HELPER FUNCTIONS =====
+    
     function isSignedIn() {
       return request.auth != null;
     }
@@ -12,43 +15,71 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
+    // ===== ADMINISTRATIVE ROLE MANAGEMENT =====
+    
     match /roles_admin/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if isSignedIn() && request.auth.uid == uid;
       allow update, delete: if isAdmin();
     }
+
+    // ===== PUBLIC CONTENT COLLECTIONS =====
     
+    match /jobs/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /results/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /admit_cards/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /answer-keys/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /syllabus/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /other_exams/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /notifications/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    match /breaking_news/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== TAXONOMY, SETTINGS & FEEDBACK =====
+    
+    match /categories/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /feedback/{docId} {
       allow create: if true;
       allow read, delete: if isAdmin();
     }
-
-    // Public Collections
-    match /breaking_news/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /breaking_news { allow list: if true; }
-
-    match /jobs/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /jobs { allow list: if true; }
-
-    match /results/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /results { allow list: if true; }
-
-    match /admit_cards/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /admit_cards { allow list: if true; }
-
-    match /answer_keys/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /answer_keys { allow list: if true; }
-
-    match /syllabus/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /syllabus { allow list: if true; }
-
-    match /other_exams/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /other_exams { allow list: if true; }
-
-    match /notifications/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /notifications { allow list: if true; }
-
-    match /categories/{docId} { allow get: if true; allow write: if isAdmin(); }
-    match /categories { allow list: if true; }
   }
 }

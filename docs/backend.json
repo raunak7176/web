@@ -35,7 +35,7 @@
         "relatedEntityType": {
           "type": "string",
           "description": "The type of entity this news is related to (e.g., 'jobs', 'results'). This should be the collection name.",
-          "enum": ["jobs", "results", "admit_cards", "answer_keys", "syllabus", "other_exams"]
+          "enum": ["jobs", "results", "admit_cards", "answer-keys", "syllabus", "other_exams"]
         },
         "relatedEntityId": {
           "type": "string",
@@ -485,7 +485,7 @@
         }
       },
       {
-        "path": "/answer_keys",
+        "path": "/answer-keys",
         "definition": {
           "entityName": "AnswerKey",
           "schema": {

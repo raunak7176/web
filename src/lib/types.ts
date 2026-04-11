@@ -2,7 +2,7 @@ export type Category =
   | 'jobs'
   | 'results'
   | 'admit_cards'
-  | 'answer_keys'
+  | 'answer-keys'
   | 'syllabus'
   | 'other_exams'
 
@@ -124,7 +124,7 @@ export interface BreakingNews {
   publicationDate: any
   priority?: number
   url?: string
-  relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer_keys' | 'syllabus' | 'other_exams'
+  relatedEntityType?: 'jobs' | 'results' | 'admit_cards' | 'answer-keys' | 'syllabus' | 'other_exams'
   relatedEntityId?: string
 }
 

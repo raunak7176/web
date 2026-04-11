@@ -65,7 +65,7 @@ const categories = [
     { name: 'Results', icon: Award, href: '/results', collection: 'results' as const },
     { name: 'Admit Cards', icon: Ticket, href: '/admit-cards', collection: 'admit_cards' as const },
     { name: 'Syllabus', icon: BookCopy, href: '/syllabus', collection: 'syllabus' as const },
-    { name: 'Answer Key', icon: KeySquare, href: '/answer-keys', collection: 'answer_keys' as const },
+    { name: 'Answer Key', icon: KeySquare, href: '/answer-keys', collection: 'answer-keys' as const },
     { name: 'Other Exams', icon: BookOpen, href: '/other-exams', collection: 'other_exams' as const },
 ];
 
@@ -109,7 +109,7 @@ export function JobCategories() {
   const resultsQuery = useMemoFirebase(() => db ? collection(db, 'results') : null, [db]);
   const admitCardsQuery = useMemoFirebase(() => db ? collection(db, 'admit_cards') : null, [db]);
   const syllabusQuery = useMemoFirebase(() => db ? collection(db, 'syllabus') : null, [db]);
-  const answerKeysQuery = useMemoFirebase(() => db ? collection(db, 'answer_keys') : null, [db]);
+  const answerKeysQuery = useMemoFirebase(() => db ? collection(db, 'answer-keys') : null, [db]);
   const otherExamsQuery = useMemoFirebase(() => db ? collection(db, 'other_exams') : null, [db]);
 
   const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
@@ -124,7 +124,7 @@ export function JobCategories() {
     results: { data: results, isLoading: resultsLoading },
     admit_cards: { data: admitCards, isLoading: admitCardsLoading },
     syllabus: { data: syllabus, isLoading: syllabusLoading },
-    answer_keys: { data: answerKeys, isLoading: answerKeysLoading },
+    'answer-keys': { data: answerKeys, isLoading: answerKeysLoading },
     other_exams: { data: otherExams, isLoading: otherExamsLoading },
   };
 
@@ -176,8 +176,8 @@ export function JobCategories() {
                 <CategoryCard 
                   key={item.name} 
                   item={item} 
-                  count={collectionsData[item.collection]?.data?.length || 0}
-                  isLoading={collectionsData[item.collection]?.isLoading}
+                  count={collectionsData[item.collection as keyof typeof collectionsData]?.data?.length || 0}
+                  isLoading={collectionsData[item.collection as keyof typeof collectionsData]?.isLoading}
                 />
               ))}
             </div>

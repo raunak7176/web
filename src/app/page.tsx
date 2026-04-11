@@ -65,7 +65,7 @@ export default function Home() {
 
   const answerKeysQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'answer_keys'), limit(50));
+    return query(collection(db, 'answer-keys'), limit(50));
   }, [db]);
   const { data: rawAnswerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
     const answerKeys = useMemo(() => {

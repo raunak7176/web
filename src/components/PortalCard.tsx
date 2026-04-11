@@ -15,9 +15,9 @@ const categoryStyles: Record<string, string> = {
   jobs: 'bg-emerald-50 text-emerald-700 border-emerald-100',
   results: 'bg-blue-50 text-blue-700 border-blue-100',
   admit_cards: 'bg-purple-50 text-purple-700 border-purple-100',
-  answer_keys: 'bg-orange-50 text-orange-700 border-orange-100',
+  'answer-keys': 'bg-orange-50 text-orange-700 border-orange-100',
   syllabus: 'bg-amber-50 text-amber-700 border-amber-100',
-  scholarships: 'bg-indigo-50 text-indigo-700 border-indigo-100',
+  other_exams: 'bg-indigo-50 text-indigo-700 border-indigo-100',
 };
 
 export function PortalCard({ item }: PortalCardProps) {

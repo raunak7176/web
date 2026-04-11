@@ -54,8 +54,7 @@ const formatDate = (dateString?: string) => {
 
 const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const isJob = category === 'jobs';
-    const linkCategory = category.replace(/([A-Z])/g, '-$1').toLowerCase();
-    const link = `/${linkCategory}/${item.id}`;
+    const link = `/${category}/${item.id}`;
 
     // Date logic
     // For jobs, date is last date. For others, it's posted/result/release date.
@@ -232,7 +231,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid columns={3} /> :
                     !admitCards || admitCards.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No admit cards available right now.</div> :
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {admitCards.map((ac) => <UpdateCard key={ac.id} item={ac} category="admitCards" />)}
+                        {admitCards.map((ac) => <UpdateCard key={ac.id} item={ac} category="admit-cards" />)}
                     </div>
                 }
                <div className="mt-8 text-center">
@@ -246,7 +245,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid columns={3} /> :
                     !answerKeys || answerKeys.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No answer keys available right now.</div> :
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {answerKeys.map((ak) => <UpdateCard key={ak.id} item={ak} category="answerKeys" />)}
+                        {answerKeys.map((ak) => <UpdateCard key={ak.id} item={ak} category="answer-keys" />)}
                     </div>
                 }
                <div className="mt-8 text-center">

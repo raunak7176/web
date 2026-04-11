@@ -33,7 +33,7 @@ export default function AnswerKeysPage() {
   const keysQuery = useMemoFirebase(() => {
     if (!db) return null
     return query(
-      collection(db, 'answer_keys')
+      collection(db, 'answer-keys')
     )
   }, [db])
 
@@ -70,7 +70,7 @@ export default function AnswerKeysPage() {
                   item={{
                     id: key.id,
                     title: key.title,
-                    category: 'answer_keys',
+                    category: 'answer-keys',
                     publishDate: key.postedDate,
                     link: key.downloadUrl
                       ? key.downloadUrl

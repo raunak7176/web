@@ -26,7 +26,7 @@ const navLinks = [
   { label: 'Latest Jobs', href: '/jobs', menuKey: 'jobs' as const },
   { label: 'Results', href: '/results', menuKey: 'results' as const },
   { label: 'Admit Card', href: '/admit-cards', menuKey: 'admitCards' as const },
-  { label: 'Answer Keys', href: '/answer-keys', menuKey: 'answerKeys' as const },
+  { label: 'Answer Keys', href: '/answer-keys', menuKey: 'answer-keys' as const },
   { label: 'Syllabus', href: '/syllabus', menuKey: 'syllabus' as const },
   { label: 'Other Exams', href: '/other-exams', menuKey: 'otherExams' as const },
   { label: 'Contact', href: '/contact' },
@@ -62,7 +62,7 @@ export function Navbar() {
   const { data: rawAdmitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(useMemoFirebase(() => db ? query(collection(db, 'admit_cards'), limit(10)) : null, [db]));
   const admitCards = useMemo(() => rawAdmitCards?.sort((a,b) => toDate(b.releaseDate).getTime() - toDate(a.releaseDate).getTime()), [rawAdmitCards]);
 
-  const { data: rawAnswerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(useMemoFirebase(() => db ? query(collection(db, 'answer_keys'), limit(10)) : null, [db]));
+  const { data: rawAnswerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(useMemoFirebase(() => db ? query(collection(db, 'answer-keys'), limit(10)) : null, [db]));
   const answerKeys = useMemo(() => rawAnswerKeys?.sort((a,b) => toDate(b.releaseDate).getTime() - toDate(a.releaseDate).getTime()), [rawAnswerKeys]);
 
   const { data: rawSyllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(useMemoFirebase(() => db ? query(collection(db, 'syllabus'), limit(10)) : null, [db]));
@@ -75,7 +75,7 @@ export function Navbar() {
     jobs: { title: 'Recent Jobs', items: jobs, isLoading: jobsLoading, viewAllLink: '/jobs' },
     results: { title: 'Recent Results', items: results, isLoading: resultsLoading, viewAllLink: '/results' },
     admitCards: { title: 'Recent Admit Cards', items: admitCards, isLoading: admitCardsLoading, viewAllLink: '/admit-cards' },
-    answerKeys: { title: 'Recent Answer Keys', items: answerKeys, isLoading: answerKeysLoading, viewAllLink: '/answer-keys' },
+    'answer-keys': { title: 'Recent Answer Keys', items: answerKeys, isLoading: answerKeysLoading, viewAllLink: '/answer-keys' },
     syllabus: { title: 'Recent Syllabus', items: syllabus, isLoading: syllabusLoading, viewAllLink: '/syllabus' },
     otherExams: { title: 'Recent Exams & Scholarships', items: otherExams, isLoading: otherExamsLoading, viewAllLink: '/other-exams' },
   };
@@ -88,7 +88,7 @@ export function Navbar() {
         return { href: `/results/${item.id}`, isExternal: false };
       case 'admitCards':
         return { href: `/admit-cards/${item.id}`, isExternal: false };
-      case 'answerKeys':
+      case 'answer-keys':
         return { href: `/answer-keys/${item.id}`, isExternal: false };
       case 'syllabus':
         return { href: `/syllabus/${item.id}`, isExternal: false };
@@ -114,8 +114,8 @@ export function Navbar() {
         <nav className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
-            if (link.menuKey && menuData[link.menuKey]) {
-              const menu = menuData[link.menuKey];
+            if (link.menuKey && menuData[link.menuKey as keyof typeof menuData]) {
+              const menu = menuData[link.menuKey as keyof typeof menuData];
               return (
                 <DropdownMenu
                   key={link.href}
