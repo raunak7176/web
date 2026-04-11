@@ -18,7 +18,7 @@ const footerLinks = {
     { name: 'Help Center', href: '/help' },
     { name: 'Privacy Policy', href: '/privacy' },
     { name: 'Disclaimer', href: '/disclaimer' },
-    { name: 'Sitemap', href: '/sitemap.xml' },
+    { name: 'Sitemap', href: '/sitemap' },
   ],
   community: [
     { name: 'Telegram Channel', href: 'https://t.me/truejobsindia_official' },

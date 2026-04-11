@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/other-exams',
     '/notifications',
     '/breaking-news',
+    '/sitemap',
   ];
 
   const categoryPages = [
@@ -30,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'state-govt',
     'teaching',
     'engineering',
+    'medical',
+    'agriculture',
   ];
 
   const staticUrls = staticPages.map((path) => ({
