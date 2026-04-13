@@ -13,19 +13,27 @@ import Link from "next/link"
 const faqs = [
     {
       question: "Is True Jobs India a government website?",
-      answer: "No, True Jobs India is an independent informational portal. We are not affiliated with any government body. We provide timely updates on jobs, results, and admit cards sourced from official websites."
+      answer: "No, True Jobs India is an independent informational portal. We are not affiliated with any government body, but we source all our information directly from official government websites to ensure accuracy."
     },
     {
-      question: "Are the job listings on this portal free?",
-      answer: "Yes, all information and services provided on True Jobs India are 100% free for all students and job seekers. We do not charge any fees."
+      question: "Are the services on this portal free?",
+      answer: "Yes, all information and services provided on True Jobs India, including job alerts, admit card downloads, and result checking, are 100% free for all students and job seekers."
+    },
+    {
+      question: "How do you verify the information?",
+      answer: "Our team cross-verifies every piece of information from official sources like government gazettes, departmental websites, and public notices before publishing it on our portal."
     },
     {
       question: "How do I apply for a job?",
-      answer: "Each job posting on our portal has a 'Details' and 'Apply Now' button. These buttons will redirect you to the official government website where you can complete the application process."
+      answer: "Each job posting has a 'Details' and 'Apply Now' button. These buttons will redirect you to the official government website where you can fill and submit your application form."
     },
     {
-      question: "How can I get the latest job alerts?",
-      answer: "You can subscribe to our free email newsletter or join our Telegram channel for instant notifications about the latest government job vacancies."
+      question: "What should I do if a link is not working?",
+      answer: "Official government websites sometimes face issues due to high traffic. We recommend trying again after a few minutes. If the problem persists, feel free to contact us so our team can investigate."
+    },
+    {
+      question: "How can I get the fastest job alerts?",
+      answer: "The best way to get instant notifications is by joining our official Telegram channel. We post all new job vacancies, results, and admit cards there as soon as they are announced."
     },
 ]
 
