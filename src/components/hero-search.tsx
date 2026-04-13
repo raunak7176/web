@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
@@ -232,9 +233,9 @@ export function HeroSearch() {
   }
 
   return (
-    <section className="bg-accent text-accent-foreground pt-16 sm:pt-20 lg:pt-24 pb-12">
+    <section className="bg-accent text-accent-foreground pt-20 sm:pt-24 lg:pt-32 pb-16">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+        <div className="mx-auto max-w-4xl text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-7xl">
             Find Your Dream Government Job
           </h1>
@@ -243,7 +244,7 @@ export function HeroSearch() {
           </p>
         </div>
 
-        <div ref={searchContainerRef} className="mx-auto mt-10 max-w-2xl relative">
+        <div ref={searchContainerRef} className="mx-auto mt-10 max-w-3xl relative">
           <form onSubmit={handleFormSubmit}>
             <div className="relative rounded-2xl border border-border bg-white p-2 shadow-lg shadow-primary/10">
               <div className="flex items-center">
@@ -332,7 +333,7 @@ export function HeroSearch() {
           )}
         </div>
 
-         <div className="mx-auto mt-6 max-w-3xl">
+         <div className="mx-auto mt-6 max-w-4xl">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="text-sm font-semibold mr-2 text-accent-foreground/80">Popular:</span>
             {popularSearches.map(term => (
@@ -346,4 +347,3 @@ export function HeroSearch() {
     </section>
   )
 }
-    
