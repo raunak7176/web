@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect, useCallback, useRef } from "react"
@@ -233,10 +232,10 @@ export function HeroSearch() {
   }
 
   return (
-    <section className="bg-accent text-accent-foreground pt-20 sm:pt-24 lg:pt-32 pb-16">
+    <section className="bg-accent text-accent-foreground py-16 sm:py-20 lg:py-24">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-7xl">
+          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-6xl">
             Find Your Dream Government Job
           </h1>
           <p className="mt-6 text-lg leading-8 text-accent-foreground/80">
@@ -244,7 +243,7 @@ export function HeroSearch() {
           </p>
         </div>
 
-        <div ref={searchContainerRef} className="mx-auto mt-10 max-w-3xl relative">
+        <div ref={searchContainerRef} className="mx-auto mt-10 max-w-4xl relative">
           <form onSubmit={handleFormSubmit}>
             <div className="relative rounded-2xl border border-border bg-white p-2 shadow-lg shadow-primary/10">
               <div className="flex items-center">
