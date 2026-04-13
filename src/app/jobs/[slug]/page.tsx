@@ -201,7 +201,7 @@ export default function JobDetailPage() {
         <div className="mt-8">
             <JobDetailsGrid>
             {/* Main Content */}
-            <div className="space-y-8">
+            <div className="space-y-8 lg:col-span-2">
                 <JobSummaryCard job={job} />
                 {job.description && <JobDescriptionCard job={job} />}
                 {job.importantDates?.length > 0 && <ImportantDatesCard job={job} />}
