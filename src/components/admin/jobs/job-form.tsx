@@ -1,4 +1,3 @@
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -56,14 +55,12 @@ import { Checkbox } from "@/components/ui/checkbox"
 
 const generateSlug = (title: string) => {
   if (!title) return "";
-  return (
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9\\s-]/g, "") 
-      .replace(/\\s+/g, "-") 
-      .replace(/-+/g, "-") +
-    `-${new Date().getFullYear()}`
-  );
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "") // remove invalid chars
+    .trim()
+    .replace(/\s+/g, "-") // collapse whitespace and replace by -
+    .replace(/-+/g, "-"); // collapse dashes
 };
 
 const jobFormSchema = z.object({
@@ -424,8 +421,8 @@ export function JobForm() {
             <Card>
                <AccordionTrigger className="p-6"><SectionHeader icon={ClipboardList} title="Application Process" /></AccordionTrigger>
                <AccordionContent className="p-6 pt-0 space-y-6">
-                    <FormField control={form.control} name="selectionProcess" render={({ field }) => (<FormItem><FormLabel>Selection Process (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\\n'))} placeholder="1. Tier 1 Exam&#10;2. Tier 2 Exam" /></FormControl></FormItem>)} />
-                    <FormField control={form.control} name="howToApply" render={({ field }) => (<FormItem><FormLabel>How to Apply (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\\n'))} placeholder="1. Register online..."/></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="selectionProcess" render={({ field }) => (<FormItem><FormLabel>Selection Process (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\n'))} placeholder="1. Tier 1 Exam&#10;2. Tier 2 Exam" /></FormControl></FormItem>)} />
+                    <FormField control={form.control} name="howToApply" render={({ field }) => (<FormItem><FormLabel>How to Apply (One step per line)</FormLabel><FormControl><Textarea {...field} onChange={(e) => field.onChange(e.target.value.split('\n'))} placeholder="1. Register online..."/></FormControl></FormItem>)} />
                     <div>
                         <FormLabel>Required Documents</FormLabel>
                          {docFields.map((item, index) => (
