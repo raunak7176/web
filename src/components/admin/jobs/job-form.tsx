@@ -6,9 +6,9 @@ import { useFieldArray, useForm } from "react-hook-form"
 import * as z from "zod"
 import { cn } from "@/lib/utils"
 import React from "react"
-import { doc, serverTimestamp } from "firebase/firestore"
+import { doc, serverTimestamp, setDoc } from "firebase/firestore"
 import { useFirestore } from "@/firebase"
-import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
+import { notifyGoogleIndexing } from "@/ai/flows/indexing-flow"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -176,16 +176,69 @@ export function JobForm() {
   }, [title, form]);
 
 
-  function onSubmit(data: JobFormValues) {
+  async function onSubmit(data: JobFormValues) {
     if (!db) {
       toast({ variant: 'destructive', title: 'Database connection failed', description: 'Please try again later.' });
       return;
     }
-    const jobData = { ...data, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
+    const jobData = { ...data, status: 'published' as const, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
     const jobRef = doc(db, "jobs", data.id);
-    setDocumentNonBlocking(jobRef, jobData, { merge: true });
-    toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });
-    form.reset();
+
+    try {
+        await setDoc(jobRef, jobData, { merge: true });
+        toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });
+        
+        toast({
+            title: 'Submitting to Google...',
+            description: `Sending job to Google for fast indexing.`,
+        });
+
+        const fullUrl = `https://www.truejobsindia.com/jobs/${data.id}`;
+        const indexingResult = await notifyGoogleIndexing({
+            url: fullUrl,
+            type: 'URL_UPDATED',
+        });
+
+        if (indexingResult.success) {
+            toast({
+                title: 'Successfully Submitted to Google',
+                description: 'The job posting should appear in search results shortly.',
+            });
+        } else {
+             throw new Error(indexingResult.message);
+        }
+        
+        form.reset();
+
+    } catch (error: any) {
+        console.error("Publishing or Indexing failed:", error);
+        toast({
+            variant: "destructive",
+            title: 'An Error Occurred',
+            description: error.message || 'Could not save the job or submit to Google. Check console for details.',
+        });
+    }
+  }
+  
+  const handleSaveDraft = async () => {
+    const data = form.getValues();
+     if (!data.id || !data.title) {
+      toast({ variant: 'destructive', title: 'Cannot Save Draft', description: 'Please provide at least a title for the draft.' });
+      return;
+    }
+    if (!db) {
+      toast({ variant: 'destructive', title: 'Database connection failed' });
+      return;
+    }
+    const jobData = { ...data, status: 'draft' as const, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
+    const jobRef = doc(db, "jobs", data.id);
+    try {
+      await setDoc(jobRef, jobData, { merge: true });
+      toast({ title: "Draft Saved!", description: `"${data.title}" has been saved.` });
+    } catch(e: any) {
+      console.error("Failed to save draft", e);
+      toast({ variant: 'destructive', title: 'Error Saving Draft', description: e.message });
+    }
   }
   
   const SectionHeader = ({ icon, title }: { icon: React.ElementType, title: string }) => {
@@ -443,7 +496,7 @@ export function JobForm() {
         </Accordion>
         
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline">Save Draft</Button>
+          <Button type="button" variant="outline" onClick={handleSaveDraft}>Save Draft</Button>
           <Button type="submit" className="bg-green-600 hover:bg-green-700">Publish Job</Button>
         </div>
       </form>
