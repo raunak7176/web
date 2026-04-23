@@ -93,7 +93,7 @@ export function JobCard({ job }: JobCardProps) {
         </div>
         
         <h3 className="text-base font-bold text-foreground leading-snug flex-grow">
-          <Link href={`/jobs/${job.id}`}>{job.title}</Link>
+          <Link href={`/jobs/${job.slug || job.id}`}>{job.title}</Link>
         </h3>
 
         {job.organization && (
@@ -117,7 +117,7 @@ export function JobCard({ job }: JobCardProps) {
             className="flex-1 text-xs font-semibold"
             asChild
           >
-            <Link href={`/jobs/${job.id}`}>
+            <Link href={`/jobs/${job.slug || job.id}`}>
               Details
               <ArrowRight className="size-3 ml-1" />
             </Link>

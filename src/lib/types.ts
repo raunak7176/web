@@ -8,13 +8,15 @@ export type Category =
 
 export interface BaseEntity {
   id: string
+  slug: string
   title: string
   postedDate: any // Can be string or Firestore Timestamp
   category: string
 }
 
 export interface JobPosting {
-  id: string; // The URL slug, used as document ID
+  id: string; // Document ID
+  slug: string; // The URL slug
   title: string;
   authority: string;
   category: string;
@@ -139,10 +141,18 @@ export interface PortalItem {
   location?: string
 }
 
+export interface Scholarship extends BaseEntity {
+  authority: string;
+  description: string;
+  lastDate: any;
+  amount?: string;
+  eligibility?: string;
+}
+
 export type SearchResult = {
   id: string;
   title: string;
   url: string;
-  category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Other Exam';
+  category: 'Job' | 'Result' | 'Admit Card' | 'Answer Key' | 'Syllabus' | 'Other Exam' | 'Scholarship';
   date: any;
 };

@@ -54,7 +54,7 @@ const formatDate = (dateString?: string) => {
 
 const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const isJob = category === 'jobs';
-    const link = `/${category}/${item.id}`;
+    const link = `/${category}/${item.slug || item.id}`;
 
     // Date logic
     // For jobs, date is last date. For others, it's posted/result/release date.

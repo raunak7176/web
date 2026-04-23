@@ -91,17 +91,17 @@ export function Navbar() {
   const getLinkUrl = (item: any, category: string): { href: string; isExternal: boolean } => {
     switch (category) {
       case 'jobs':
-        return { href: `/jobs/${item.id}`, isExternal: false };
+        return { href: `/jobs/${item.slug || item.id}`, isExternal: false };
       case 'results':
-        return { href: `/results/${item.id}`, isExternal: false };
+        return { href: `/results/${item.slug || item.id}`, isExternal: false };
       case 'admitCards':
-        return { href: `/admit-cards/${item.id}`, isExternal: false };
+        return { href: `/admit-cards/${item.slug || item.id}`, isExternal: false };
       case 'answer-keys':
-        return { href: `/answer-keys/${item.id}`, isExternal: false };
+        return { href: `/answer-keys/${item.slug || item.id}`, isExternal: false };
       case 'syllabus':
-        return { href: `/syllabus/${item.id}`, isExternal: false };
+        return { href: `/syllabus/${item.slug || item.id}`, isExternal: false };
       case 'otherExams':
-        return { href: item.detailsUrl || `/other-exams#${item.id}`, isExternal: !!item.detailsUrl };
+        return { href: item.detailsUrl || `/other-exams#${item.slug || item.id}`, isExternal: !!item.detailsUrl };
       default:
         return { href: '#', isExternal: false };
     }

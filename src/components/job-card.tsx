@@ -153,7 +153,7 @@ export function JobCard({ job }: JobCardProps) {
             asChild
             disabled={isExpired}
           >
-            <Link href={`/jobs/${job.id}`}>
+            <Link href={`/jobs/${job.slug || job.id}`}>
               View Details
               <ArrowRight className="size-4 ml-2 transition-transform group-hover:translate-x-1" />
             </Link>

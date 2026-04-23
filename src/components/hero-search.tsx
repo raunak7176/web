@@ -170,7 +170,7 @@ export function HeroSearch() {
           (item): SearchResult => ({
             id: item.id,
             title: item.title,
-            url: `${details.urlPrefix}/${item.id}`,
+            url: `${details.urlPrefix}/${item.slug || item.id}`,
             category: details.category,
             date: item[details.dateField],
           })

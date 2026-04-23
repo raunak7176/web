@@ -54,20 +54,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 
-const generateSlug = (title: string) => {
-  if (!title) return "";
-  return (
-    title
-      .toLowerCase()
-      .replace(/[^a-z0-9\\s-]/g, "") 
-      .replace(/\\s+/g, "-") 
-      .replace(/-+/g, "-") +
-    `-${new Date().getFullYear()}`
-  );
-};
+import { generateSlug } from "@/lib/slug"
 
 const jobFormSchema = z.object({
-  id: z.string().min(1, "Slug is required."),
+  id: z.string().optional(),
+  slug: z.string().min(1, "Slug is required."),
   title: z.string().min(5, { message: "Job title must be at least 5 characters." }),
   authority: z.string().min(3, { message: "Authority name is required." }),
   category: z.string({ required_error: "Please select a category." }),
@@ -127,7 +118,7 @@ const jobFormSchema = z.object({
 type JobFormValues = z.infer<typeof jobFormSchema>
 
 const defaultValues: Partial<JobFormValues> = {
-  id: "",
+  slug: "",
   isNew: true,
   isFeatured: false,
   status: "published",
@@ -171,8 +162,10 @@ export function JobForm() {
   const title = form.watch("title");
 
   React.useEffect(() => {
+    if (!form.getValues("slug")) {
       const slug = generateSlug(title);
-      form.setValue("id", slug, { shouldValidate: true });
+      form.setValue("slug", slug, { shouldValidate: true });
+    }
   }, [title, form]);
 
 
@@ -182,8 +175,8 @@ export function JobForm() {
       return;
     }
     const jobData = { ...data, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
-    const jobRef = doc(db, "jobs", data.id);
-    setDocumentNonBlocking(jobRef, jobData, { merge: true });
+    const jobRef = data.id ? doc(db, "jobs", data.id) : doc(collection(db, "jobs"));
+    setDocumentNonBlocking(jobRef, { ...jobData, id: jobRef.id }, { merge: true });
     toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });
     form.reset();
   }
@@ -212,8 +205,8 @@ export function JobForm() {
                   <FormField control={form.control} name="title" render={({ field }) => (
                     <FormItem className="md:col-span-2"><FormLabel>Job Title</FormLabel><FormControl><Input {...field} placeholder="e.g., SSC CGL Recruitment 2026" /></FormControl><FormMessage /></FormItem>
                   )} />
-                   <FormField control={form.control} name="id" render={({ field }) => (
-                      <FormItem className="md:col-span-2"><FormLabel>Job ID (Slug)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique ID for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormItem>
+                   <FormField control={form.control} name="slug" render={({ field }) => (
+                      <FormItem className="md:col-span-2"><FormLabel>Job Slug (URL)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique slug for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormItem>
                     )} />
                   <FormField control={form.control} name="authority" render={({ field }) => (
                     <FormItem><FormLabel>Authority Name</FormLabel><FormControl><Input {...field} placeholder="e.g., Staff Selection Commission" /></FormControl><FormMessage /></FormItem>
