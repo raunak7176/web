@@ -1,99 +1,94 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ===== HELPER FUNCTION =====
+    // ===== CORE HELPER FUNCTIONS =====
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
     function isAdmin() {
-      return request.auth != null && 
+      return isSignedIn() && 
         exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    // ===== ADMIN ROLE MANAGEMENT =====
+    // ===== ADMINISTRATIVE ROLE MANAGEMENT =====
+    
     match /roles_admin/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid;
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid;
       allow update, delete: if isAdmin();
     }
 
-    // ===== ALL CONTENT COLLECTIONS (Public Read, Admin Write) =====
+    // ===== SPECIFIC CONTENT COLLECTIONS =====
     
     match /jobs/{docId} {
-      allow read: if true;           // koi bhi padh sakta hai
-      allow write: if isAdmin();     // sirf Admin likh sakta hai
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
     }
     
     match /results/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
     match /admit_cards/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
-    match /answer-keys/{docId} {     // FIXED: hyphen (-)
-      allow read: if true;
+    match /answer_keys/{docId} {
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
     match /syllabus/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
     match /other_exams/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
     match /notifications/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     
-    match /breaking_news/{docId} {   // FIXED: underscore (_)
-      allow read: if true;
+    match /breaking_news/{docId} {
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // ===== ADDITIONAL COLLECTIONS =====
-    
-    match /job_postings/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
     match /contents/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /feed/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
-    // ===== CATEGORIES & SETTINGS =====
+
+    // ===== TAXONOMY, SETTINGS & FEEDBACK =====
     
     match /categories/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
     match /site_settings/{docId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
     match /feedback/{docId} {
-      allow create: if true;         // koi bhi feedback bhej sakta hai
+      allow create: if true;
       allow read, delete: if isAdmin();
     }
 
-    // ===== DEFAULT DENY =====
+    // ===== GLOBAL PROTECTIVE LAYER =====
+    
     match /{document=**} {
       allow read, write: if false;
     }

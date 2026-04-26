@@ -5,7 +5,7 @@ import { collection, doc, query, limit, getDocs } from 'firebase/firestore'
 import type { JobPosting } from '@/lib/types'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -54,85 +54,7 @@ export default function JobDetailPage() {
     return doc(db, 'jobs', params.slug as string)
   }, [db, params.slug])
 
-  const { data: rawJob, isLoading } = useDoc<JobPosting>(jobRef)
-
-  const job = useMemo(() => {
-    if (!rawJob) return null;
-
-    // Deep copy to avoid mutating the original data from the hook
-    const normalizedJob: JobPosting = JSON.parse(JSON.stringify(rawJob));
-
-    // --- Normalize Description ---
-    if ((rawJob as any).metaDescription && !rawJob.description) {
-      normalizedJob.description = (rawJob as any).metaDescription;
-    }
-
-    // --- Normalize Eligibility ---
-    if (!normalizedJob.eligibility) {
-      normalizedJob.eligibility = { qualification: '' }; 
-    }
-    const legacyMinAge = (rawJob as any).minAge;
-    const legacyMaxAge = (rawJob as any).maxAge;
-    const legacyQualification = (rawJob as any).minQualification;
-    const legacyExtra = (rawJob as any).additionalEligibility;
-
-    if (legacyMinAge && !normalizedJob.eligibility.minAge) {
-      normalizedJob.eligibility.minAge = parseInt(legacyMinAge, 10);
-    }
-    if (legacyMaxAge && !normalizedJob.eligibility.maxAge) {
-      normalizedJob.eligibility.maxAge = parseInt(legacyMaxAge, 10);
-    }
-    if (legacyQualification && !normalizedJob.eligibility.qualification) {
-      normalizedJob.eligibility.qualification = legacyQualification;
-    }
-    if (legacyExtra && !normalizedJob.eligibility.extra) {
-      normalizedJob.eligibility.extra = legacyExtra;
-    }
-
-    // --- Normalize Vacancy ---
-    if (!normalizedJob.vacancy) {
-        normalizedJob.vacancy = {};
-    }
-    const legacyTotalPosts = (rawJob as any).totalPosts;
-    const legacyVacancyDetails = (rawJob as any).vacancyDetails;
-
-    if (legacyTotalPosts && !normalizedJob.vacancy.total) {
-        normalizedJob.vacancy.total = parseInt(legacyTotalPosts, 10);
-    }
-    if (legacyVacancyDetails && Array.isArray(legacyVacancyDetails) && (!normalizedJob.vacancy.posts || normalizedJob.vacancy.posts.length === 0)) {
-        normalizedJob.vacancy.posts = legacyVacancyDetails.map((v: any) => ({
-            name: v.postName?.trim() || 'N/A',
-            count: parseInt(v.total, 10) || 0,
-        }));
-    }
-    
-    // --- Normalize Application Fee ---
-    const legacyApplicationFees = (rawJob as any).applicationFees;
-    if (legacyApplicationFees && Array.isArray(legacyApplicationFees) && !rawJob.applicationFee) {
-        normalizedJob.applicationFee = legacyApplicationFees.map((fee: any) => ({
-            category: fee.category?.trim() || 'N/A',
-            fee: isNaN(Number(fee.amount)) ? fee.amount : Number(fee.amount),
-        }));
-    }
-
-    // --- Normalize Documents ---
-    const legacyDocumentDetails = (rawJob as any).documentDetails;
-    if (legacyDocumentDetails && Array.isArray(legacyDocumentDetails) && !rawJob.documents) {
-        normalizedJob.documents = legacyDocumentDetails.map((doc: any) => ({
-            name: doc.title?.trim() || 'N/A',
-            desc: doc.description || '',
-        }));
-    }
-
-    // --- Normalize How to Apply ---
-    const legacySteps = (rawJob as any).steps;
-    if (legacySteps && Array.isArray(legacySteps) && !rawJob.howToApply) {
-        normalizedJob.howToApply = legacySteps;
-    }
-
-    return normalizedJob;
-  }, [rawJob]);
-
+  const { data: job, isLoading } = useDoc<JobPosting>(jobRef)
 
   useEffect(() => {
     const fetchRelatedJobs = async () => {
