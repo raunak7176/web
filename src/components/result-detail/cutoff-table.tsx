@@ -18,7 +18,11 @@ const dummyCutoffs = [
 ]
 
 export function CutoffTable({ result }: CutoffTableProps) {
-  const cutoffs = result.cutOff && result.cutOff.length > 0 ? result.cutOff : dummyCutoffs;
+  const cutoffs = result.cutoff && result.cutoff.length > 0 ? result.cutoff : dummyCutoffs;
+  
+  if (!result.cutoff || result.cutoff.length === 0) {
+    return null;
+  }
 
   return (
     <Card>

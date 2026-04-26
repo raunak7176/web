@@ -7,7 +7,7 @@ import { JobResult } from '@/lib/types'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Download } from 'lucide-react'
 
 import { ResultHeader } from '@/components/result-detail/header'
 import { QuickResultCheck } from '@/components/result-detail/check-result'
@@ -63,6 +63,8 @@ export default function ResultDetailPage() {
       </div>
     )
   }
+  
+  const mainLink = result.links?.find(l => l.title.toLowerCase().includes('result') || l.title.toLowerCase().includes('merit'))?.url || result.links?.[0]?.url || '#';
 
   return (
     <main className="bg-slate-50 min-h-screen">
@@ -72,11 +74,11 @@ export default function ResultDetailPage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
             <ResultHeader result={result} />
-            <QuickResultCheck />
+            {result.requiredDetails && Object.keys(result.requiredDetails).length > 0 && <QuickResultCheck result={result} />}
             <DownloadSection result={result} />
             <CutoffTable result={result} />
             <NextSteps result={result} />
-            <ImportantLinks />
+            {result.links && result.links.length > 0 && <ImportantLinks result={result} />}
           </div>
 
           {/* Sidebar */}
@@ -89,8 +91,8 @@ export default function ResultDetailPage() {
       </div>
       <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/80 backdrop-blur-sm border-t">
         <Button className="w-full h-12 text-base" asChild>
-          <a href={result.detailsUrl} target="_blank" rel="noopener noreferrer">
-            Download Result PDF
+          <a href={mainLink} target="_blank" rel="noopener noreferrer">
+            <Download className="mr-2 h-4 w-4" /> Download Result PDF
           </a>
         </Button>
       </div>

@@ -20,19 +20,15 @@ export function ResultOverview({ result }: ResultOverviewProps) {
       <CardContent className="space-y-4 text-sm">
         <div className="flex justify-between items-start">
           <span className="text-slate-500 flex items-center gap-2"><Building2 className="w-4 h-4"/>Authority</span>
-          <span className="font-semibold text-right text-slate-800">{result.conductingAuthority || result.examName}</span>
-        </div>
-        <div className="flex justify-between items-start">
-          <span className="text-slate-500 flex items-center gap-2"><Laptop className="w-4 h-4"/>Exam Mode</span>
-          <span className="font-semibold text-right text-slate-800">{result.examMode || 'Online'}</span>
+          <span className="font-semibold text-right text-slate-800">{result.organization || result.examName}</span>
         </div>
          <div className="flex justify-between items-start">
           <span className="text-slate-500 flex items-center gap-2"><Users className="w-4 h-4"/>Appeared</span>
-          <span className="font-semibold text-right text-slate-800">{result.totalCandidatesAppeared?.toLocaleString('en-IN') || 'N/A'}</span>
+          <span className="font-semibold text-right text-slate-800">{result.summary?.totalAppeared?.toLocaleString('en-IN') || 'N/A'}</span>
         </div>
         <div className="flex justify-between items-start">
-          <span className="text-slate-500 flex items-center gap-2"><CheckSquare className="w-4 h-4"/>Selected</span>
-          <span className="font-semibold text-right text-slate-800">{result.totalCandidatesSelected?.toLocaleString('en-IN') || 'N/A'}</span>
+          <span className="text-slate-500 flex items-center gap-2"><CheckSquare className="w-4 h-4"/>Passed</span>
+          <span className="font-semibold text-right text-slate-800">{result.summary?.totalPassed?.toLocaleString('en-IN') || 'N/A'}</span>
         </div>
       </CardContent>
     </Card>

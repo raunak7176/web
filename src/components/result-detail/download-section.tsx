@@ -11,24 +11,35 @@ interface DownloadSectionProps {
 }
 
 export function DownloadSection({ result }: DownloadSectionProps) {
+  const meritListLink = result.links?.find(l => l.title.toLowerCase().includes('merit') || l.title.toLowerCase().includes('result'))?.url;
+  const scorecardLink = result.links?.find(l => l.title.toLowerCase().includes('scorecard'))?.url;
+
+  if (!meritListLink && !scorecardLink) {
+    return null;
+  }
+
   return (
     <Card className="bg-primary/5 border-primary/20">
       <CardHeader>
         <CardTitle>Download Result PDF</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
-        <Button size="lg" className="h-auto py-4 text-base" asChild disabled={!result.detailsUrl}>
-          <Link href={result.detailsUrl || '#'} target="_blank">
-            <FileCheck2 className="mr-2 h-5 w-5" />
-            Download Merit List
-          </Link>
-        </Button>
-        <Button size="lg" className="h-auto py-4 text-base" variant="secondary" asChild>
-           <Link href={'#'} target="_blank">
-            <Download className="mr-2 h-5 w-5" />
-            Download Scorecard
-          </Link>
-        </Button>
+        {meritListLink && (
+          <Button size="lg" className="h-auto py-4 text-base" asChild>
+            <Link href={meritListLink} target="_blank">
+              <FileCheck2 className="mr-2 h-5 w-5" />
+              Download Merit List
+            </Link>
+          </Button>
+        )}
+        {scorecardLink && (
+          <Button size="lg" className="h-auto py-4 text-base" variant="secondary" asChild>
+            <Link href={scorecardLink} target="_blank">
+              <Download className="mr-2 h-5 w-5" />
+              Download Scorecard
+            </Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

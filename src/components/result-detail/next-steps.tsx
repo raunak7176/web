@@ -9,13 +9,16 @@ interface NextStepsProps {
 }
 
 const defaultSteps = [
-    { title: "Physical Test", description: "Selected candidates will be called for Physical Efficiency Test (PET) and Physical Standard Test (PST)." },
-    { title: "Document Verification", description: "Candidates who clear the physical tests will undergo document verification." },
+    { title: "Document Verification", description: "Candidates who clear the exam will undergo document verification." },
     { title: "Medical Examination", description: "Final step is the Detailed Medical Examination (DME) to ensure fitness." },
 ];
 
 export function NextSteps({ result }: NextStepsProps) {
-    const steps = result.nextSteps && result.nextSteps.length > 0 ? result.nextSteps : defaultSteps;
+    const steps = result.steps && result.steps.length > 0 ? result.steps : defaultSteps;
+
+    if (!result.steps || result.steps.length === 0) {
+        return null;
+    }
 
     return (
         <Card>

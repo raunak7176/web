@@ -76,17 +76,49 @@ export interface JobPosting {
 
 
 export interface JobResult extends BaseEntity {
-  examName: string
-  resultDate: any
-  detailsUrl: string
-  examDate?: any
-  conductingAuthority?: string
-  examMode?: string
-  totalCandidatesAppeared?: number
-  totalCandidatesSelected?: number
-  cutOff?: { category: string; marks: number }[]
-  nextSteps?: { title: string; description: string }[]
+  // from BaseEntity: id, title, postedDate, category
+  slug?: string;
+  organization?: string;
+  examName: string;
+  state?: string;
+  resultType?: string; // e.g. "Merit List", "Scorecard"
+
+  summary?: {
+    totalAppeared?: number;
+    totalPassed?: number;
+    status?: string; // "Announced", "Upcoming"
+    examDate?: any;
+    resultDate?: any;
+  };
+
+  importantDates?: {
+    title: string;
+    date: any;
+  }[];
+
+  resultDetails?: any;
+
+  cutoff?: {
+    category: string;
+    marks: number;
+  }[];
+
+  steps?: {
+    title: string;
+    description: string;
+  }[];
+
+  links?: {
+    title: string;
+    url: string;
+  }[];
+
+  requiredDetails?: {
+    rollNumber?: boolean;
+    dob?: boolean;
+  };
 }
+
 
 export interface AdmitCard extends BaseEntity {
   examName: string
