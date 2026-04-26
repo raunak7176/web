@@ -8,7 +8,6 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { LanguageSelector } from './language-selector';
 import { ThemeToggle } from './theme-toggle';
 import {
   DropdownMenu,
@@ -33,12 +32,7 @@ const navLinks = [
   { label: 'Contact', href: '/contact' },
 ];
 
-const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-    <circle cx="12" cy="12" r="11" stroke="currentColor" strokeWidth="2"/>
-    <path d="M8 12.5L10.5 15L16 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+
 
 // Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
@@ -111,7 +105,9 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <TrueJobsLogo className="h-8 w-8" />
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border bg-white shadow-sm transition-all duration-300 hover:scale-110 hover:shadow-md">
+            <Image src="/logo.jpeg" alt="True Jobs India Logo" fill sizes="40px" className="object-cover" priority />
+          </div>
           <span className="text-xl sm:text-2xl font-bold tracking-tight">
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
@@ -205,7 +201,6 @@ export function Navbar() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <LanguageSelector />
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild className="lg:hidden">
               <Button variant="ghost" size="icon" className="hover:bg-white/10">
@@ -221,7 +216,9 @@ export function Navbar() {
                     className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
                   >
-                    <TrueJobsLogo className="h-7 w-7 text-primary" />
+                    <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border bg-white shadow-sm transition-all duration-300 hover:scale-110 hover:shadow-md">
+                      <Image src="/logo.jpeg" alt="True Jobs India Logo" fill sizes="32px" className="object-cover" priority />
+                    </div>
                     <span className="text-lg sm:text-xl font-bold">
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
