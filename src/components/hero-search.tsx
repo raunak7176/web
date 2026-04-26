@@ -57,7 +57,7 @@ type SearchableCollection =
   | "jobs"
   | "results"
   | "admit_cards"
-  | "answer_keys"
+  | "answer-keys"
   | "syllabus"
   | "scholarships"
 
@@ -66,7 +66,7 @@ const filters: { label: string; value: SearchableCollection | "All" }[] = [
   { label: "Jobs", value: "jobs" },
   { label: "Results", value: "results" },
   { label: "Admit Cards", value: "admit_cards" },
-  { label: "Answer Keys", value: "answer_keys" },
+  { label: "Answer Keys", value: "answer-keys" },
 ]
 
 const collectionDetails: Record<
@@ -96,7 +96,7 @@ const collectionDetails: Record<
     urlPrefix: "/admit-cards",
     category: "Admit Card",
   },
-  answer_keys: {
+  "answer-keys": {
     icon: KeySquare,
     dateField: "releaseDate",
     urlPrefix: "/answer-keys",
