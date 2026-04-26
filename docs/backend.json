@@ -226,52 +226,91 @@
       "type": "object",
       "description": "Represents information about admit cards for upcoming examinations.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AdmitCard entity."
+        "id": { "type": "string", "description": "Unique identifier for the AdmitCard entity." },
+        "title": { "type": "string", "description": "The title of the admit card announcement." },
+        "slug": { "type": "string", "description": "URL-friendly slug for the admit card." },
+        "organization": { "type": "string", "description": "Conducting body of the exam." },
+        "examName": { "type": "string", "description": "Name of the examination." },
+        "category": { "type": "string", "description": "Category of the admit card." },
+        "state": { "type": "string", "description": "State for which the exam is conducted." },
+        "type": { "type": "string", "description": "Type of exam." },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "examDate": { "type": "string", "format": "date-time" },
+            "admitReleaseDate": { "type": "string", "format": "date-time" },
+            "cityDate": { "type": "string", "format": "date-time" },
+            "mode": { "type": "string" },
+            "status": { "type": "string" }
+          }
         },
-        "title": {
-          "type": "string",
-          "description": "The title of the admit card announcement (e.g., 'UPSC Civil Services Prelims Admit Card')."
+        "importantDates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "date": { "type": "string", "format": "date-time" }
+            },
+            "required": ["title", "date"]
+          }
         },
-        "examName": {
-          "type": "string",
-          "description": "The name of the examination for which the admit card is issued."
+        "examDetails": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string" },
+            "duration": { "type": "string" },
+            "totalMarks": { "type": "number" },
+            "negativeMarking": { "type": "string" },
+            "subjects": { "type": "array", "items": { "type": "string" } }
+          }
         },
-        "category": {
-          "type": "string",
-          "description": "The category of the admit card (e.g., 'Government Exam', 'Entrance Exam')."
+        "requiredDetails": {
+          "type": "object",
+          "properties": {
+            "registrationNumber": { "type": "boolean" },
+            "rollNumber": { "type": "boolean" },
+            "dob": { "type": "boolean" },
+            "password": { "type": "boolean" }
+          }
         },
-        "releaseDate": {
-          "type": "string",
-          "description": "The date from which the admit card is available for download.",
-          "format": "date-time"
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            },
+            "required": ["title", "description"]
+          }
         },
-        "downloadUrl": {
-          "type": "string",
-          "description": "A URL linking to the official admit card download page.",
-          "format": "uri"
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "url": { "type": "string", "format": "uri" }
+            },
+            "required": ["title", "url"]
+          }
         },
-        "examDate": {
-          "type": "string",
-          "description": "The scheduled date of the examination, if available.",
-          "format": "date-time"
+        "instructions": { "type": "string" },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "metaTitle": { "type": "string" },
+            "metaDescription": { "type": "string" },
+            "keywords": { "type": "array", "items": { "type": "string" } }
+          }
         },
-        "postedDate": {
-          "type": "string",
-          "description": "The date and time when the admit card announcement was added to the portal.",
-          "format": "date-time"
-        }
+        "status": { "type": "string" },
+        "priority": { "type": "number" },
+        "postedDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "title",
-        "examName",
-        "category",
-        "releaseDate",
-        "downloadUrl",
-        "postedDate"
-      ]
+      "required": ["id", "title", "examName", "category", "postedDate"]
     },
     "AnswerKey": {
       "$schema": "http://json-schema.org/draft-07/schema#",

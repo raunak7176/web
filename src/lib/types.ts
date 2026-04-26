@@ -121,10 +121,62 @@ export interface JobResult extends BaseEntity {
 
 
 export interface AdmitCard extends BaseEntity {
-  examName: string
-  releaseDate: any
-  downloadUrl: string
-  examDate?: any
+  // id, title, postedDate, category from BaseEntity
+  slug?: string;
+  organization?: string;
+  examName: string;
+  state?: string;
+  type?: string;
+
+  summary?: {
+    examDate?: any;
+    admitReleaseDate?: any;
+    cityDate?: any;
+    mode?: string; // 'Online' | 'Offline'
+    status?: string; // 'Available', 'Coming Soon'
+  };
+
+  importantDates?: {
+    title: string;
+    date: any;
+  }[];
+
+  examDetails?: {
+    mode?: string;
+    duration?: string;
+    totalMarks?: number;
+    negativeMarking?: string;
+    subjects?: string[];
+  };
+
+  requiredDetails?: {
+    registrationNumber?: boolean;
+    rollNumber?: boolean;
+    dob?: boolean;
+    password?: boolean;
+  };
+
+  steps?: {
+    title: string;
+    description: string;
+  }[];
+
+  links?: {
+    title: string;
+    url: string;
+  }[];
+
+  instructions?: string;
+
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string[];
+  };
+
+  status?: 'published' | 'draft';
+  priority?: number;
+  createdAt?: any;
 }
 
 export interface AnswerKey extends BaseEntity {
