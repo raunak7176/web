@@ -318,52 +318,107 @@
       "type": "object",
       "description": "Represents official answer keys released for various examinations.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the AnswerKey entity."
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "organization": { "type": "string" },
+        "examName": { "type": "string" },
+        "category": { "type": "string" },
+        "state": { "type": "string" },
+        "type": { "type": "string" },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "examDate": { "type": "string", "format": "date-time" },
+            "answerKeyDate": { "type": "string", "format": "date-time" },
+            "mode": { "type": "string" },
+            "totalQuestions": { "type": "number" },
+            "status": { "type": "string" }
+          }
         },
-        "title": {
-          "type": "string",
-          "description": "The title of the answer key (e.g., 'JEE Main Session 1 Answer Key')."
+        "importantDates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "date": { "type": "string", "format": "date-time" }
+            },
+            "required": ["title", "date"]
+          }
         },
-        "examName": {
-          "type": "string",
-          "description": "The name of the examination for which the answer key is provided."
+        "objection": {
+          "type": "object",
+          "properties": {
+            "startDate": { "type": "string", "format": "date-time" },
+            "lastDate": { "type": "string", "format": "date-time" },
+            "fee": { "type": ["string", "number"] },
+            "mode": { "type": "string" },
+            "process": { "type": "string" }
+          }
         },
-        "category": {
-          "type": "string",
-          "description": "The category of the answer key (e.g., 'Government Exam', 'Entrance Exam')."
+        "answerDetails": {
+          "type": "object",
+          "properties": {
+            "shift": { "type": "string" },
+            "paperCode": { "type": "string" },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "questionNo": { "type": "number" },
+                  "correctAnswer": { "type": "string" }
+                },
+                "required": ["questionNo", "correctAnswer"]
+              }
+            }
+          }
         },
-        "releaseDate": {
-          "type": "string",
-          "description": "The date when the answer key was officially released.",
-          "format": "date-time"
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            },
+            "required": ["title", "description"]
+          }
         },
-        "downloadUrl": {
-          "type": "string",
-          "description": "A URL linking to the official answer key download page or PDF.",
-          "format": "uri"
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "url": { "type": "string", "format": "uri" }
+            },
+            "required": ["title", "url"]
+          }
         },
-        "examDate": {
-          "type": "string",
-          "description": "The date of the examination to which the answer key pertains, if available.",
-          "format": "date-time"
+        "requiredDetails": {
+          "type": "object",
+          "properties": {
+            "registrationNumber": { "type": "boolean" },
+            "rollNumber": { "type": "boolean" },
+            "dob": { "type": "boolean" }
+          }
         },
-        "postedDate": {
-          "type": "string",
-          "description": "The date and time when the answer key was added to the portal.",
-          "format": "date-time"
-        }
+        "seo": {
+          "type": "object",
+          "properties": {
+            "metaTitle": { "type": "string" },
+            "metaDescription": { "type": "string" },
+            "keywords": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "status": { "type": "string" },
+        "priority": { "type": "number" },
+        "postedDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "title",
-        "examName",
-        "category",
-        "releaseDate",
-        "downloadUrl",
-        "postedDate"
-      ]
+      "required": ["id", "title", "examName", "category", "postedDate"]
     },
     "Syllabus": {
       "$schema": "http://json-schema.org/draft-07/schema#",

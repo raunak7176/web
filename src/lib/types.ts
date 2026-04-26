@@ -180,12 +180,69 @@ export interface AdmitCard extends BaseEntity {
 }
 
 export interface AnswerKey extends BaseEntity {
-  examName: string
-  description: string
-  releaseDate: any
-  downloadUrl: string
-  examDate?: any
+  slug?: string;
+  organization?: string;
+  examName: string;
+  state?: string;
+  type?: string;
+
+  summary?: {
+    examDate?: any;
+    answerKeyDate?: any;
+    mode?: string;
+    totalQuestions?: number;
+    status?: string;
+  };
+
+  importantDates?: {
+    title: string;
+    date: any;
+  }[];
+
+  objection?: {
+    startDate?: any;
+    lastDate?: any;
+    fee?: string | number;
+    mode?: string;
+    process?: string;
+  };
+
+  answerDetails?: {
+    shift?: string;
+    paperCode?: string;
+    data?: {
+      questionNo: number;
+      correctAnswer: string;
+    }[];
+  };
+
+  steps?: {
+    title: string;
+    description: string;
+  }[];
+
+  links?: {
+    title: string;
+    url: string;
+  }[];
+
+  requiredDetails?: {
+    registrationNumber?: boolean;
+    rollNumber?: boolean;
+    dob?: boolean;
+  };
+
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    keywords?: string[];
+  };
+
+  status?: 'published' | 'draft';
+  priority?: number;
+  createdAt?: any;
 }
+
 
 export interface Syllabus extends BaseEntity {
   examName: string
