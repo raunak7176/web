@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEntityBySlug } from "@/lib/db";
-import { Key, Calendar, AlertTriangle, Download, FileText, CheckCircle, HelpCircle, ArrowLeft } from "lucide-react";
+import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, Key, AlertTriangle } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -18,9 +19,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const title = `${data.metaTitle || data.title} | Download Answer Key 2026`;
+  const description = data.metaDesc || `Download ${data.title}, check correct answers, objection process, and direct link on True Jobs India.`;
+
   return {
-    title: `${data.metaTitle || data.title} | True Jobs India`,
-    description: data.metaDesc || data.shortDesc || `Check official answer key for ${data.title}. Raise objections if any before the deadline.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      url: `https://truejobsindia.in/answer-keys/${slug}`
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description
+    },
+    other: {
+      keywords: "answer key, solution, exam answers, objection"
+    }
   };
 }
 
@@ -32,108 +50,300 @@ export default async function AnswerKeyDetailPage({ params }: Props) {
     notFound();
   }
 
+  const downloadLink = data.links?.find((l: any) => l.title.toLowerCase().includes('download') || l.title.toLowerCase().includes('key'))?.url || data.links?.[0]?.url || '#';
+
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return 'Notified Soon';
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return dateStr;
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50/50 py-8 md:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-10">
+    <main className="bg-slate-50 min-h-screen py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+      
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Exam",
+            "name": data?.title,
+            "organizer": {
+              "@type": "Organization",
+              "name": data?.organization || data?.authority || 'True Jobs India'
+            },
+            "datePublished": data?.releaseDate || new Date().toISOString(),
+            "url": `https://truejobsindia.in/answer-keys/${slug}`
+          })
+        }}
+      />
+
+      <div className="max-w-6xl mx-auto px-4 pb-24 lg:pb-0 space-y-6">
         
-        {/* Back Button */}
-        <Link 
-          href="/answer-keys" 
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors group mb-2"
+        {/* Back Navigation */}
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-4 -ml-4 text-muted-foreground hover:text-primary"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Back to All Answer Keys
-        </Link>
+          <Link href="/answer-keys">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to All Answer Keys
+          </Link>
+        </Button>
 
-        {/* HERO SECTION */}
-        <div className="text-center space-y-4 border-b-4 border-emerald-500 pb-10 bg-emerald-50/30 rounded-t-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-          <div className="flex justify-center mb-2">
-            <div className="bg-emerald-600 p-3.5 rounded-full shadow-lg transition-transform hover:scale-110 duration-300">
-              <Key className="text-white w-8 h-8" />
-            </div>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 uppercase leading-tight tracking-tight">
-            {data.title}
-          </h1>
-          <div className="flex flex-wrap justify-center gap-3 items-center">
-            {data.keyType && (
-              <span className="bg-emerald-700 text-white px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm italic">
-                {data.keyType} Key
-              </span>
-            )}
-            {data.authority && (
-              <span className="bg-white border border-emerald-200 text-emerald-700 px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm">
-                {data.authority}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* OBJECTION DEADLINE ALERT */}
-        <div className="bg-red-50 border border-red-200 p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-sm hover:shadow-md transition-all">
-          <div className="flex items-center gap-4 z-10">
-            <div className="bg-red-500 p-3 rounded-2xl animate-pulse">
-              <AlertTriangle className="text-white w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-red-600 font-black uppercase text-xs tracking-widest mb-1">Objection Last Date</h3>
-              <p className="text-2xl font-black text-red-900 leading-none">{data.objectionEnd || "Check Official Site"}</p>
-            </div>
-          </div>
-          <div className="text-right z-10 flex flex-col items-center md:items-end">
-            <p className="text-[10px] font-bold text-red-400 uppercase mb-1 tracking-wider">Objection Fee</p>
-            <span className="bg-red-600 text-white px-4 py-1.5 rounded-full font-black text-sm italic shadow-sm">
-              ₹ {data.objectionFee || "0"}/-
+        {/* Dynamic Badges */}
+        <div className="flex flex-wrap gap-2 mb-4">
+          {data?.keyType?.toLowerCase().includes('final') ? (
+            <span className="bg-green-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm uppercase tracking-wide">
+              FINAL ANSWER KEY
             </span>
-          </div>
-          <div className="absolute right-0 top-0 opacity-5 rotate-12 scale-150 pointer-events-none text-red-600">
-            <AlertTriangle size={120} />
-          </div>
+          ) : (
+            <span className="bg-orange-500 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm uppercase tracking-wide animate-pulse">
+              PROVISIONAL ANSWER KEY
+            </span>
+          )}
+          {data?.status === 'Released' && (
+            <span className="bg-emerald-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm uppercase tracking-wide">
+              RELEASED
+            </span>
+          )}
         </div>
 
-        {/* EXAM & KEY INFO GRID */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { label: "Exam Date", val: data.examDate || "N/A", icon: <Calendar size={16}/>, color: "text-blue-600" },
-            { label: "Release Date", val: data.releaseDate || "N/A", icon: <FileText size={16}/>, color: "text-emerald-600" },
-            { label: "Exam Shift", val: data.shift || "All", icon: <CheckCircle size={16}/>, color: "text-purple-600" },
-            { label: "Paper Code", val: data.paperCode || "N/A", icon: <Key size={16}/>, color: "text-orange-600" },
-          ].map((item, i) => (
-            <div key={i} className="bg-white border border-slate-100 p-5 rounded-2xl text-center shadow-sm hover:shadow-md transition-all">
-              <div className={`flex justify-center mb-2 ${item.color}`}>{item.icon}</div>
-              <p className="text-[10px] font-black uppercase text-slate-400 mb-1 tracking-wider">{item.label}</p>
-              <p className={`text-sm font-extrabold ${item.color}`}>{item.val}</p>
-            </div>
-          ))}
-        </div>
+        {/* H1 Answer Key Title */}
+        <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase leading-tight tracking-tight border-b-2 border-slate-200 pb-4 mb-6">
+          {data.title}
+        </h1>
 
-        {/* OBJECTION PROCESS SECTION */}
-        <div className="bg-slate-50 p-6 md:p-8 rounded-[2rem] border border-slate-100 hover:shadow-sm transition-all">
-          <h2 className="text-lg font-extrabold text-slate-800 uppercase flex items-center gap-3 mb-4 tracking-tight">
-            <HelpCircle className="text-orange-500 w-6 h-6" /> How to challenge the Key?
+        {/* 🔝 TOP SECTION — ANSWER KEY SUMMARY */}
+        <div className="bg-white rounded-xl shadow-sm border p-5">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <Key className="w-5 h-5 text-emerald-600" />
+            Answer Key Highlights
           </h2>
-          <p className="text-slate-600 text-sm font-medium leading-relaxed italic">
-            {data.howToObject || "Follow the official link provided below to raise objections against the provisional answer key."}
-          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <tbody>
+                {[
+                  { label: "Answer Key Title", value: data?.title },
+                  { label: "Organization / Authority", value: data?.organization || data?.authority },
+                  { label: "Exam Name", value: data?.examName || data?.title },
+                  { label: "Category", value: data?.category },
+                  { label: "State", value: data?.state || data?.location },
+                  { label: "Exam Date", value: formatDate(data?.examDate) },
+                  { label: "Answer Key Release Date", value: formatDate(data?.releaseDate) },
+                  { label: "Mode of Exam", value: data?.examMode || 'Online (CBT)' },
+                  { label: "Answer Key Type", value: data?.keyType || 'Provisional' },
+                  { label: "Status", value: data?.status || 'Released' }
+                ].map((row, idx) => (
+                  <tr key={idx} className="border-b border-slate-100 last:border-none">
+                    <td className="py-3.5 font-medium text-slate-500 w-1/3">{row.label}</td>
+                    <td className="py-3.5 font-bold text-slate-800">
+                      {row.value || 'N/A'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {/* QA PREVIEW TABLE (IF EXISTS) */}
-        {data.qaTable && data.qaTable.length > 0 && (
-          <div className="space-y-4">
-            <h2 className="text-xs font-black uppercase tracking-[0.15em] text-slate-400 text-center">Short QA Preview</h2>
-            <div className="max-w-md mx-auto border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+        {/* RESPONSIVE PC GRID FOR DATES & ANSWER KEY DETAILS */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          
+          {/* 📅 SECTION 1 — IMPORTANT DATES */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-emerald-600" />
+              Important Dates
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
               <table className="w-full text-sm border-collapse">
-                <thead className="bg-emerald-600 text-white">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
                   <tr>
-                    <th className="py-3 px-5 text-left font-bold">Q. No</th>
-                    <th className="py-3 px-5 text-right font-bold">Correct Option</th>
+                    <th className="py-3 px-4 text-left font-bold">Event</th>
+                    <th className="py-3 px-4 text-left font-bold">Date</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {data.qaTable.map((row: any, i: number) => (
-                    <tr key={i} className="border-b border-slate-100 last:border-none odd:bg-emerald-50/20 hover:bg-emerald-50/50 transition-colors">
-                      <td className="py-3 px-5 font-bold text-slate-600">Question {row.qNo}</td>
-                      <td className="py-3 px-5 text-right font-black text-emerald-700">{row.ans}</td>
+                  {[
+                    { title: "Exam Date", date: data?.examDate },
+                    { title: "Answer Key Release", date: data?.releaseDate },
+                    { title: "Objection Start", date: data?.objectionStart },
+                    { title: "Objection Last Date", date: data?.objectionEnd }
+                  ].filter(item => item.date || item.title.includes('Release')).map((item, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 text-slate-700 font-medium">{item.title}</td>
+                      <td className="py-3 px-4 font-bold text-slate-800">
+                        {formatDate(item.date)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 📊 SECTION 2 — ANSWER KEY DETAILS */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-emerald-600" />
+              Answer Key Details
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/3">Field</th>
+                    <th className="py-3 px-4 text-left font-bold">Information</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { field: "Shift", info: data?.shift || "All Shifts" },
+                    { field: "Paper Code", info: data?.paperCode || "N/A" },
+                    { field: "Total Questions", info: data?.totalQuestions || "N/A" },
+                    { field: "Exam Mode", info: data?.examMode || "Online (CBT)" }
+                  ].map((row, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-medium text-slate-600">{row.field}</td>
+                      <td className="py-3 px-4 text-slate-800 font-bold">{row.info}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        {/* RESPONSIVE PC GRID FOR OBJECTION & REQUIRED DETAILS */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+
+          {/* ⚖️ SECTION 3 — OBJECTION DETAILS */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 text-red-600">
+              <AlertTriangle className="w-5 h-5" />
+              Objection Process
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100 mb-4">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/2">Detail</th>
+                    <th className="py-3 px-4 text-left font-bold">Information</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { detail: "Objection Start Date", info: formatDate(data?.objectionStart) },
+                    { detail: "Objection Last Date", info: formatDate(data?.objectionEnd) },
+                    { detail: "Fee (₹)", info: data?.objectionFee ? `₹ ${data.objectionFee}` : 'N/A' },
+                    { detail: "Objection Mode", info: data?.objectionMode || "Online via portal" }
+                  ].map((row, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-medium text-slate-600">{row.detail}</td>
+                      <td className="py-3 px-4 text-slate-800 font-bold">{row.info}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="text-slate-700 bg-red-50 border border-red-100 p-3 rounded-lg text-xs font-medium leading-relaxed">
+              👉 <strong>How to raise objection:</strong> Visit the official useful links tab, authenticate with your access credentials, identify discrepancy questions, upload reference material, and clear mandatory transaction assessments.
+            </div>
+          </div>
+
+          {/* 🔐 SECTION 4 — REQUIRED DETAILS */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <FileCheck className="w-5 h-5 text-emerald-600" />
+              Required Login Details
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/2">Field</th>
+                    <th className="py-3 px-4 text-center font-bold">Required</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { field: "Registration Number", req: "Yes" },
+                    { field: "Roll Number", req: "Optional" },
+                    { field: "Date of Birth (DOB)", req: "Yes" }
+                  ].map((row, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-medium text-slate-600">{row.field}</td>
+                      <td className="py-3 px-4 text-center text-slate-800 font-bold">{row.req}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        {/* 🪜 SECTION 5 — HOW TO DOWNLOAD ANSWER KEY */}
+        <div className="bg-white rounded-xl shadow-sm border p-5">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-emerald-600" />
+            How to Download Answer Key
+          </h2>
+          <ol className="space-y-3 list-decimal list-inside text-slate-700 font-medium">
+            {data?.downloadSteps && data.downloadSteps.length > 0 ? (
+              data.downloadSteps.map((step: any, idx: number) => {
+                const text = typeof step === 'string' ? step : (step?.step || step?.desc || '');
+                return text ? (
+                  <li key={idx} className="pl-2 leading-relaxed">
+                    {text}
+                  </li>
+                ) : null;
+              })
+            ) : (
+              <>
+                <li className="pl-2 leading-relaxed">Access primary direct answer key paths located below.</li>
+                <li className="pl-2 leading-relaxed">Authorize system records applying specific candidate configurations.</li>
+                <li className="pl-2 leading-relaxed">Download target solution files carefully.</li>
+              </>
+            )}
+          </ol>
+        </div>
+
+        {/* 🔗 SECTION 6 — IMPORTANT LINKS */}
+        {data?.links && data.links.length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <Link2 className="w-5 h-5 text-emerald-600" />
+              Important Useful Links
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold">Link Name</th>
+                    <th className="py-3 px-4 text-center font-bold w-1/3">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.links.map((link: any, idx: number) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-bold text-slate-700">{link.title}</td>
+                      <td className="py-3 px-4 text-center">
+                        <Button 
+                          asChild 
+                          size="sm" 
+                          className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg shadow-sm transition-colors px-5"
+                        >
+                          <a href={link.url} target="_blank" rel="noopener noreferrer">
+                            Download Now
+                          </a>
+                        </Button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -142,58 +352,19 @@ export default async function AnswerKeyDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* HOW TO DOWNLOAD */}
-        {data.steps && data.steps.length > 0 && (
-          <div className="space-y-6">
-            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-2">Steps to Download Answer Key</h2>
-            <div className="space-y-4">
-              {data.steps.map((step: any, i: number) => (
-                <div key={i} className="flex gap-4 items-start group bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200">
-                  <span className="bg-emerald-100 text-emerald-600 w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shrink-0 shadow-inner">
-                    {i + 1}
-                  </span>
-                  <p className="text-slate-600 font-bold text-sm leading-relaxed pt-1.5">{step.step}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* IMPORTANT LINKS SECTION */}
-        {data.links && data.links.length > 0 && (
-          <div className="space-y-4 pt-4">
-            <h2 className="text-center font-black uppercase tracking-[0.2em] text-slate-400 text-[10px]">Official Download Links</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {data.links.map((link: any, i: number) => (
-                <a 
-                  key={i} 
-                  href={link.url} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex justify-between items-center p-5 bg-white border-2 border-emerald-100 text-emerald-700 rounded-2xl hover:bg-emerald-600 hover:text-white hover:border-emerald-600 shadow-sm hover:shadow-md transition-all duration-200 group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="bg-emerald-50 p-2 rounded-xl group-hover:bg-emerald-500/30 transition-colors">
-                      <Download className="w-5 h-5 text-emerald-600 group-hover:text-white"/>
-                    </div>
-                    <span className="font-bold uppercase text-xs tracking-widest group-hover:text-white transition-colors">
-                      {link.title}
-                    </span>
-                  </div>
-                  <span className="bg-emerald-100 text-emerald-600 px-3 py-1.5 rounded-xl font-black text-[10px] group-hover:bg-white group-hover:text-emerald-600 shadow-inner transition-colors">
-                    PDF
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* FOOTER */}
-        <div className="bg-slate-100 p-6 rounded-3xl text-center text-xs text-slate-500 font-bold uppercase tracking-widest border border-slate-200/50">
-          Copyright © True Jobs India - Answer Key Portal
+        <div className="mt-12 text-center text-xs text-muted-foreground pb-12">
+          <p>Disclaimer: Materials hosted by official evaluation agencies. Resolve doubts appropriately.</p>
         </div>
 
+      </div>
+
+      {/* Mobile Sticky CTA */}
+      <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/90 backdrop-blur-sm border-t">
+        <Button asChild size="lg" className="w-full h-14 text-lg bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg transition-all">
+          <a href={downloadLink} target="_blank" rel="noopener noreferrer">
+            Download Answer Key
+          </a>
+        </Button>
       </div>
     </main>
   );

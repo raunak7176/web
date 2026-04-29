@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEntityBySlug } from "@/lib/db";
-import { Trophy, Calendar, CheckCircle, ExternalLink, School, Building, ClipboardList, ArrowLeft } from "lucide-react";
+import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -18,9 +19,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const title = `${result.metaTitle || result.title} | True Jobs India`;
+  const description = result.metaDesc || result.shortDesc || `Check ${result.title}, result date, cutoff, merit list and direct result link. Get latest updates on True Jobs India.`;
+
   return {
-    title: `${result.metaTitle || result.title} | True Jobs India`,
-    description: result.metaDesc || result.shortDesc || `Check the ${result.title} exam results, cutoff marks, and steps to download.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      url: `https://truejobsindia.in/results/${slug}`
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description
+    },
+    other: {
+      keywords: "result, scorecard, merit list, cutoff, exam result"
+    }
   };
 }
 
@@ -32,221 +50,355 @@ export default async function ResultDetailPage({ params }: Props) {
     notFound();
   }
 
+  const resultLink = result.links?.find((l: any) => l.title.toLowerCase().includes('result'))?.url || result.links?.[0]?.url || '#';
+
+  const isNewResult = () => {
+    if (!result?.createdAt) return false;
+    const created = typeof result.createdAt === 'string' ? new Date(result.createdAt) : new Date(result.createdAt.seconds * 1000);
+    if (isNaN(created.getTime())) return false;
+    const now = new Date();
+    const diffTime = now.getTime() - created.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 3;
+  };
+
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return 'Notified Soon';
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return dateStr;
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  };
+
   return (
-    <main className="min-h-screen bg-slate-50/50 py-8 md:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-10">
+    <main className="bg-slate-50 min-h-screen py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+      
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "EducationalEvent",
+            "name": result?.title,
+            "organizer": {
+              "@type": "Organization",
+              "name": result?.organization || result?.authority || 'True Jobs India'
+            },
+            "startDate": result?.examDate || new Date().toISOString(),
+            "endDate": result?.resultDate || new Date().toISOString(),
+            "url": `https://truejobsindia.in/results/${slug}`
+          })
+        }}
+      />
+
+      <div className="max-w-4xl mx-auto px-4 pb-24 lg:pb-0 space-y-6">
         
-        {/* Back Button */}
-        <Link 
-          href="/results" 
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors group mb-2"
+        {/* Back Navigation */}
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-4 -ml-4 text-muted-foreground hover:text-primary"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Back to All Results
-        </Link>
+          <Link href="/results">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to All Results
+          </Link>
+        </Button>
 
-        {/* HERO SECTION */}
-        <div className="text-center space-y-4 border-b-4 border-yellow-400 pb-10 bg-gradient-to-b from-green-50 via-yellow-50/30 to-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-          <div className="flex justify-center mb-2">
-            <div className="bg-yellow-400 p-3.5 rounded-full shadow-lg transition-transform hover:scale-110 duration-300">
-              <Trophy className="text-slate-900 w-8 h-8" />
-            </div>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 uppercase leading-tight tracking-tight">
-            {result.title}
-          </h1>
-          <div className="flex flex-wrap justify-center gap-3 items-center">
-            {result.organization && (
-              <span className="bg-blue-600 text-white px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm">
-                {result.organization}
-              </span>
-            )}
-            {result.resultStatus && (
-              <span className="bg-green-100 text-green-700 border border-green-200 px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider">
-                {result.resultStatus}
-              </span>
-            )}
-          </div>
+        {/* Dynamic Badges */}
+        <div className="flex flex-wrap gap-2 mb-4">
+          {isNewResult() && (
+            <span className="bg-green-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm animate-pulse uppercase tracking-wide">
+              NEW
+            </span>
+          )}
+          {result?.resultStatus === 'Declared' && (
+            <span className="bg-emerald-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm uppercase tracking-wide">
+              RESULT DECLARED
+            </span>
+          )}
         </div>
 
-        {/* SUMMARY STATS CARD */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { label: "Appeared", val: result.appearedCandidates || "N/A", color: "text-blue-600" },
-            { label: "Passed", val: result.passedCandidates || "N/A", color: "text-green-600" },
-            { label: "Pass %", val: result.passPercentage || "N/A", color: "text-purple-600" },
-            { label: "Exam Date", val: result.examDate || "N/A", color: "text-orange-600" },
-          ].map((stat, i) => (
-            <div key={i} className="bg-white border border-slate-100 p-5 rounded-2xl text-center shadow-sm hover:shadow-md transition-all">
-              <p className="text-[10px] font-black uppercase text-slate-400 mb-1 tracking-wider">{stat.label}</p>
-              <p className={`text-xl font-extrabold ${stat.color}`}>{stat.val}</p>
-            </div>
-          ))}
-        </div>
+        {/* H1 Result Title */}
+        <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase leading-tight tracking-tight border-b-2 border-slate-200 pb-4 mb-6">
+          {result.title}
+        </h1>
 
-        {/* CONDITIONAL BOARD INFO */}
-        {result.resultSubType === "board_result" && (
-          <div className="bg-slate-900 text-white p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-md transition-all">
-            <div className="flex items-center gap-4">
-              <div className="bg-slate-800 p-3 rounded-2xl border border-slate-700">
-                <School className="text-yellow-400 w-8 h-8" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Class / Stream</p>
-                <h3 className="text-lg md:text-xl font-black uppercase text-slate-100">
-                  {result.boardClass} - {result.boardStream}
-                </h3>
-              </div>
-            </div>
-            <div className="sm:text-right">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Session</p>
-              <h3 className="text-lg md:text-xl font-black text-yellow-400">{result.session || "2024-25"}</h3>
-            </div>
-          </div>
-        )}
-
-        {/* CONDITIONAL JOB INFO */}
-        {result.resultSubType === "job_result" && (
-          <div className="bg-blue-950 text-white p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:shadow-md transition-all">
-            <div className="flex items-center gap-4">
-              <div className="bg-blue-900 p-3 rounded-2xl border border-blue-800">
-                <Building className="text-orange-400 w-8 h-8" />
-              </div>
-              <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Category / Authority</p>
-                <h3 className="text-lg md:text-xl font-black uppercase text-slate-100">
-                  {result.category} {result.authority && `- ${result.authority}`}
-                </h3>
-              </div>
-            </div>
-            {result.postCount && (
-              <div className="sm:text-right">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Posts</p>
-                <h3 className="text-lg md:text-xl font-black text-orange-400">{result.postCount}</h3>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* CUT-OFF & DATES GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          {/* Cut-off Marks */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 px-2">
-              <ClipboardList className="text-emerald-600 w-5 h-5" />
-              <h2 className="text-xs font-black uppercase tracking-wider text-slate-600">Cut-Off Marks</h2>
-            </div>
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all">
-              <table className="w-full text-sm border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-100">
-                  <tr>
-                    <th className="py-3.5 px-5 text-left font-bold text-slate-600">Category</th>
-                    <th className="py-3.5 px-5 text-right font-bold text-slate-600">Marks</th>
+        {/* 🔝 TOP SECTION — RESULT SUMMARY */}
+        <div className="bg-white rounded-xl shadow-sm border p-5">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-orange-500" />
+            Result Highlights
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse">
+              <tbody>
+                {[
+                  { label: "Result Title", value: result?.title },
+                  { label: "Organization / Board", value: result?.organization || result?.authority },
+                  { label: "Exam Name", value: result?.examName || result?.title },
+                  { label: "Category", value: result?.category },
+                  { label: "State", value: result?.state || result?.location },
+                  { label: "Result Status", value: result?.resultStatus || 'Declared' },
+                  { label: "Exam Date", value: formatDate(result?.examDate) },
+                  { label: "Result Date", value: formatDate(result?.resultDate) },
+                  { label: "Total Appeared", value: result?.appearedCandidates },
+                  { label: "Total Passed", value: result?.passedCandidates }
+                ].map((row, idx) => (
+                  <tr key={idx} className="border-b border-slate-100 last:border-none">
+                    <td className="py-3.5 font-medium text-slate-500 w-1/3">{row.label}</td>
+                    <td className="py-3.5 font-bold text-slate-800">
+                      {row.value || 'N/A'}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {result.cutoffTable && result.cutoffTable.length > 0 ? (
-                    result.cutoffTable.map((c: any, i: number) => (
-                      <tr key={i} className="border-b border-slate-100 last:border-none odd:bg-slate-50/20 hover:bg-yellow-50/30 transition-colors">
-                        <td className="py-3.5 px-5 font-bold text-slate-700 uppercase">{c.category}</td>
-                        <td className="py-3.5 px-5 text-right font-black text-emerald-600">{c.score}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td className="py-4 px-5 text-slate-400 text-center text-xs" colSpan={2}>No cutoff details available</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-
-          {/* Important Dates */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 px-2">
-              <Calendar className="text-blue-600 w-5 h-5" />
-              <h2 className="text-xs font-black uppercase tracking-wider text-slate-600">Important Dates</h2>
-            </div>
-            <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all">
-              <table className="w-full text-sm border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-100">
-                  <tr>
-                    <th className="py-3.5 px-5 text-left font-bold text-slate-600">Event</th>
-                    <th className="py-3.5 px-5 text-right font-bold text-slate-600">Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result.importantDates && result.importantDates.length > 0 ? (
-                    result.importantDates.map((d: any, i: number) => (
-                      <tr key={i} className="border-b border-slate-100 last:border-none odd:bg-slate-50/20 hover:bg-slate-50 transition-colors">
-                        <td className="py-3.5 px-5 font-semibold text-slate-700">{d.title}</td>
-                        <td className="py-3.5 px-5 text-right font-bold text-red-500">{d.value}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td className="py-4 px-5 text-slate-400 text-center text-xs" colSpan={2}>No dates available</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
         </div>
 
-        {/* HOW TO CHECK SECTION */}
-        {result.checkSteps && result.checkSteps.length > 0 && (
-          <div className="bg-slate-50 border border-slate-100 p-6 md:p-8 rounded-[2rem] space-y-6 hover:shadow-sm transition-all">
-            <h2 className="text-lg font-extrabold text-slate-800 uppercase flex items-center gap-3">
-              <CheckCircle className="text-emerald-600" /> How to Check Result?
+        {/* GRID CONTAINER FOR DATES & DETAILS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* 📅 SECTION 1 — IMPORTANT DATES */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-orange-500" />
+              Important Dates
             </h2>
-            <ul className="space-y-4">
-              {result.checkSteps.map((step: any, i: number) => (
-                <li key={i} className="flex gap-4 items-start">
-                  <span className="bg-white border border-slate-200 shadow-sm w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-blue-600 shrink-0">
-                    {i + 1}
-                  </span>
-                  <p className="text-slate-600 font-medium leading-relaxed pt-1">{step.step}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold">Event</th>
+                    <th className="py-3 px-4 text-left font-bold">Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { title: "Exam Date", date: result?.examDate },
+                    { title: "Answer Key Release", date: result?.answerKeyDate },
+                    { title: "Result Date", date: result?.resultDate }
+                  ].filter(item => item.date || item.title === "Result Date").map((item, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 text-slate-700 font-medium">{item.title}</td>
+                      <td className="py-3 px-4 font-bold text-slate-800">
+                        {formatDate(item.date)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        )}
 
-        {/* DIRECT LINKS SECTION */}
-        {result.links && result.links.length > 0 && (
-          <div className="space-y-6 pt-4">
-            <h2 className="text-center font-black uppercase tracking-[0.15em] text-slate-400 text-xs">Direct Links to Check Result</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {result.links.map((link: any, i: number) => (
-                <a 
-                  key={i} 
-                  href={link.url} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex justify-between items-center p-5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-2xl hover:shadow-xl hover:scale-[1.01] transition-all duration-300 group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="bg-white/20 p-2 rounded-xl group-hover:bg-white/30 transition-colors shadow-inner">
-                      <ExternalLink className="w-5 h-5 text-white"/>
-                    </div>
-                    <span className="font-bold uppercase text-sm tracking-wide">{link.title}</span>
-                  </div>
-                  <span className="bg-yellow-400 text-yellow-950 px-3.5 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-sm">Link Active</span>
-                </a>
-              ))}
+          {/* 📊 SECTION 2 — RESULT DETAILS */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-orange-500" />
+              Result Details
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/3">Specification</th>
+                    <th className="py-3 px-4 text-left font-bold">Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result?.resultSubType === "board_result" ? (
+                    <>
+                      <tr className="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Class</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.boardClass || 'N/A'}</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Stream</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.boardStream || 'N/A'}</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Pass Percentage</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.passPercentage ? `${result.passPercentage}%` : 'N/A'}</td>
+                      </tr>
+                    </>
+                  ) : result?.resultSubType === "entrance_exam" ? (
+                    <>
+                      <tr className="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Rank List</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.rankListStatus || 'Declared'}</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Cutoff Released</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.cutoffStatus || 'Yes'}</td>
+                      </tr>
+                    </>
+                  ) : (
+                    <>
+                      <tr className="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Post Name</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.postName || result?.title || 'N/A'}</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Total Posts</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.postCount || 'N/A'}</td>
+                      </tr>
+                      <tr className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-medium text-slate-600">Selected Candidates</td>
+                        <td className="py-3 px-4 text-slate-800 font-bold">{result?.passedCandidates || 'N/A'}</td>
+                      </tr>
+                    </>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* GRID CONTAINER FOR CUT-OFF & LOGIN DETAILS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* 📈 SECTION 3 — CUT OFF / MERIT LIST */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-orange-500" />
+              Cut-Off & Merit List
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/2">Category</th>
+                    <th className="py-3 px-4 text-center font-bold">Cutoff Marks / Rank</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result?.cutoffTable && result.cutoffTable.length > 0 ? (
+                    result.cutoffTable.map((c: any, i: number) => (
+                      <tr key={i} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                        <td className="py-3 px-4 font-bold text-slate-600 uppercase">{c.category}</td>
+                        <td className="py-3 px-4 text-center font-extrabold text-emerald-600">{c.score}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td className="py-4 px-5 text-slate-400 text-center text-xs" colSpan={2}>
+                        Detailed cutoff information hasn't been disclosed yet. Refer to standard merit parameters.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* 📄 SECTION 5 — REQUIRED DETAILS */}
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <FileCheck className="w-5 h-5 text-orange-500" />
+              Required Login Details
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold w-1/2">Field</th>
+                    <th className="py-3 px-4 text-center font-bold">Required (Yes/No)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { field: "Roll Number", required: "Yes" },
+                    { field: "Date of Birth (DOB)", required: "Yes" },
+                    { field: "Registration Number", required: "Yes / Optional" }
+                  ].map((row, idx) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-medium text-slate-600">{row.field}</td>
+                      <td className="py-3 px-4 text-center text-slate-800 font-bold">{row.required}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* 🪜 SECTION 4 — HOW TO CHECK RESULT */}
+        <div className="bg-white rounded-xl shadow-sm border p-5">
+          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-orange-500" />
+            How to Check Result
+          </h2>
+          <ol className="space-y-3 list-decimal list-inside text-slate-700 font-medium">
+            {result?.checkSteps && result.checkSteps.length > 0 ? (
+              result.checkSteps.map((step: any, idx: number) => {
+                const text = typeof step === 'string' ? step : (step?.step || step?.desc || '');
+                return text ? (
+                  <li key={idx} className="pl-2 leading-relaxed">
+                    {text}
+                  </li>
+                ) : null;
+              })
+            ) : (
+              <>
+                <li className="pl-2 leading-relaxed">Visit the direct Result Link listed in the Important Links table.</li>
+                <li className="pl-2 leading-relaxed">Enter mandatory information like Roll Number or Registration ID.</li>
+                <li className="pl-2 leading-relaxed">Review generated scorecard metrics and download PDF copies for verification.</li>
+              </>
+            )}
+          </ol>
+        </div>
+
+        {/* 🔗 SECTION 6 — IMPORTANT LINKS */}
+        {result?.links && result.links.length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border p-5">
+            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <Link2 className="w-5 h-5 text-orange-500" />
+              Important Links
+            </h2>
+            <div className="overflow-x-auto rounded-lg border border-slate-100">
+              <table className="w-full text-sm border-collapse">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold">Link Name</th>
+                    <th className="py-3 px-4 text-center font-bold w-1/3">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.links.map((link: any, idx: number) => (
+                    <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                      <td className="py-3 px-4 font-bold text-slate-700">{link.title}</td>
+                      <td className="py-3 px-4 text-center">
+                        <Button 
+                          asChild 
+                          size="sm" 
+                          className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg shadow-sm transition-colors px-5"
+                        >
+                          <a href={link.url} target="_blank" rel="noopener noreferrer">
+                            Click Here
+                          </a>
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
 
-        {/* FOOTER */}
-        <div className="bg-slate-100 p-6 rounded-3xl text-center text-xs text-slate-500 font-bold uppercase tracking-widest border border-slate-200/50">
-          Copyright © True Jobs India - Results & Merit Portal
+        <div className="mt-12 text-center text-xs text-muted-foreground">
+          <p>Disclaimer: Please double-check your scores through proper credentials. True Jobs India updates material responsibly.</p>
         </div>
 
+      </div>
+
+      {/* Mobile Sticky CTA */}
+      <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/90 backdrop-blur-sm border-t">
+        <Button asChild size="lg" className="w-full h-14 text-lg bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg transition-all">
+          <a href={resultLink} target="_blank" rel="noopener noreferrer">
+            Check Result
+            <ExternalLink className="ml-2 h-5 w-5" />
+          </a>
+        </Button>
       </div>
     </main>
   );
