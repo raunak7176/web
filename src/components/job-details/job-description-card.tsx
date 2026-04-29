@@ -9,7 +9,7 @@ interface JobDescriptionCardProps {
 }
 
 export function JobDescriptionCard({ job }: JobDescriptionCardProps) {
-  if (!job.description) {
+  if (!job.description && !job.fullDescription) {
     return null;
   }
   
@@ -22,9 +22,16 @@ export function JobDescriptionCard({ job }: JobDescriptionCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap">
-          <p>{job.description}</p>
-        </div>
+        {job.fullDescription ? (
+          <div 
+            className="prose prose-blue max-w-none text-slate-700"
+            dangerouslySetInnerHTML={{ __html: job.fullDescription }}
+          />
+        ) : (
+          <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap">
+            <p>{job.description}</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

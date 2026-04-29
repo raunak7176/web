@@ -20,8 +20,10 @@ export interface JobPosting {
   title: string;
   authority: string;
   category: string;
+  categories?: string[]; // Multiple categories
   state: string;
   description?: string;
+  fullDescription?: string; // HTML content from editor
   applicationMode?: 'Online' | 'Offline';
   
   importantDates: {
@@ -48,6 +50,7 @@ export interface JobPosting {
     posts?: {
       name: string;
       count: number;
+      eligibility?: string; // New field from professional form
     }[];
     categoryWise?: {
       category: string;

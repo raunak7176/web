@@ -46,6 +46,7 @@ export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
                   <TableRow>
                     <TableHead>Post Name</TableHead>
                     <TableHead className="text-center">Total Posts</TableHead>
+                    {job.vacancy.posts?.some(v => v.eligibility) && <TableHead>Eligibility</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -53,6 +54,9 @@ export function VacancyDetailsCard({ job }: VacancyDetailsCardProps) {
                     <TableRow key={index}>
                       <TableCell className="font-medium">{vacancy.name}</TableCell>
                       <TableCell className="text-center font-semibold">{vacancy.count}</TableCell>
+                      {job.vacancy.posts?.some(v => v.eligibility) && (
+                        <TableCell className="text-sm">{vacancy.eligibility || '-'}</TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>

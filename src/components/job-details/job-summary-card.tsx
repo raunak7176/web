@@ -29,7 +29,7 @@ export function JobSummaryCard({ job }: JobSummaryCardProps) {
     const highlights = [
         { label: "Job Title", value: job.title },
         { label: "Authority / Organization", value: job.authority },
-        { label: "Category", value: job.category },
+        { label: "Category", value: job.categories && job.categories.length > 0 ? job.categories.join(', ') : job.category },
         { label: "State", value: job.state },
         { label: "Total Posts", value: job.vacancy?.total?.toString() || 'Not Specified' },
         { label: "Application Mode", value: job.applicationMode || 'Online' },

@@ -24,7 +24,15 @@ export function JobHeader({ job }: JobHeaderProps) {
     <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
         <div>
-          <Badge className="mb-3">{job.category}</Badge>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {job.categories && job.categories.length > 0 ? (
+              job.categories.map((cat, index) => (
+                <Badge key={index} variant="secondary">{cat}</Badge>
+              ))
+            ) : (
+              <Badge>{job.category}</Badge>
+            )}
+          </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">{job.title}</h1>
           <h2 className="text-base md:text-lg text-muted-foreground font-medium mt-1">{job.authority}</h2>
         </div>

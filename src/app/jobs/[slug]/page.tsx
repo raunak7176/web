@@ -1,178 +1,196 @@
-import { Metadata } from 'next';
-import { getJobBySlug, getRelatedJobs } from '@/lib/db';
-import { JobPosting } from '@/lib/types';
-import Link from 'next/link';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { notFound } from 'next/navigation';
-
-import { JobHeader } from '@/components/job-details/job-header';
-import { JobDetailsGrid } from '@/components/job-details/job-details-grid';
-import { JobSummaryCard } from '@/components/job-details/job-summary-card';
-import { JobDescriptionCard } from '@/components/job-details/job-description-card';
-import { ImportantDatesCard } from '@/components/job-details/important-dates-card';
-import { EligibilityCard } from '@/components/job-details/eligibility-card';
-import { ApplicationFeeCard } from '@/components/job-details/application-fee-card';
-import { VacancyDetailsCard } from '@/components/job-details/vacancy-details-card';
-import { SelectionProcessCard } from '@/components/job-details/selection-process-card';
-import { HowToApplyCard } from '@/components/job-details/how-to-apply-card';
-import { ImportantLinksCard } from '@/components/job-details/important-links-card';
-import { JobSidebar } from '@/components/job-details/job-sidebar';
-import { FaqCard } from '@/components/job-details/faq-card';
-import { DocumentsCard } from '@/components/job-details/documents-card';
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getJobBySlug } from "@/lib/db";
+import { Calendar, CreditCard, Users, ExternalLink, MapPin, Building, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-/**
- * Normalizes job data from various legacy formats to the current JobPosting type.
- * This cleans up the "kachra" and ensures consistent rendering.
- */
-function normalizeJobData(rawJob: any): JobPosting {
-  if (!rawJob) return null as any;
-
-  const job: JobPosting = { ...rawJob };
-
-  // Description normalization
-  if (rawJob.metaDescription && !job.description) {
-    job.description = rawJob.metaDescription;
-  }
-
-  // Eligibility normalization
-  if (!job.eligibility) job.eligibility = { qualification: '' };
-  if (rawJob.minAge && !job.eligibility.minAge) job.eligibility.minAge = parseInt(rawJob.minAge, 10);
-  if (rawJob.maxAge && !job.eligibility.maxAge) job.eligibility.maxAge = parseInt(rawJob.maxAge, 10);
-  if (rawJob.minQualification && !job.eligibility.qualification) job.eligibility.qualification = rawJob.minQualification;
-  if (rawJob.additionalEligibility && !job.eligibility.extra) job.eligibility.extra = rawJob.additionalEligibility;
-
-  // Vacancy normalization
-  if (!job.vacancy) job.vacancy = {};
-  if (rawJob.totalPosts && !job.vacancy.total) job.vacancy.total = parseInt(rawJob.totalPosts, 10);
-  if (rawJob.vacancyDetails && Array.isArray(rawJob.vacancyDetails) && (!job.vacancy.posts || job.vacancy.posts.length === 0)) {
-    job.vacancy.posts = rawJob.vacancyDetails.map((v: any) => ({
-      name: v.postName?.trim() || 'N/A',
-      count: parseInt(v.total, 10) || 0,
-    }));
-  }
-
-  // Application Fee normalization
-  if (rawJob.applicationFees && Array.isArray(rawJob.applicationFees) && !job.applicationFee) {
-    job.applicationFee = rawJob.applicationFees.map((fee: any) => ({
-      category: fee.category?.trim() || 'N/A',
-      fee: isNaN(Number(fee.amount)) ? fee.amount : Number(fee.amount),
-    }));
-  }
-
-  // Documents normalization
-  if (rawJob.documentDetails && Array.isArray(rawJob.documentDetails) && !job.documents) {
-    job.documents = rawJob.documentDetails.map((doc: any) => ({
-      name: doc.title?.trim() || 'N/A',
-      desc: doc.description || '',
-    }));
-  }
-
-  // How to Apply normalization
-  if (rawJob.steps && Array.isArray(rawJob.steps) && !job.howToApply) {
-    job.howToApply = rawJob.steps;
-  }
-
-  return job;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const rawJob = await getJobBySlug(slug);
-  
-  if (!rawJob) {
+  const job = await getJobBySlug(slug) as any;
+
+  if (!job) {
     return {
-      title: 'Job Not Found',
+      title: "Job Not Found | True Jobs India",
     };
   }
 
-  const job = normalizeJobData(rawJob);
-  const title = `${job.title} - ${job.authority} | True Jobs India`;
-  const description = job.description || `Apply for ${job.title} by ${job.authority}. Check eligibility, dates, fee, and how to apply.`;
-
   return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: 'article',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    title: job.metaTitle || job.title || "Job Detail | True Jobs India",
+    description: job.metaDesc || job.shortDesc || `Apply for ${job.title} by ${job.authority}.`,
   };
 }
 
 export default async function JobDetailPage({ params }: Props) {
   const { slug } = await params;
-  const rawJob = await getJobBySlug(slug);
+  const job = await getJobBySlug(slug) as any;
 
-  if (!rawJob) {
+  if (!job) {
     notFound();
   }
 
-  const job = normalizeJobData(rawJob);
-  const relatedJobs = await getRelatedJobs(job.category, job.id);
-  const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
-
   return (
-    <main className="bg-slate-50 min-h-screen py-8 md:py-12">
-      <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-0">
-        <Button
-          variant="ghost"
-          asChild
-          className="mb-4 -ml-4 text-muted-foreground hover:text-primary"
-        >
-          <Link href="/jobs">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to All Jobs
-          </Link>
-        </Button>
+    <main className="min-h-screen bg-slate-50 py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-10">
         
-        <JobHeader job={job} />
+        {/* Back Button */}
+        <Link 
+          href="/jobs" 
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors group mb-2"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          Back to All Jobs
+        </Link>
 
-        <div className="mt-8">
-          <JobDetailsGrid>
-            {/* Main Content */}
-            <div className="space-y-8 lg:col-span-2">
-              <JobSummaryCard job={job} />
-              {job.description && <JobDescriptionCard job={job} />}
-              {job.importantDates && job.importantDates.length > 0 && <ImportantDatesCard job={job} />}
-              {job.applicationFee && job.applicationFee.length > 0 && <ApplicationFeeCard job={job} />}
-              {job.eligibility && <EligibilityCard job={job} />}
-              {job.vacancy?.posts && job.vacancy.posts.length > 0 && <VacancyDetailsCard job={job} />}
-              {job.documents && job.documents.length > 0 && <DocumentsCard job={job} />}
-              {job.selectionProcess && job.selectionProcess.length > 0 && <SelectionProcessCard job={job} />}
-              {job.howToApply && job.howToApply.length > 0 && <HowToApplyCard job={job} />}
-              {job.importantLinks && job.importantLinks.length > 0 && <ImportantLinksCard job={job} />}
-              <FaqCard />
+        {/* TOP CARD / HEADER */}
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-6 transition-all hover:shadow-md">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-blue-900 leading-tight uppercase tracking-tight">
+            {job.title}
+          </h1>
+          
+          <div className="flex flex-wrap gap-3 items-center">
+            {job.authority && (
+              <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-orange-50 text-orange-700 border border-orange-100 uppercase tracking-wider">
+                <Building className="w-3.5 h-3.5" />
+                {job.authority}
+              </span>
+            )}
+            {job.state && (
+              <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wider">
+                <MapPin className="w-3.5 h-3.5" />
+                {job.state}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* IMPORTANT DATES & APPLICATION FEE */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          {/* Important Dates */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden transition-all hover:shadow-md">
+            <div className="bg-blue-600 px-5 py-4 flex items-center gap-2 text-white">
+              <Calendar className="w-5 h-5" />
+              <h2 className="font-bold text-lg tracking-wide">Important Dates</h2>
             </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <tbody>
+                  {job.dates && job.dates.length > 0 ? (
+                    job.dates.map((d: any, i: number) => (
+                      <tr key={i} className="border-b border-slate-100 last:border-none odd:bg-slate-50/30 hover:bg-slate-50 transition-colors">
+                        <td className="py-4 px-5 text-sm font-semibold text-slate-600">{d.title}</td>
+                        <td className="py-4 px-5 text-sm font-black text-red-600">{d.value}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td className="py-4 px-5 text-sm text-slate-400 text-center" colSpan={2}>No dates specified</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-            {/* Sidebar */}
-            <JobSidebar job={job} relatedJobs={relatedJobs as any} />
-          </JobDetailsGrid>
+          {/* Application Fee */}
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden transition-all hover:shadow-md">
+            <div className="bg-orange-500 px-5 py-4 flex items-center gap-2 text-white">
+              <CreditCard className="w-5 h-5" />
+              <h2 className="font-bold text-lg tracking-wide">Application Fee</h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <tbody>
+                  {job.fees && job.fees.length > 0 ? (
+                    job.fees.map((f: any, i: number) => (
+                      <tr key={i} className="border-b border-slate-100 last:border-none odd:bg-slate-50/30 hover:bg-slate-50 transition-colors">
+                        <td className="py-4 px-5 text-sm font-semibold text-slate-600">{f.category}</td>
+                        <td className="py-4 px-5 text-sm font-black text-slate-800">₹ {f.amount}</td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td className="py-4 px-5 text-sm text-slate-400 text-center" colSpan={2}>No fee details specified</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
         </div>
 
-        <div className="mt-12 text-center text-xs text-muted-foreground">
-          <p>Disclaimer: Please verify all details on the official job notification before applying.</p>
+        {/* VACANCY DETAILS */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden transition-all hover:shadow-md">
+          <div className="bg-blue-800 px-5 py-4 flex items-center gap-2 text-white justify-center uppercase tracking-widest">
+            <Users className="w-5 h-5" />
+            <h2 className="font-bold text-lg">Vacancy Details</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-center border-collapse">
+              <thead className="bg-slate-100 border-b border-slate-200">
+                <tr>
+                  <th className="py-3.5 px-5 text-sm font-bold text-slate-700 border-r border-slate-200">Post Name</th>
+                  <th className="py-3.5 px-5 text-sm font-bold text-slate-700 border-r border-slate-200">Total Post</th>
+                  <th className="py-3.5 px-5 text-sm font-bold text-slate-700">Eligibility</th>
+                </tr>
+              </thead>
+              <tbody>
+                {job.vacancies && job.vacancies.length > 0 ? (
+                  job.vacancies.map((v: any, i: number) => (
+                    <tr key={i} className="border-b border-slate-100 last:border-none hover:bg-slate-50 transition-all">
+                      <td className="py-4 px-5 text-sm font-bold text-blue-700 border-r border-slate-100">{v.postName}</td>
+                      <td className="py-4 px-5 text-sm font-black text-slate-950 border-r border-slate-100">{v.total}</td>
+                      <td className="py-4 px-5 text-sm text-slate-600 leading-relaxed text-left">{v.eligibility}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td className="py-4 px-5 text-sm text-slate-400" colSpan={3}>No vacancy details specified</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
-      {/* Mobile Sticky CTA */}
-      <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/80 backdrop-blur-sm border-t">
-        <Button asChild size="lg" className="w-full h-14 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-lg">
-          <a href={applyLink} target="_blank" rel="noopener noreferrer">
-            Apply Now
-            <ExternalLink className="ml-2 h-4 w-4" />
-          </a>
-        </Button>
+        {/* IMPORTANT LINKS */}
+        {job.links && job.links.length > 0 && (
+          <div className="space-y-6 pt-6">
+            <h2 className="text-xl font-black text-center text-slate-800 uppercase tracking-wider flex items-center justify-center gap-2">
+              <span>🔗</span> Important Useful Links
+            </h2>
+            <div className="grid grid-cols-1 gap-4">
+              {job.links.map((link: any, i: number) => (
+                <a
+                  key={i}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex justify-between items-center p-5 bg-blue-50/50 border-2 border-blue-100/80 rounded-2xl hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-lg transition-all duration-300 group"
+                >
+                  <span className="font-black uppercase italic tracking-tight text-blue-900 group-hover:text-white transition-colors">
+                    {link.title}
+                  </span>
+                  <span className="flex items-center gap-1 bg-white text-blue-600 px-4 py-2 rounded-xl font-bold text-xs group-hover:bg-orange-500 group-hover:text-white transition-all duration-300 shadow-sm">
+                    Click Here
+                    <ExternalLink className="w-3 h-3" />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* FOOTER MESSAGE */}
+        <div className="bg-slate-100 p-6 rounded-3xl text-center text-xs text-slate-500 font-bold uppercase tracking-widest border border-slate-200/50">
+          Copyright © True Jobs India - Your Trusted Job Portal
+        </div>
+
       </div>
     </main>
   );

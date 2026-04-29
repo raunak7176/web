@@ -9,7 +9,7 @@ import { WebsiteStats } from "@/components/home/website-stats";
 import { FaqSection } from "@/components/home/faq-section";
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, limit } from 'firebase/firestore';
+import { collection, query, limit, orderBy } from 'firebase/firestore';
 import { JobPosting, JobResult, AdmitCard, BreakingNews, AnswerKey } from '@/lib/types';
 import { useMemo } from 'react';
 
@@ -32,7 +32,7 @@ export default function Home() {
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), limit(50));
+    return query(collection(db, 'jobs'), orderBy('createdAt', 'desc'), limit(50));
   }, [db]);
   const { data: rawJobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
   const jobs = useMemo(() => {
@@ -48,7 +48,7 @@ export default function Home() {
   const { data: rawResults, isLoading: resultsLoading } = useCollection<JobResult>(resultsQuery);
   const results = useMemo(() => {
     if (!rawResults) return null;
-    return rawResults.sort((a, b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()).slice(0, 8);
+    return rawResults.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawResults]);
 
   
@@ -59,7 +59,7 @@ export default function Home() {
   const { data: rawAdmitCards, isLoading: admitCardsLoading } = useCollection<AdmitCard>(admitCardsQuery);
   const admitCards = useMemo(() => {
     if (!rawAdmitCards) return null;
-    return rawAdmitCards.sort((a, b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()).slice(0, 8);
+    return rawAdmitCards.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawAdmitCards]);
 
 
@@ -70,7 +70,7 @@ export default function Home() {
   const { data: rawAnswerKeys, isLoading: answerKeysLoading } = useCollection<AnswerKey>(answerKeysQuery);
     const answerKeys = useMemo(() => {
     if (!rawAnswerKeys) return null;
-    return rawAnswerKeys.sort((a, b) => toDate(b.postedDate).getTime() - toDate(a.postedDate).getTime()).slice(0, 8);
+    return rawAnswerKeys.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawAnswerKeys]);
 
 

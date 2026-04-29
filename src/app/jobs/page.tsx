@@ -1,7 +1,7 @@
 'use client';
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,7 +23,22 @@ const toDate = (date: any): Date => {
     return new Date(0);
   }
 };
-
+// Helper function to normalize job data for cards
+const normalizeJobData = (rawJob: any): JobPosting => {
+  const job = { ...rawJob };
+  if (rawJob.categories && Array.isArray(rawJob.categories) && !job.category) {
+    job.category = rawJob.categories[0] || 'Jobs';
+  }
+  if (rawJob.minQualification && !job.eligibility?.qualification) {
+    if (!job.eligibility) job.eligibility = {};
+    job.eligibility.qualification = rawJob.minQualification;
+  }
+  if (rawJob.totalVacancies && !job.vacancy?.total) {
+    if (!job.vacancy) job.vacancy = {};
+    job.vacancy.total = parseInt(rawJob.totalVacancies, 10);
+  }
+  return job;
+};
 
 export default function JobsPage() {
   const db = useFirestore();
@@ -32,7 +47,7 @@ export default function JobsPage() {
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'));
+    return query(collection(db, 'jobs'), orderBy('createdAt', 'desc'));
   }, [db]);
 
   const { data: jobs, isLoading } = useCollection<JobPosting>(jobsQuery);
@@ -50,7 +65,10 @@ export default function JobsPage() {
     }
 
     if (selectedCategory !== 'all') {
-        currentJobs = currentJobs.filter(job => job.category === selectedCategory);
+        currentJobs = currentJobs.filter(job => 
+            (job.category === selectedCategory) || 
+            ((job as any).categories && (job as any).categories.includes(selectedCategory))
+        );
     }
 
     return currentJobs.sort((a, b) => toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime());
@@ -123,15 +141,18 @@ export default function JobsPage() {
           </div>
         ) : filteredJobs && filteredJobs.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredJobs.map((job) => (
-              <JobCard 
-                key={job.id} 
-                job={{
-                  ...job,
-                  isNew: isJobNew(job.createdAt),
-                }} 
-              />
-            ))}
+            {filteredJobs.map((rawJob) => {
+              const job = normalizeJobData(rawJob);
+              return (
+                <JobCard 
+                  key={job.id} 
+                  job={{
+                    ...job,
+                    isNew: isJobNew(job.createdAt),
+                  }} 
+                />
+              );
+            })}
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-3xl border border-dashed">

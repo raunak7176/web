@@ -142,6 +142,15 @@ export function JobCard({ job }: JobCardProps) {
                         </div>
                     </div>
                 )}
+                {job.vacancy?.total && (
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                        <Users className="size-4 shrink-0 mt-0.5 text-primary/70" />
+                         <div>
+                            <p className="text-xs">Vacancies</p>
+                            <p className="font-semibold text-foreground">{job.vacancy.total}</p>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
       </div>

@@ -1,10 +1,8 @@
-import { Metadata } from 'next';
-import { getEntityBySlug } from '@/lib/db';
-import { AdmitCard } from '@/lib/types';
-import Link from 'next/link';
-import { ArrowLeft, Building2, Calendar, Info, Download, AlertCircle, CreditCard, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { notFound } from 'next/navigation';
+import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getEntityBySlug } from "@/lib/db";
+import { Ticket, Calendar, Clock, Download, Info, ExternalLink, AlertTriangle, CheckCircle2, ArrowLeft, Globe } from "lucide-react";
+import Link from "next/link";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -12,174 +10,178 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const card = await getEntityBySlug('admit_cards', slug) as AdmitCard | null;
-  
-  if (!card) {
-    return { title: 'Admit Card Not Found' };
+  const data = await getEntityBySlug('admit_cards', slug) as any;
+
+  if (!data) {
+    return {
+      title: "Admit Card Not Found | True Jobs India",
+    };
   }
 
-  const title = `${card.title} - Admit Card Download | True Jobs India`;
-  const description = `Download ${card.title} admit card. Check exam date, timing and venue. Important instructions for ${card.examName} candidates.`;
-
   return {
-    title,
-    description,
-    openGraph: { title, description },
+    title: `${data.metaTitle || data.title} | True Jobs India`,
+    description: data.metaDesc || data.shortDesc || `Download the ${data.title} admit card, check exam dates, timing, and venue details.`,
   };
 }
 
 export default async function AdmitCardDetailPage({ params }: Props) {
   const { slug } = await params;
-  const card = await getEntityBySlug('admit_cards', slug) as AdmitCard | null;
+  const data = await getEntityBySlug('admit_cards', slug) as any;
 
-  if (!card) {
+  if (!data) {
     notFound();
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10">
-      <div className="max-w-5xl mx-auto px-4">
+    <main className="min-h-screen bg-slate-50/50 py-8 md:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto space-y-10">
+        
         {/* Back Button */}
-        <Button variant="ghost" asChild className="mb-6 -ml-4 text-muted-foreground hover:text-primary">
-          <Link href="/admit-cards">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Admit Cards
-          </Link>
-        </Button>
+        <Link 
+          href="/admit-cards" 
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors group mb-2"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          Back to All Admit Cards
+        </Link>
 
-        {/* Header */}
-        <div className="rounded-2xl bg-gradient-to-br from-purple-700 to-indigo-800 text-white p-8 shadow-xl">
-          <h1 className="text-3xl md:text-4xl font-bold leading-tight mb-4">
-            {card.title}
-          </h1>
-          <div className="flex flex-wrap gap-6 text-purple-100 text-sm font-medium">
-            <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full">
-              <Building2 className="w-4 h-4" />
-              {card.examName}
+        {/* ADMIT CARD HEADER */}
+        <div className="text-center space-y-4 border-b-4 border-blue-600 pb-10 bg-blue-50/50 rounded-t-3xl p-6 md:p-8 relative overflow-hidden border border-slate-100 shadow-sm">
+          <div className="absolute -right-4 -top-4 opacity-5 pointer-events-none">
+            <Ticket size={140} className="rotate-12 text-blue-900" />
+          </div>
+          <div className="flex justify-center mb-2">
+            <div className="bg-blue-600 p-3.5 rounded-2xl shadow-xl transition-transform hover:scale-105">
+              <Download className="text-white w-7 h-7" />
             </div>
-            {card.examDate && (
-              <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full">
-                <Calendar className="w-4 h-4" />
-                Exam Date: {card.examDate}
-              </div>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 uppercase leading-tight tracking-tight max-w-2xl mx-auto">
+            {data.title}
+          </h1>
+          <div className="flex flex-wrap justify-center gap-3 items-center">
+            {data.organization && (
+              <span className="bg-blue-800 text-white px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm">
+                {data.organization}
+              </span>
+            )}
+            {data.status && (
+              <span className={`px-4 py-1.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-sm ${data.status === 'Released' ? 'bg-green-600 text-white' : 'bg-orange-500 text-white'}`}>
+                {data.status}
+              </span>
             )}
           </div>
         </div>
 
-        {/* Main grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-          {/* LEFT SIDE */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Release Details */}
-            <div className="bg-white border rounded-2xl p-6 shadow-sm">
-              <h3 className="font-semibold flex items-center gap-2 mb-4 text-lg">
-                <Info className="w-5 h-5 text-purple-600" />
-                Release Details
-              </h3>
-              <div className="space-y-3">
-                <p className="text-sm flex justify-between">
-                  <span className="text-muted-foreground">Available from:</span>
-                  <span className="font-semibold text-foreground">{card.releaseDate}</span>
-                </p>
-                <p className="text-sm flex justify-between">
-                  <span className="text-muted-foreground">Status:</span>
-                  <span className="text-green-600 font-bold bg-green-50 px-2 py-0.5 rounded">Released</span>
-                </p>
-              </div>
+        {/* EXAM QUICK INFO GRID */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: "Exam Date", val: data.examDate || "Soon", icon: <Calendar className="w-4.5 h-4.5" />, color: "text-blue-600" },
+            { label: "Exam Mode", val: data.examMode || "Online", icon: <Globe className="w-4.5 h-4.5" />, color: "text-indigo-600" },
+            { label: "Duration", val: data.duration || "N/A", icon: <Clock className="w-4.5 h-4.5" />, color: "text-orange-600" },
+            { label: "Neg. Marking", val: data.negativeMarking || "No", icon: <Info className="w-4.5 h-4.5" />, color: "text-red-600" },
+          ].map((item, i) => (
+            <div key={i} className="bg-white border border-slate-100 p-5 rounded-2xl text-center shadow-sm hover:shadow-md transition-all">
+              <div className={`flex justify-center mb-2.5 ${item.color}`}>{item.icon}</div>
+              <p className="text-[10px] font-black uppercase text-slate-400 mb-1 tracking-wider">{item.label}</p>
+              <p className={`text-sm font-extrabold ${item.color}`}>{item.val}</p>
             </div>
+          ))}
+        </div>
 
-            {/* Download Section */}
-            <div className="bg-white border rounded-2xl p-8 text-center shadow-md border-purple-100">
-              <h3 className="font-bold text-xl mb-6">Download Your Admit Card</h3>
-              <Button
-                size="lg"
-                className="h-16 px-12 text-lg bg-purple-600 hover:bg-purple-700 shadow-lg group"
-                asChild
-              >
-                <a href={card.downloadUrl || '#'} target="_blank" rel="noopener noreferrer">
-                  <Download className="w-6 h-6 mr-2 group-hover:animate-bounce" />
-                  Download Admit Card
-                </a>
-              </Button>
-              <p className="text-xs text-muted-foreground mt-4 italic">
-                Keep your registration number and DOB ready for login.
-              </p>
-            </div>
-
-            {/* Instructions */}
-            <div className="bg-orange-50/50 border border-orange-100 rounded-2xl p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 text-lg text-orange-800">
-                <AlertCircle className="w-5 h-5 text-orange-500" />
-                Important Instructions
-              </h3>
-              <ul className="space-y-3 text-sm text-orange-900/80 list-none">
-                <li className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
-                  Download and print at least two copies of the admit card (prefer color print).
-                </li>
-                <li className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
-                  Check exam date, timing and venue carefully.
-                </li>
-                <li className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
-                  Carry valid original photo ID proof (Aadhar/Voter/Driving License).
-                </li>
-                <li className="flex gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
-                  Reach exam center 60-90 minutes before reporting time.
-                </li>
-              </ul>
-            </div>
+        {/* REQUIRED DOCUMENTS SECTION */}
+        <div className="bg-slate-950 text-white p-8 rounded-[2rem] shadow-xl relative overflow-hidden border border-slate-800">
+          <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none">
+            <CheckCircle2 className="text-green-400 w-40 h-40 translate-x-10 translate-y-10" />
           </div>
-
-          {/* RIGHT SIDEBAR */}
-          <div className="space-y-8">
-            {/* Exam Info */}
-            <div className="bg-white border rounded-2xl p-6 shadow-sm">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 text-lg">
-                <CreditCard className="w-5 h-5 text-purple-600" />
-                Exam Information
-              </h3>
-              <div className="space-y-4 text-sm">
-                <div className="pb-3 border-b border-slate-100">
-                  <p className="text-muted-foreground mb-1">Exam Name</p>
-                  <p className="font-bold text-slate-800">{card.examName}</p>
+          <div className="relative z-10">
+            <h2 className="text-lg font-black uppercase tracking-wider mb-6 flex items-center gap-3">
+              <CheckCircle2 className="text-green-400 w-6 h-6" /> Required to Download
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { label: "Registration Number", req: data.reqRegNo },
+                { label: "Roll Number", req: data.reqRollNo },
+                { label: "Date of Birth (DOB)", req: data.reqDOB },
+                { label: "Password", req: data.reqPassword },
+              ].filter(i => i.req).map((item, i) => (
+                <div key={i} className="flex items-center gap-3 bg-white/10 p-4 rounded-xl border border-white/20 backdrop-blur-sm hover:bg-white/15 transition-all duration-200">
+                  <div className="h-2 w-2 bg-green-400 rounded-full animate-pulse" />
+                  <span className="text-sm font-bold tracking-wide text-slate-100">{item.label}</span>
                 </div>
-                <div>
-                  <p className="text-muted-foreground mb-1">Category</p>
-                  <p className="font-bold text-slate-800 uppercase">{card.category}</p>
+              ))}
+              {![data.reqRegNo, data.reqRollNo, data.reqDOB, data.reqPassword].some(Boolean) && (
+                <div className="text-slate-400 text-sm font-medium py-2">
+                  Check official portal with login credentials.
                 </div>
-              </div>
-            </div>
-
-            {/* Checklist */}
-            <div className="bg-green-50/30 border border-green-100 rounded-2xl p-6 shadow-sm">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 text-lg text-green-800">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
-                Exam Day Checklist
-              </h3>
-              <ul className="space-y-3 text-sm text-green-900/80">
-                <li className="flex items-center gap-2">
-                  <div className="w-4 h-4 border border-green-400 rounded flex items-center justify-center text-[10px]">✓</div>
-                  Admit Card print copy
-                </li>
-                <li className="flex items-center gap-2">
-                  <div className="w-4 h-4 border border-green-400 rounded flex items-center justify-center text-[10px]">✓</div>
-                  Valid photo ID proof
-                </li>
-                <li className="flex items-center gap-2">
-                  <div className="w-4 h-4 border border-green-400 rounded flex items-center justify-center text-[10px]">✓</div>
-                  Two passport size photos
-                </li>
-                <li className="flex items-center gap-2">
-                  <div className="w-4 h-4 border border-green-400 rounded flex items-center justify-center text-[10px]">✓</div>
-                  Blue/Black ball pen
-                </li>
-              </ul>
+              )}
             </div>
           </div>
         </div>
+
+        {/* HOW TO DOWNLOAD STEPS */}
+        {data.downloadSteps && data.downloadSteps.length > 0 && (
+          <div className="space-y-6">
+            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-2">Steps to Download Admit Card</h2>
+            <div className="space-y-4">
+              {data.downloadSteps.map((step: any, i: number) => (
+                <div key={i} className="flex gap-4 items-start group bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200">
+                  <span className="bg-blue-100 text-blue-600 w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shrink-0 shadow-inner">
+                    {i + 1}
+                  </span>
+                  <p className="text-slate-600 font-bold text-sm leading-relaxed pt-1.5">{step.step}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* DOWNLOAD LINKS - THE MAIN ACTION */}
+        {data.links && data.links.length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 px-2">
+              <Download className="text-blue-600 w-5 h-5" />
+              <h2 className="text-xs font-black uppercase text-slate-600 tracking-wider">Important Useful Links</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-4">
+              {data.links.map((link: any, i: number) => (
+                <a 
+                  key={i} 
+                  href={link.url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex justify-between items-center p-6 bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 text-white rounded-[1.5rem] hover:shadow-blue-200/60 hover:shadow-2xl transition-all hover:-translate-y-1 duration-300 group border-b-4 border-blue-900"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="bg-white/20 p-2.5 rounded-xl group-hover:bg-white/30 transition-all shadow-inner">
+                      <ExternalLink className="w-5 h-5 text-white"/>
+                    </div>
+                    <span className="font-black uppercase tracking-wide text-sm italic">{link.title}</span>
+                  </div>
+                  <div className="bg-orange-500 text-white px-5 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider group-hover:bg-white group-hover:text-orange-600 hover:shadow-md transition-all duration-300 shadow-sm">
+                    Download Now
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* CANDIDATE INSTRUCTIONS */}
+        <div className="bg-red-50/60 border-2 border-red-100 p-6 md:p-8 rounded-3xl space-y-3 hover:shadow-sm transition-all duration-200">
+          <div className="flex items-center gap-2 text-red-600">
+            <AlertTriangle className="w-5 h-5" />
+            <h3 className="font-black uppercase text-xs tracking-widest">Important Instructions</h3>
+          </div>
+          <p className="text-red-900/80 text-sm font-medium leading-relaxed italic">
+            {data.instructions || "Please carry a valid photo ID proof and a printed copy of the admit card to the exam center."}
+          </p>
+        </div>
+
+        {/* FOOTER */}
+        <div className="bg-slate-100 p-6 rounded-3xl text-center text-xs text-slate-500 font-bold uppercase tracking-widest border border-slate-200/50">
+          Copyright © True Jobs India - Admit Card Portal
+        </div>
+
       </div>
     </main>
   );
