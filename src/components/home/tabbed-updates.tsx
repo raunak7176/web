@@ -183,7 +183,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                         <TabsTrigger value="jobs" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Briefcase className="w-4 h-4"/>Latest Jobs</TabsTrigger>
                         <TabsTrigger value="results" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Award className="w-4 h-4"/>Results</TabsTrigger>
                         <TabsTrigger value="admitCards" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Ticket className="w-4 h-4"/>Admit Cards</TabsTrigger>
-                        <TabsTrigger value="answerKeys" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial hidden md:flex gap-2"><KeySquare className="w-4 h-4"/>Answer Keys</TabsTrigger>
+                        <TabsTrigger value="answerKeys" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><KeySquare className="w-4 h-4"/>Answer Keys</TabsTrigger>
                     </TabsList>
                 </div>
              </div>

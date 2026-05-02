@@ -11,7 +11,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getEntityBySlug('answer_keys', slug) as any;
+  const data = await getEntityBySlug('answer-keys', slug) as any;
 
   if (!data) {
     return {
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AnswerKeyDetailPage({ params }: Props) {
   const { slug } = await params;
-  const data = await getEntityBySlug('answer_keys', slug) as any;
+  const data = await getEntityBySlug('answer-keys', slug) as any;
 
   if (!data) {
     notFound();

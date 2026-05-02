@@ -69,12 +69,10 @@ export default function AnswerKeysPage() {
                   key={key.id}
                   item={{
                     id: key.id,
-                    title: key.title,
+                    title: key.title || key.examName || 'Answer Key',
                     category: 'answer-keys',
                     publishDate: key.postedDate,
-                    link: key.downloadUrl
-                      ? key.downloadUrl
-                      : `/answer-keys/${key.id}`,
+                    link: `/answer-keys/${key.slug || key.id}`,
                     organization: key.examName,
                   }}
                 />

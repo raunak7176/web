@@ -1,15 +1,19 @@
 'use client';
+
+import dynamic from 'next/dynamic';
+
 import { HeroSearch } from "@/components/hero-search";
 import { JobCategories } from "@/components/home/job-categories";
 import { TabbedUpdates } from "@/components/home/tabbed-updates";
-import { WhyChooseUs } from "@/components/home/why-choose-us";
-import { ImportantUpdates } from "@/components/home/important-updates";
-import { JobAlert } from "@/components/home/job-alert";
-import { WebsiteStats } from "@/components/home/website-stats";
-import { FaqSection } from "@/components/home/faq-section";
+
+const WhyChooseUs = dynamic(() => import("@/components/home/why-choose-us").then(mod => mod.WhyChooseUs));
+const ImportantUpdates = dynamic(() => import("@/components/home/important-updates").then(mod => mod.ImportantUpdates));
+const WebsiteStats = dynamic(() => import("@/components/home/website-stats").then(mod => mod.WebsiteStats));
+const JobAlert = dynamic(() => import("@/components/home/job-alert").then(mod => mod.JobAlert));
+const FaqSection = dynamic(() => import("@/components/home/faq-section").then(mod => mod.FaqSection));
 
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, limit, orderBy } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
 import { JobPosting, JobResult, AdmitCard, BreakingNews, AnswerKey } from '@/lib/types';
 import { useMemo } from 'react';
 
@@ -26,13 +30,12 @@ const toDate = (date: any): Date => {
   }
 };
 
-
 export default function Home() {
   const db = useFirestore();
 
   const jobsQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'jobs'), orderBy('createdAt', 'desc'), limit(50));
+    return query(collection(db, 'jobs'), limit(50));
   }, [db]);
   const { data: rawJobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
   const jobs = useMemo(() => {
@@ -40,7 +43,6 @@ export default function Home() {
     return rawJobs.sort((a, b) => toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime()).slice(0, 8);
   }, [rawJobs]);
 
-  
   const resultsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'results'), limit(50));
@@ -51,7 +53,6 @@ export default function Home() {
     return rawResults.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawResults]);
 
-  
   const admitCardsQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'admit_cards'), limit(50));
@@ -61,7 +62,6 @@ export default function Home() {
     if (!rawAdmitCards) return null;
     return rawAdmitCards.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawAdmitCards]);
-
 
   const answerKeysQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -73,18 +73,39 @@ export default function Home() {
     return rawAnswerKeys.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawAnswerKeys]);
 
-
   const updatesQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'breaking_news'), limit(5));
   }, [db]);
   const { data: updates, isLoading: updatesLoading } = useCollection<BreakingNews>(updatesQuery);
-  
+
+  const combinedUpdates = useMemo(() => {
+    const news = (updates || []).map(u => ({
+      ...u,
+      type: 'News'
+    }));
+    
+    const latestJobs = (jobs || []).slice(0, 5).map(job => ({
+      id: job.id,
+      title: `New Job: ${job.title}`,
+      url: `/jobs/${job.slug || job.id}`,
+      publicationDate: job.createdAt || job.postedDate,
+      relatedEntityType: 'jobs' as const,
+      type: 'Job'
+    }));
+
+    return [...news, ...latestJobs].sort((a, b) => {
+      const dateA = toDate(a.publicationDate || (a as any).createdAt);
+      const dateB = toDate(b.publicationDate || (b as any).createdAt);
+      return dateB.getTime() - dateA.getTime();
+    });
+  }, [updates, jobs]);
+
   const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading;
 
   return (
     <>
-      <HeroSearch />
+      <HeroSearch updates={combinedUpdates as any} />
       <JobCategories />
       <TabbedUpdates 
         jobs={jobs} 

@@ -425,7 +425,9 @@ export default async function JobDetailPage({ params }: Props) {
               </div>
 
               {/* 📊 SECTION 4 — VACANCY DETAILS */}
-              {job?.vacancy?.posts && job.vacancy.posts.length > 0 && (
+              {((job?.vacancy?.posts && job.vacancy.posts.length > 0) || 
+                (job?.vacancy?.total) || 
+                (job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0)) && (
                 <div className="bg-white rounded-xl shadow-sm border p-5">
                   <h3 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-blue-600" />
@@ -436,24 +438,51 @@ export default async function JobDetailPage({ params }: Props) {
                       Total Posts: <span className="text-blue-600 font-extrabold text-base bg-blue-50 px-2 py-0.5 rounded-md">{job.vacancy.total}</span>
                     </p>
                   )}
-                  <div className="overflow-x-auto rounded-lg border border-slate-100">
-                    <table className="w-full text-sm border-collapse">
-                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                        <tr>
-                          <th className="py-3 px-4 text-left font-bold w-2/3">Post Name</th>
-                          <th className="py-3 px-4 text-left font-bold">Number of Posts</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {job.vacancy.posts.map((post: any, idx: number) => (
-                          <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                            <td className="py-3 px-4 text-slate-700 font-medium">{post.name}</td>
-                            <td className="py-3 px-4 text-slate-800 font-bold">{post.count}</td>
+                  
+                  {job?.vacancy?.posts && job.vacancy.posts.length > 0 && (
+                    <div className="overflow-x-auto rounded-lg border border-slate-100 mb-4 last:mb-0">
+                      <table className="w-full text-sm border-collapse">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                          <tr>
+                            <th className="py-3 px-4 text-left font-bold w-2/3">Post Name</th>
+                            <th className="py-3 px-4 text-left font-bold">Number of Posts</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {job.vacancy.posts.map((post: any, idx: number) => (
+                            <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                              <td className="py-3 px-4 text-slate-700 font-medium">{post.name}</td>
+                              <td className="py-3 px-4 text-slate-800 font-bold">{post.count}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0 && (
+                    <div className="mt-4">
+                      <h4 className="font-semibold text-slate-700 text-sm mb-2">Category-wise Vacancy</h4>
+                      <div className="overflow-x-auto rounded-lg border border-slate-100">
+                        <table className="w-full text-sm border-collapse">
+                          <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                            <tr>
+                              <th className="py-3 px-4 text-left font-bold w-2/3">Category</th>
+                              <th className="py-3 px-4 text-left font-bold">Number of Posts</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {job.vacancy.categoryWise.map((cat: any, idx: number) => (
+                              <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                                <td className="py-3 px-4 text-slate-700 font-medium">{cat.category}</td>
+                                <td className="py-3 px-4 text-slate-800 font-bold">{cat.count}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
