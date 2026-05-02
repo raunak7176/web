@@ -40,7 +40,7 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
         </div>
         <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
         {isLoading ? <Skeleton className="h-4 w-12 rounded-md" /> :
-        <p className="text-xs font-medium text-muted-foreground">{count} Posts</p>
+        <p className="text-xs font-medium text-muted-foreground">{count} Post{count !== 1 ? 's' : ''}</p>
         }
       </div>
     </Link>

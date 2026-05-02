@@ -263,7 +263,7 @@ export function HeroSearch({ updates }: HeroSearchProps) {
           <div className="w-full space-y-10">
             <div className="flex flex-col items-center gap-6">
               <h1 className="text-3xl sm:text-5xl lg:text-7xl font-headline font-black tracking-tight leading-[1.1] w-full px-2 sm:px-4">
-                F<span className="relative inline-block">ı<span className="absolute left-1/2 -translate-x-1/2 -top-[0.1em] flex h-[0.22em] w-[0.22em]"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-[0.22em] w-[0.22em] bg-red-600 shadow-[0_0_15px_rgba(220,38,38,1)]"></span></span></span>nd Your <span className="italic">Dream</span> Government Job
+                <span className="whitespace-nowrap">F<span className="relative inline-block">ı<span className="absolute left-1/2 -translate-x-1/2 -top-[0.1em] flex h-[0.22em] w-[0.22em]"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-[0.22em] w-[0.22em] bg-red-600 shadow-[0_0_15px_rgba(220,38,38,1)]"></span></span></span>nd</span> Your <span className="italic">Dream</span> Government Job
               </h1>
               <p className="text-base sm:text-lg text-slate-900/80 font-semibold max-w-3xl mx-auto">
                 Search jobs, results, admit cards, and all exam updates from one place.

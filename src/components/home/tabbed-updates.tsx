@@ -176,14 +176,14 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         <Tabs defaultValue="jobs" className="w-full" onValueChange={(value) => setActiveTab(value)}>
-          <div className="md:sticky top-[79px] z-30 bg-background/80 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4 border-b">
+          <div className="md:sticky top-[79px] z-30 bg-background/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4 border-b">
              <div className="max-w-4xl mx-auto flex justify-center">
-                <div className="w-full sm:w-auto overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                    <TabsList className="h-auto p-1.5 bg-primary/10 rounded-xl w-full sm:w-auto">
-                        <TabsTrigger value="jobs" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Briefcase className="w-4 h-4"/>Latest Jobs</TabsTrigger>
-                        <TabsTrigger value="results" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Award className="w-4 h-4"/>Results</TabsTrigger>
-                        <TabsTrigger value="admitCards" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial gap-2"><Ticket className="w-4 h-4"/>Admit Cards</TabsTrigger>
-                        <TabsTrigger value="answerKeys" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><KeySquare className="w-4 h-4"/>Answer Keys</TabsTrigger>
+                <div className="w-full overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] pb-1 -mb-1 px-1 -mx-1">
+                    <TabsList className="h-auto p-1.5 bg-primary/5 rounded-xl w-max min-w-full sm:min-w-0 sm:w-auto mx-auto flex">
+                        <TabsTrigger value="jobs" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><Briefcase className="w-4 h-4 shrink-0"/>Latest Jobs</TabsTrigger>
+                        <TabsTrigger value="results" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><Award className="w-4 h-4 shrink-0"/>Results</TabsTrigger>
+                        <TabsTrigger value="admitCards" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><Ticket className="w-4 h-4 shrink-0"/>Admit Cards</TabsTrigger>
+                        <TabsTrigger value="answerKeys" className="px-4 sm:px-6 py-2 text-sm sm:text-base font-semibold data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md rounded-lg flex-1 sm:flex-initial flex gap-2"><KeySquare className="w-4 h-4 shrink-0"/>Answer Keys</TabsTrigger>
                     </TabsList>
                 </div>
              </div>
