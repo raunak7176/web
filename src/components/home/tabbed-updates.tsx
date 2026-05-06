@@ -74,7 +74,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid /> : 
                     !jobs || jobs.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No jobs available right now.</div> :
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {jobs.map((job) => <UpdateCard key={job.id} item={job} category="jobs" compact={true} />)}
+                        {jobs.map((job) => <UpdateCard key={job.id} item={job} category="jobs" />)}
                     </div>
                 }
               <div className="mt-8 text-center">
@@ -88,7 +88,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid /> :
                     !results || results.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No results available right now.</div> :
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {results.map((res) => <UpdateCard key={res.id} item={res} category="results" compact={true} />)}
+                        {results.map((res) => <UpdateCard key={res.id} item={res} category="results" />)}
                     </div>
                 }
                <div className="mt-8 text-center">
@@ -102,7 +102,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid /> :
                     !admitCards || admitCards.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No admit cards available right now.</div> :
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {admitCards.map((ac) => <UpdateCard key={ac.id} item={ac} category="admit-cards" compact={true} />)}
+                        {admitCards.map((ac) => <UpdateCard key={ac.id} item={ac} category="admit-cards" />)}
                     </div>
                 }
                <div className="mt-8 text-center">
@@ -116,7 +116,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
                 {isLoading ? <SkeletonGrid /> :
                     !answerKeys || answerKeys.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No answer keys available right now.</div> :
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {answerKeys.map((ak) => <UpdateCard key={ak.id} item={ak} category="answer-keys" compact={true} />)}
+                        {answerKeys.map((ak) => <UpdateCard key={ak.id} item={ak} category="answer-keys" />)}
                     </div>
                 }
                <div className="mt-8 text-center">
