@@ -3,14 +3,11 @@
 import Link from "next/link"
 import {
   Calendar,
-  Clock,
   Sparkles,
   ArrowRight,
-  Building2,
-  MapPin,
   GraduationCap,
   Cake,
-  Users,
+  Briefcase
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -35,32 +32,85 @@ function getDaysRemaining(dateString: string): number {
 }
 
 function formatDate(dateString: string) {
-    if (!dateString) return 'N/A';
+    if (!dateString) return '';
     try {
         return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch {
-        return 'N/A';
+        return '';
     }
 }
 
+function getTimeAgo(dateInput: any) {
+  if (!dateInput) return '';
+  try {
+    const d = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput.seconds * 1000);
+    const now = new Date();
+    const diffInMs = now.getTime() - d.getTime();
+    if (diffInMs < 0) return 'Just now';
+    
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+    if (diffInDays === 0) {
+      const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+      if (diffInHours === 0) return 'Just now';
+      return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
+    }
+    if (diffInDays < 30) return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+    const diffInMonths = Math.floor(diffInDays / 30);
+    return `${diffInMonths} month${diffInMonths > 1 ? 's' : ''} ago`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function formatValue(val: any) {
+  if (!val || val === 'N/A' || val === '' || String(val).trim() === '') 
+    return 'Check Notification';
+  return val;
+}
+
+function getCategoryColor(category: string) {
+  const cat = (category || '').toLowerCase();
+  if (cat.includes('ssc')) return 'border-t-blue-500';
+  if (cat.includes('railway')) return 'border-t-green-500';
+  if (cat.includes('bank')) return 'border-t-purple-500';
+  if (cat.includes('upsc')) return 'border-t-orange-500';
+  return 'border-t-slate-300';
+}
+
 export function JobCard({ job }: JobCardProps) {
-  const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || '';
+  const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || job.lastDate || '';
   const daysRemaining = getDaysRemaining(applicationEndDate);
   const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
-  const isExpired = daysRemaining === 0;
-
-  const qualification = job.eligibility?.qualification || (job as any).minQualification || 'Not Specified';
-  const ageLimit = (job.eligibility?.minAge && job.eligibility?.maxAge) 
+  
+  const qualificationRaw = job.eligibility?.qualification || (job as any).minQualification;
+  const ageLimitRaw = (job.eligibility?.minAge && job.eligibility?.maxAge) 
     ? `${job.eligibility.minAge}-${job.eligibility.maxAge} Years` 
-    : (job as any).ageLimit || 'Check Details';
-  const vacancies = job.vacancy?.total || (job as any).totalVacancies || 'Check Details';
+    : (job as any).ageLimit;
+  const vacanciesRaw = job.vacancy?.total || (job as any).totalVacancies || (job as any).totalVacancy;
+
+  const timeAgo = getTimeAgo(job.createdAt || job.updatedAt);
+  
+  // priority check logic
+  let statusBadge = null;
+  if (job.isNew || (job as any).priority === 'High') {
+    statusBadge = <span className="flex items-center gap-1 text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full uppercase tracking-tighter"><span className="size-2 rounded-full bg-red-600 animate-pulse"></span> NEW</span>;
+  } else if (isUrgent) {
+    statusBadge = <span className="flex items-center gap-1 text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full uppercase tracking-tighter"><span className="size-2 rounded-full bg-orange-600 animate-pulse"></span> URGENT</span>;
+  } else if ((job as any).priority === 'Latest' || daysRemaining > 7) {
+    if ((job as any).priority === 'Latest') {
+      statusBadge = <span className="flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full uppercase tracking-tighter"><span className="size-2 rounded-full bg-green-600"></span> LATEST</span>;
+    }
+  }
+
+  const postsText = vacanciesRaw ? `${vacanciesRaw} Vacancies` : '';
 
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-xl border bg-white transition-all duration-300",
-        "hover:shadow-xl hover:border-primary/20",
-        "border-slate-200 shadow-sm"
+        "group relative flex h-full flex-col overflow-hidden rounded-[12px] bg-white transition-all duration-300",
+        "border border-[#e5e7eb] border-t-[3px]",
+        "hover:shadow-lg hover:border-orange-500",
+        getCategoryColor(job.category || '')
       )}
     >
       <Link 
@@ -68,108 +118,73 @@ export function JobCard({ job }: JobCardProps) {
         className="absolute inset-0 z-0"
         aria-hidden="true"
       />
-      {/* Card Header with Title */}
-      <div className="p-5 pb-4 border-b border-slate-50 bg-slate-50/30">
-        <div className="flex justify-between items-start gap-3 mb-2">
-           <Badge variant="secondary" className="bg-primary/5 text-primary border-primary/10 text-[10px] font-bold uppercase tracking-widest">
-             {job.category || 'Job'}
-           </Badge>
-           {job.isNew && (
-             <span className="flex items-center gap-1 text-[10px] font-bold text-secondary uppercase tracking-tighter">
-                <Sparkles className="size-3 fill-secondary" /> New
-             </span>
-           )}
-        </div>
-        <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-primary transition-colors">
+      
+      {/* TOP BAR */}
+      <div className="flex justify-between items-start gap-3 p-4 pb-2 relative z-10">
+         <Badge variant="secondary" className="bg-slate-100 text-slate-700 hover:bg-slate-200 border-none text-[10px] font-bold uppercase tracking-widest rounded-full">
+           {job.category || 'Job'}
+         </Badge>
+         {statusBadge}
+      </div>
+
+      {/* TITLE SECTION */}
+      <div className="px-4 pb-4 relative z-10">
+        <h3 className="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.5rem] group-hover:text-orange-600 transition-colors">
           {job.title}
         </h3>
+        <p className="text-xs font-semibold text-slate-500 mt-1.5 truncate">
+          {job.authority || job.organization || 'Organization Not Specified'}
+        </p>
       </div>
 
-      {/* Info Section - The 5 Points */}
-      <div className="flex-1 p-5 space-y-4">
-        {/* 1. Department/Authority */}
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 size-7 rounded bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-            <Building2 className="size-4" />
-          </div>
+      {/* INFO GRID (2x2) */}
+      <div className="flex-1 px-4 pb-4 relative z-10">
+        <div className="grid grid-cols-2 gap-y-3 gap-x-2 bg-slate-50/50 rounded-lg p-3 border border-slate-100">
+          
+          {/* Posts */}
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">Department</p>
-            <p className="text-xs font-semibold text-slate-700 truncate">{job.authority}</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* 2. Min Qualification */}
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 size-7 rounded bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-              <GraduationCap className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">Qualification</p>
-              <p className="text-xs font-semibold text-slate-700 truncate">{qualification}</p>
-            </div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Briefcase className="size-3" /> Posts</p>
+            <p className="text-xs font-bold text-slate-700 truncate">{formatValue(postsText)}</p>
           </div>
 
-          {/* 3. Total Vacancy */}
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 size-7 rounded bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-              <Users className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">Vacancies</p>
-              <p className="text-xs font-semibold text-slate-700 truncate">{vacancies}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* 4. Age Limit */}
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 size-7 rounded bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-              <Cake className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">Age Limit</p>
-              <p className="text-xs font-semibold text-slate-700 truncate">{ageLimit}</p>
-            </div>
+          {/* Qualification */}
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5"><GraduationCap className="size-3" /> Qual</p>
+            <p className="text-xs font-bold text-slate-700 truncate">{formatValue(qualificationRaw)}</p>
           </div>
 
-          {/* 5. Last Date */}
-          <div className="flex items-start gap-3">
-            <div className={cn(
-              "mt-0.5 size-7 rounded flex items-center justify-center shrink-0",
-              isUrgent ? "bg-red-100 text-red-600" : "bg-slate-100 text-slate-500"
+          {/* Age */}
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Cake className="size-3" /> Age</p>
+            <p className="text-xs font-bold text-slate-700 truncate">{formatValue(ageLimitRaw)}</p>
+          </div>
+
+          {/* Last Date */}
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1 flex items-center gap-1.5"><Calendar className="size-3" /> Last Date</p>
+            <p className={cn(
+              "text-xs font-bold truncate",
+              isUrgent ? "text-red-600" : "text-slate-700"
             )}>
-              <Calendar className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1.5">Last Date</p>
-              <p className={cn(
-                "text-xs font-semibold truncate",
-                isUrgent ? "text-red-600" : "text-slate-700"
-              )}>
-                {formatDate(applicationEndDate)}
-              </p>
-            </div>
+              {formatValue(formatDate(applicationEndDate))}
+            </p>
           </div>
+
         </div>
       </div>
 
-      {/* Action Footer */}
-      <div className="p-5 pt-0">
+      {/* BOTTOM BAR */}
+      <div className="flex items-center justify-between p-4 pt-0 mt-auto border-t border-slate-50 relative z-10 mt-3">
+        <span className="text-[11px] font-medium text-slate-400">
+          {timeAgo ? `Posted ${timeAgo}` : ''}
+        </span>
         <Button
-          className={cn(
-            "w-full h-10 font-bold rounded-lg text-xs uppercase tracking-widest transition-all duration-300",
-            isExpired 
-              ? "bg-slate-100 text-slate-400 hover:bg-slate-100" 
-              : "bg-primary text-white hover:bg-slate-900 shadow-md hover:shadow-lg"
-          )}
+          size="sm"
+          className="h-8 px-3 font-bold rounded-md text-[11px] uppercase tracking-wider bg-orange-500 text-white hover:bg-orange-600 shadow-sm transition-all"
           asChild
-          disabled={isExpired}
         >
           <Link href={`/jobs/${job.slug || job.id}`}>
-            View Full Details
-            <ArrowRight className="size-3.5 ml-2 transition-transform group-hover:translate-x-1" />
+            View Details <ArrowRight className="size-3 ml-1.5" />
           </Link>
         </Button>
       </div>
