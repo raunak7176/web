@@ -19,25 +19,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${result.metaTitle || result.title} | True Jobs India`;
-  const description = result.metaDesc || result.shortDesc || `Check ${result.title}, result date, cutoff, merit list and direct result link. Get latest updates on True Jobs India.`;
+  const title = `${result.title} | True Jobs India`;
+  const description = result.meta_description || result.metaDescription || result.metaDesc || result.shortDesc || 
+    `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai. Abhi check karo.`;
 
   return {
     title,
     description,
     openGraph: {
-      title,
+      title: result.meta_title || result.metaTitle || result.title,
       description,
-      type: 'article',
-      url: `https://truejobsindia.in/results/${slug}`
+      url: `https://truejobsindia.com/results/${slug}`,
+      siteName: 'True Jobs India',
+      type: 'website',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description
-    },
-    other: {
-      keywords: "result, scorecard, merit list, cutoff, exam result"
+    alternates: {
+      canonical: `https://truejobsindia.com/results/${slug}`
     }
   };
 }

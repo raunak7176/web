@@ -57,88 +57,125 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const link = `/${category}/${item.slug || item.id}`;
 
     // Date logic
-    // For jobs, date is last date. For others, it's posted/result/release date.
     const date = isJob 
-        ? (item.importantDates?.find((d:any) => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date) 
+        ? (item.importantDates?.find((d:any) => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || item.lastDate) 
         : (item.postedDate || item.resultDate || item.releaseDate);
     
     const daysRemaining = isJob ? getDaysRemaining(date) : null;
     const isUrgent = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
     
-    // For "NEW" badge, use createdAt for jobs, or postedDate/releaseDate for others.
     const effectiveDate = item.createdAt || item.postedDate || item.releaseDate; 
 
-    // Eligibility logic for jobs
-    const qualification = isJob ? (item.eligibility?.qualification || (item as any).minQualification) : null;
-    const minAge = isJob ? (item.eligibility?.minAge || (item as any).minAge) : null;
-    const maxAge = isJob ? (item.eligibility?.maxAge || (item as any).maxAge) : null;
-    const ageLimit = (minAge && maxAge) ? `${minAge}-${maxAge} Yrs` : null;
-    const totalVacancy = isJob ? (item.vacancy?.total || (item as any).totalPosts) : null;
-
+    // Enhanced Normalization for Jobs
+    const qualification = isJob ? (item.eligibility?.qualification || item.minQualification || item.minQual || 'Check Details') : null;
+    const minAge = isJob ? (item.eligibility?.minAge || item.minAge) : null;
+    const maxAge = isJob ? (item.eligibility?.maxAge || item.maxAge) : null;
+    const ageLimit = (minAge && maxAge) ? `${minAge}-${maxAge} Yrs` : (item.ageLimit || null);
+    
+    const totalVacancy = isJob ? (item.vacancy?.total || item.totalVacancy || item.vacancyTotal || item.totalPosts) : null;
 
     return (
         <Link href={link} className="block group h-full">
             <div className={cn(
-                "bg-white p-4 rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-primary/50 transition-all h-full flex flex-col",
-                isJob && "border-t-2 border-t-accent"
+                "relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm transition-all duration-300 h-full flex flex-col",
+                "hover:shadow-xl hover:border-primary/30 hover:-translate-y-1",
+                isJob && "border-t-4 border-t-primary"
             )}>
-                {/* Top Section */}
-                <div className="flex justify-between items-start mb-2">
-                    <div className="flex-1 pr-2">
-                        <h4 className="font-bold text-primary group-hover:underline text-base leading-tight line-clamp-2">{item.title}</h4>
-                    </div>
-                    <div className="flex-shrink-0 text-right space-y-1">
+                {/* Badge Section */}
+                <div className="flex justify-between items-start mb-3">
+                    <div className="flex flex-wrap gap-2">
                         {isNew(effectiveDate) && (
-                            <div className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-green-100 text-green-700">
+                            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black bg-green-50 text-green-600 border border-green-100 uppercase tracking-wider">
                                 <Sparkles className="size-3" />
-                                NEW
-                            </div>
+                                New
+                            </span>
                         )}
-                        <div className={cn('flex items-center justify-end gap-1.5 text-xs font-semibold', (isJob && isUrgent) ? 'text-red-500' : 'text-muted-foreground')}>
-                           <Calendar className="size-3" />
-                           <span>{formatDate(date)}</span>
-                       </div>
+                        {isJob && isUrgent && (
+                            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black bg-red-50 text-red-600 border border-red-100 uppercase tracking-wider animate-pulse">
+                                Urgent
+                            </span>
+                        )}
+                    </div>
+                    <div className={cn(
+                        'flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest',
+                        (isJob && isUrgent) ? 'text-red-500' : 'text-slate-400'
+                    )}>
+                        <Calendar className="size-3" />
+                        <span>{formatDate(date)}</span>
                     </div>
                 </div>
 
-                {/* Bottom Section */}
-                <div className="mt-auto pt-3 border-t border-gray-100 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                    {isJob ? (
-                        <>
-                            {item.authority && (
-                                <div className="flex items-center gap-1.5">
-                                    <Briefcase className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground line-clamp-1">{item.authority}</span>
-                                </div>
-                            )}
-                             {qualification && (
-                                <div className="flex items-center gap-1.5">
-                                    <BookText className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{qualification}</span>
-                                </div>
-                            )}
-                            {ageLimit && (
-                                <div className="flex items-center gap-1.5">
-                                    <Cake className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{ageLimit}</span>
-                                </div>
-                            )}
-                            {totalVacancy && (
-                                <div className="flex items-center gap-1.5">
-                                    <Users className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{totalVacancy} Posts</span>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                       item.examName && (
-                        <div className="flex items-center gap-1.5">
-                            <Briefcase className="size-3.5 text-primary/70" />
-                            <span className="font-medium text-foreground line-clamp-1">{item.examName}</span>
-                        </div>
-                       )
+                {/* Title */}
+                <div className="mb-4 flex-1">
+                    <h4 className="font-bold text-slate-900 group-hover:text-primary transition-colors text-base leading-tight line-clamp-2">
+                        {item.title}
+                    </h4>
+                    {item.authority && (
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-1.5 line-clamp-1">
+                            {item.authority}
+                        </p>
                     )}
                 </div>
+
+                {/* Info Grid */}
+                {isJob && (
+                    <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-50 mt-auto">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="size-7 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 text-slate-500">
+                                <BookText className="size-3.5" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] font-bold text-slate-400 uppercase leading-none mb-1">Qual.</p>
+                                <p className="text-[11px] font-semibold text-slate-700 truncate">{qualification}</p>
+                            </div>
+                        </div>
+                        {totalVacancy && (
+                            <div className="flex items-center gap-2 min-w-0">
+                                <div className="size-7 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 text-slate-500">
+                                    <Users className="size-3.5" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase leading-none mb-1">Vacancies</p>
+                                    <p className="text-[11px] font-semibold text-slate-700 truncate">{totalVacancy}</p>
+                                </div>
+                            </div>
+                        )}
+                        {ageLimit && (
+                            <div className="flex items-center gap-2 min-w-0">
+                                <div className="size-7 rounded-lg bg-slate-50 flex items-center justify-center shrink-0 text-slate-500">
+                                    <Cake className="size-3.5" />
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="text-[9px] font-bold text-slate-400 uppercase leading-none mb-1">Age</p>
+                                    <p className="text-[11px] font-semibold text-slate-700 truncate">{ageLimit}</p>
+                                </div>
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="size-7 rounded-lg bg-primary/5 flex items-center justify-center shrink-0 text-primary">
+                                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[9px] font-bold text-primary uppercase leading-none mb-1">Action</p>
+                                <p className="text-[11px] font-bold text-primary truncate">Details</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {!isJob && (
+                    <div className="flex items-center justify-between pt-4 border-t border-slate-50 mt-auto">
+                        <div className="flex items-center gap-2">
+                             <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                <Briefcase className="size-4" />
+                             </div>
+                             <span className="text-xs font-bold text-slate-600 truncate max-w-[120px]">{item.examName || item.authority || 'Exam Update'}</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-primary font-bold text-xs uppercase tracking-wider group-hover:underline underline-offset-4">
+                            View <ArrowRight className="size-3" />
+                        </div>
+                    </div>
+                )}
             </div>
         </Link>
     );

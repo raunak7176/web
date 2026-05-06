@@ -69,12 +69,30 @@ function normalizeJobData(rawJob: any): JobPosting {
     if (total > 0 && !job.vacancy.total) {
       job.vacancy.total = total;
     }
-  } else if (rawJob.vacancyDetails && Array.isArray(rawJob.vacancyDetails) && (!job.vacancy?.posts || job.vacancy.posts.length === 0)) {
+  } else if ((rawJob.vacancyDetails || rawJob.postVacancies) && Array.isArray(rawJob.vacancyDetails || rawJob.postVacancies) && (!job.vacancy?.posts || job.vacancy.posts.length === 0)) {
+    const rawPosts = rawJob.vacancyDetails || rawJob.postVacancies;
     if (!job.vacancy) job.vacancy = {};
-    job.vacancy.posts = rawJob.vacancyDetails.map((v: any) => ({
+    job.vacancy.posts = rawPosts.map((v: any) => ({
       name: v.postName?.trim() || 'N/A',
-      count: parseInt(v.total, 10) || 0,
+      count: v.total || 0,
+      eligibility: v.eligibility || '',
     }));
+  }
+
+  // Handle case where vacancy might be a string (summary)
+  if (typeof rawJob.vacancy === 'string' && !job.vacancy?.total) {
+    const match = rawJob.vacancy.match(/(\d+)/);
+    if (match) {
+      if (!job.vacancy) job.vacancy = {};
+      job.vacancy.total = parseInt(match[1], 10);
+    }
+  }
+  
+  // Last resort: check vacancyTotal / totalVacancy field
+  if ((rawJob.vacancyTotal || rawJob.totalVacancy) && !job.vacancy?.total) {
+    if (!job.vacancy) job.vacancy = {};
+    const val = rawJob.vacancyTotal || rawJob.totalVacancy;
+    job.vacancy.total = isNaN(parseInt(val, 10)) ? val : parseInt(val, 10);
   }
 
   // Important Dates normalization
@@ -104,16 +122,23 @@ function normalizeJobData(rawJob: any): JobPosting {
   }
 
   // Documents normalization
-  if (rawJob.documentDetails && Array.isArray(rawJob.documentDetails) && !job.documents) {
-    job.documents = rawJob.documentDetails.map((doc: any) => ({
-      name: doc.title?.trim() || 'N/A',
-      desc: doc.description || '',
+  if ((rawJob.documentDetails || rawJob.docs) && Array.isArray(rawJob.documentDetails || rawJob.docs) && !job.documents) {
+    const rawDocs = rawJob.documentDetails || rawJob.docs;
+    job.documents = rawDocs.map((doc: any) => ({
+      name: doc.title?.trim() || doc.name?.trim() || 'N/A',
+      desc: doc.description || doc.desc || '',
     }));
   }
 
   // How to Apply normalization
-  if (rawJob.steps && Array.isArray(rawJob.steps) && !job.howToApply) {
-    job.howToApply = rawJob.steps;
+  if ((rawJob.steps || rawJob.applySteps) && Array.isArray(rawJob.steps || rawJob.applySteps) && !job.howToApply) {
+    const rawSteps = rawJob.steps || rawJob.applySteps;
+    job.howToApply = rawSteps.map((s: any) => typeof s === 'string' ? s : (s.desc || s.title || ''));
+  }
+
+  // Selection Process normalization
+  if (rawJob.selectionProcess && Array.isArray(rawJob.selectionProcess) && !job.selectionProcess) {
+    job.selectionProcess = rawJob.selectionProcess.map((s: any) => typeof s === 'string' ? s : (s.desc || s.title || ''));
   }
 
   return job;
@@ -129,23 +154,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const job = normalizeJobData(rawJob);
-  const title = `${(job as any).metaTitle || job.title} | True Jobs India`;
-  const description = (job as any).metaDesc || job.description || `Apply for ${job.title} by ${job.authority}. Check eligibility, dates, fee, and how to apply.`;
+  const job = rawJob as any;
+  const totalVacancy = job.total_vacancy || job.vacancyTotal || job.totalVacancy || job.vacancy?.total || 'various';
+  const lastDate = job.last_date || job.lastDate || job.dates?.find((d: any) => d.title.toLowerCase().includes('last'))?.value || 'soon';
+  
+  const title = `${job.title} | True Jobs India`;
+  const description = job.meta_description || job.metaDescription || 
+    `${job.authority || job.organization || 'Department'} ne ${totalVacancy} vacancies nikali hain. Last date: ${lastDate}. Abhi apply karo.`;
 
   return {
     title,
     description,
     openGraph: {
-      title,
-      description,
-      type: 'article',
+      title: job.meta_title || job.metaTitle || job.title,
+      description: job.meta_description || job.metaDescription || description,
+      url: `https://truejobsindia.com/jobs/${slug}`,
+      siteName: 'True Jobs India',
+      type: 'website',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    alternates: {
+      canonical: `https://truejobsindia.com/jobs/${slug}`
+    }
   };
 }
 
@@ -427,7 +456,8 @@ export default async function JobDetailPage({ params }: Props) {
               {/* 📊 SECTION 4 — VACANCY DETAILS */}
               {((job?.vacancy?.posts && job.vacancy.posts.length > 0) || 
                 (job?.vacancy?.total) || 
-                (job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0)) && (
+                (job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0) ||
+                (job?.vacancyTotal)) && (
                 <div className="bg-white rounded-xl shadow-sm border p-5">
                   <h3 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-blue-600" />

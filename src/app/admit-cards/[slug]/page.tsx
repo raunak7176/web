@@ -19,25 +19,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${data.metaTitle || data.title} | Download Admit Card 2026`;
-  const description = data.metaDesc || `Download ${data.title}. Check exam date, admit card release date, and direct link. Get latest updates on True Jobs India.`;
+  const title = `${data.title} | True Jobs India`;
+  const description = data.meta_description || data.metaDescription || data.metaDesc || 
+    `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai. Abhi download karo.`;
 
   return {
     title,
     description,
     openGraph: {
-      title,
+      title: data.meta_title || data.metaTitle || data.title,
       description,
-      type: 'article',
-      url: `https://truejobsindia.in/admit-cards/${slug}`
+      url: `https://truejobsindia.com/admit-cards/${slug}`,
+      siteName: 'True Jobs India',
+      type: 'website',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description
-    },
-    other: {
-      keywords: "admit card, hall ticket, exam date, download admit card"
+    alternates: {
+      canonical: `https://truejobsindia.com/admit-cards/${slug}`
     }
   };
 }

@@ -12,19 +12,29 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const syllabus = await getEntityBySlug('syllabus', slug) as Syllabus | null;
+  const syllabus = await getEntityBySlug('syllabus', slug) as any;
   
   if (!syllabus) {
     return { title: 'Syllabus Not Found' };
   }
 
   const title = `${syllabus.title} - Exam Syllabus & Pattern | True Jobs India`;
-  const description = syllabus.description || `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`;
+  const description = syllabus.meta_description || syllabus.metaDescription || syllabus.description || 
+    `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`;
 
   return {
     title,
     description,
-    openGraph: { title, description },
+    openGraph: { 
+      title: syllabus.meta_title || syllabus.metaTitle || title, 
+      description,
+      url: `https://truejobsindia.com/syllabus/${slug}`,
+      siteName: 'True Jobs India',
+      type: 'website',
+    },
+    alternates: {
+      canonical: `https://truejobsindia.com/syllabus/${slug}`
+    }
   };
 }
 

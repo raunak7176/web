@@ -63,6 +63,11 @@ export function JobCard({ job }: JobCardProps) {
         "border-slate-200 shadow-sm"
       )}
     >
+      <Link 
+        href={`/jobs/${job.slug || job.id}`} 
+        className="absolute inset-0 z-0"
+        aria-hidden="true"
+      />
       {/* Card Header with Title */}
       <div className="p-5 pb-4 border-b border-slate-50 bg-slate-50/30">
         <div className="flex justify-between items-start gap-3 mb-2">

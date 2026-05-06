@@ -19,25 +19,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${data.metaTitle || data.title} | Download Answer Key 2026`;
-  const description = data.metaDesc || `Download ${data.title}, check correct answers, objection process, and direct link on True Jobs India.`;
+  const title = `${data.title} | True Jobs India`;
+  const description = data.meta_description || data.metaDescription || data.metaDesc || 
+    `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ki answer key release kar di hai. Abhi download karo aur check karo.`;
 
   return {
     title,
     description,
     openGraph: {
-      title,
+      title: data.meta_title || data.metaTitle || data.title,
       description,
-      type: 'article',
-      url: `https://truejobsindia.in/answer-keys/${slug}`
+      url: `https://truejobsindia.com/answer-keys/${slug}`,
+      siteName: 'True Jobs India',
+      type: 'website',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description
-    },
-    other: {
-      keywords: "answer key, solution, exam answers, objection"
+    alternates: {
+      canonical: `https://truejobsindia.com/answer-keys/${slug}`
     }
   };
 }

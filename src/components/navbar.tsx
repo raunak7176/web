@@ -131,9 +131,9 @@ export function Navbar() {
                       <Button
                         variant="ghost"
                         className={cn(
-                          'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
+                          'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:underline underline-offset-4',
                           isActive
-                            ? 'bg-white/10 text-white'
+                            ? 'bg-white/10 text-white underline'
                             : 'text-primary-foreground/80 hover:text-white',
                           'data-[state=open]:bg-white/10 data-[state=open]:text-white'
                         )}
@@ -187,9 +187,9 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
+                  'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:underline underline-offset-4',
                   isActive
-                    ? 'bg-white/10 text-white'
+                    ? 'bg-white/10 text-white underline'
                     : 'text-primary-foreground/80 hover:text-white'
                 )}
               >
