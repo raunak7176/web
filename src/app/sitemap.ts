@@ -32,26 +32,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   
   for (const col of collections) {
     try {
-      // Trying "published" (lowercase) first as requested
       const q = query(
         collection(db, col.name),
-        where('status', 'in', ['published', 'Published'])
+        where('status', '==', 'published')
       )
       const snapshot = await getDocs(q)
       snapshot.forEach(doc => {
         const data = doc.data()
         if (data.slug) {
-          // Attempt to get a valid date
-          let lastModified = new Date();
-          if (data.updatedAt?.toDate) {
-            lastModified = data.updatedAt.toDate();
-          } else if (data.createdAt?.toDate) {
-            lastModified = data.createdAt.toDate();
-          }
-
           dynamicPages.push({
             url: `${baseUrl}/${col.path}/${data.slug}`,
-            lastModified: lastModified,
+            lastModified: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
             changeFrequency: 'daily' as const,
             priority: 0.8,
           })
