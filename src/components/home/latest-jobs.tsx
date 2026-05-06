@@ -43,6 +43,7 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
                     ...job,
                     isNew: isJobNew(job.postedDate),
                     }} 
+                    compact={true}
                 />
               ))}
             </div>

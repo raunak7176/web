@@ -72,10 +72,11 @@ function isValid(val: any) {
 }
 
 interface JobCardProps {
-  job: JobPosting
+  job: JobPosting;
+  compact?: boolean;
 }
 
-export function JobCard({ job }: JobCardProps) {
+export function JobCard({ job, compact = false }: JobCardProps) {
   const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || job.lastDate || '';
   const daysRemaining = getDaysRemaining(applicationEndDate);
   const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
@@ -166,7 +167,7 @@ export function JobCard({ job }: JobCardProps) {
   }
 
   return (
-    <div className={`job-card ${isClosed ? 'closed' : ''}`} style={{ '--accent-color': color } as React.CSSProperties}>
+    <div className={`job-card ${isClosed ? 'closed' : ''} ${compact ? 'compact' : ''}`} style={{ '--accent-color': color } as React.CSSProperties}>
       {/* Clickable Area */}
       <Link href={`/jobs/${job.slug || job.id}`} className="absolute inset-0 z-0" aria-hidden="true" />
       

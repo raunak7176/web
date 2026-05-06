@@ -194,3 +194,47 @@
     font-size: 12px;
   }
 }
+
+/* Compact version for Homepage */
+.job-card.compact {
+  max-width: 100%;
+}
+
+.job-card.compact .card-content {
+  padding: 12px;
+  gap: 4px;
+}
+
+.job-card.compact .job-title {
+  font-size: 14px;
+}
+
+.job-card.compact .organization {
+  font-size: 12px;
+}
+
+.job-card.compact .meta-row {
+  margin-top: 2px;
+  gap: 6px;
+}
+
+.job-card.compact .meta-item {
+  font-size: 11px;
+}
+
+.job-card.compact .card-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.job-card.compact .details-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.job-card.compact .category-badge,
+.job-card.compact .status-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+}
+

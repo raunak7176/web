@@ -39,7 +39,7 @@ export default function AdmitCardsPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4">
 
         {/* Header */}
         <div className="flex items-center gap-4 mb-10">
@@ -57,16 +57,16 @@ export default function AdmitCardsPage() {
 
         {/* Loading */}
         {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-48 rounded-xl" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-44 rounded-xl" />
             ))}
           </div>
         )}
 
         {/* Cards */}
         {!isLoading && sortedCards && sortedCards.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {sortedCards.map((card) => (
               <PortalCard
                 key={card.id}
