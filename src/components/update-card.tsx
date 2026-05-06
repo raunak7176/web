@@ -95,80 +95,81 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
     return (
         <Link href={link} className="block group h-full">
             <div className={cn(
-                "relative bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 h-full flex flex-col",
-                "hover:shadow-md hover:border-primary/20 hover:-translate-y-0.5",
-                "border-l-[3px]",
-                compact && "max-w-[300px] mx-auto"
+                "relative bg-white p-4 rounded-xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07)] transition-all duration-500 h-full flex flex-col",
+                "hover:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)] hover:border-primary/20 hover:-translate-y-1",
+                "before:absolute before:inset-0 before:rounded-xl before:bg-gradient-to-br before:from-transparent before:to-slate-50/50 before:opacity-0 group-hover:before:opacity-100 before:transition-opacity",
+                "border-l-[4px]",
+                compact ? "w-full sm:max-w-[320px] mx-auto" : "w-full"
             )} style={{ borderLeftColor: accentColor }}>
                 {/* Header */}
-                <div className="flex justify-between items-center mb-2">
-                    <div className="flex items-center gap-1.5">
+                <div className="flex justify-between items-center mb-3 relative z-10">
+                    <div className="flex items-center gap-2">
                         {isNew(effectiveDate) && (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-red-600 uppercase tracking-tight">
-                                <span className="size-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-50 text-[10px] font-bold text-red-600 border border-red-100/50 uppercase tracking-tight">
+                                <span className="size-1.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_8px_rgba(220,38,38,0.5)]"></span>
                                 New
                             </span>
                         )}
                         {isJob && isUrgent && (
-                            <span className="text-[10px] font-bold text-orange-600 uppercase tracking-tight">
+                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-600 border border-amber-100/50 uppercase tracking-tight">
                                 Urgent
                             </span>
                         )}
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <Calendar className="size-3" />
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5 bg-slate-50/80 px-2 py-0.5 rounded-md border border-slate-100/50">
+                        <Calendar className="size-3 text-slate-400" />
                         <span>{formatDate(date)}</span>
                     </div>
                 </div>
 
-                {/* Title */}
-                <div className="flex-1 min-w-0">
+                {/* Title Section */}
+                <div className="flex-1 min-w-0 relative z-10">
                     <h4 className={cn(
-                        "font-bold text-slate-900 group-hover:text-primary transition-colors leading-tight line-clamp-2",
-                        compact ? "text-[13px]" : "text-[14px]"
+                        "font-extrabold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
+                        compact ? "text-[14px]" : "text-[15px]"
                     )}>
                         {item.title}
                     </h4>
                     {(item.authority || item.organization) && (
-                        <p className="text-[11px] text-slate-500 mt-1 truncate">
-                            · {item.authority || item.organization}
+                        <p className="text-[11px] font-semibold text-slate-500 mt-1.5 flex items-center gap-1">
+                            <span className="size-1 rounded-full bg-slate-300"></span>
+                            <span className="truncate">{item.authority || item.organization}</span>
                         </p>
                     )}
                 </div>
 
-                {/* Info Section */}
+                {/* Info Section - Premium Icons */}
                 {isJob && (hasQual(qualification) || hasVac(totalVacancy)) && (
-                    <div className="flex items-center gap-2 mt-2.5 text-[11px] text-slate-500 overflow-hidden whitespace-nowrap">
+                    <div className="flex items-center gap-3 mt-4 relative z-10 overflow-hidden">
                         {hasVac(totalVacancy) && (
-                            <span className="inline-flex items-center gap-1 shrink-0">
-                                <Users className="size-3" />
-                                <span className="truncate max-w-[70px]">{totalVacancy}</span>
-                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
+                                <Users className="size-3 text-slate-400" />
+                                <span className="text-[11px] font-bold text-slate-600">{totalVacancy}</span>
+                            </div>
                         )}
-                        {hasVac(totalVacancy) && hasQual(qualification) && <span className="text-slate-300">|</span>}
                         {hasQual(qualification) && (
-                            <span className="inline-flex items-center gap-1 shrink-0">
-                                <GraduationCap className="size-3" />
-                                <span className="truncate max-w-[100px]">{qualification}</span>
-                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
+                                <GraduationCap className="size-3 text-slate-400" />
+                                <span className="text-[11px] font-bold text-slate-600 truncate max-w-[100px]">{qualification}</span>
+                            </div>
                         )}
                     </div>
                 )}
 
                 {!isJob && (
-                    <div className="flex items-center gap-2 mt-2.5 text-[11px] text-slate-500 truncate">
-                        <Briefcase className="size-3 shrink-0" />
-                        <span className="truncate">{item.examName || item.authority || item.organization || 'Exam Update'}</span>
+                    <div className="flex items-center gap-2 mt-4 relative z-10 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
+                        <Briefcase className="size-3 text-slate-400 shrink-0" />
+                        <span className="text-[11px] font-bold text-slate-600 truncate">{item.examName || item.authority || item.organization || 'Exam Update'}</span>
                     </div>
                 )}
 
                 {/* Action Footer */}
-                <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-50">
-                    <span className="text-[10px] text-slate-400 font-medium">
+                <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-slate-100 relative z-10">
+                    <span className="text-[10px] text-slate-400 font-bold tracking-tight uppercase">
                         {getTimeAgoCompact(effectiveDate)}
                     </span>
-                    <div className="flex items-center gap-1 text-primary font-bold text-[11px] uppercase tracking-wider group-hover:translate-x-0.5 transition-transform">
-                        Details <ArrowRight className="size-3" />
+                    <div className="flex items-center gap-1.5 text-primary font-black text-[11px] uppercase tracking-wider group-hover:gap-2.5 transition-all bg-primary/5 px-3 py-1.5 rounded-full border border-primary/10">
+                        Details <ArrowRight className="size-3.5" />
                     </div>
                 </div>
             </div>

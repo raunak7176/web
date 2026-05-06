@@ -18,8 +18,8 @@ interface TabbedUpdatesProps {
 }
 
 const SkeletonGrid = ({ columns = 4 }: { columns?: number }) => (
-    <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4`}>
-        {Array.from({ length: 10 }).map((_, i) => (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm">
                 <Skeleton className="h-4 w-3/4 mb-2" />
                 <Skeleton className="h-3 w-1/2 mb-4" />
@@ -44,7 +44,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
 
   return (
     <section className="py-16 sm:py-20 bg-background">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         <Tabs defaultValue="jobs" className="w-full" onValueChange={(value) => setActiveTab(value)}>
           <div className="md:sticky top-[79px] z-30 bg-background/95 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4 border-b">
@@ -71,9 +71,9 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
           
           <div className="mt-8">
             <TabsContent value="jobs" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
-                {isLoading ? <SkeletonGrid columns={5} /> : 
+                {isLoading ? <SkeletonGrid /> : 
                     !jobs || jobs.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No jobs available right now.</div> :
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {jobs.map((job) => <UpdateCard key={job.id} item={job} category="jobs" compact={true} />)}
                     </div>
                 }
@@ -85,9 +85,9 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
             </TabsContent>
 
             <TabsContent value="results" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
-                {isLoading ? <SkeletonGrid columns={5} /> :
+                {isLoading ? <SkeletonGrid /> :
                     !results || results.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No results available right now.</div> :
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {results.map((res) => <UpdateCard key={res.id} item={res} category="results" compact={true} />)}
                     </div>
                 }
@@ -99,9 +99,9 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
             </TabsContent>
 
             <TabsContent value="admitCards" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
-                {isLoading ? <SkeletonGrid columns={5} /> :
+                {isLoading ? <SkeletonGrid /> :
                     !admitCards || admitCards.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No admit cards available right now.</div> :
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {admitCards.map((ac) => <UpdateCard key={ac.id} item={ac} category="admit-cards" compact={true} />)}
                     </div>
                 }
@@ -113,9 +113,9 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
             </TabsContent>
             
             <TabsContent value="answerKeys" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
-                {isLoading ? <SkeletonGrid columns={5} /> :
+                {isLoading ? <SkeletonGrid /> :
                     !answerKeys || answerKeys.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No answer keys available right now.</div> :
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {answerKeys.map((ak) => <UpdateCard key={ak.id} item={ak} category="answer-keys" compact={true} />)}
                     </div>
                 }
