@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { name: 'jobs', path: 'jobs' },
     { name: 'results', path: 'results' },
     { name: 'admit_cards', path: 'admit-cards' },
-    { name: 'answer_keys', path: 'answer-keys' },
+    { name: 'answer-keys', path: 'answer-keys' },
     { name: 'syllabus', path: 'syllabus' },
   ]
   
@@ -32,14 +32,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   
   for (const col of collections) {
     try {
-      const q = query(
-        collection(db, col.name),
-        where('status', '==', 'published')
-      )
+      const q = query(collection(db, col.name))
       const snapshot = await getDocs(q)
       snapshot.forEach(doc => {
         const data = doc.data()
-        if (data.slug) {
+        
+        // We skip "draft" status if it exists, otherwise include it
+        const isDraft = data.status && data.status.toLowerCase() === 'draft';
+        
+        if (data.slug && !isDraft) {
           dynamicPages.push({
             url: `${baseUrl}/${col.path}/${data.slug}`,
             lastModified: data.updatedAt?.toDate ? data.updatedAt.toDate() : new Date(),
