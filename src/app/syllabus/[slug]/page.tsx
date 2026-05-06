@@ -18,16 +18,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Syllabus Not Found' };
   }
 
-  const title = `${syllabus.title} - Exam Syllabus & Pattern | True Jobs India`;
-  const description = syllabus.meta_description || syllabus.metaDescription || syllabus.description || 
-    `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`;
-
   return {
-    title,
-    description,
+    title: `${syllabus.title} - Exam Syllabus & Pattern | True Jobs India`,
+    description: syllabus.meta_description || 
+      `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`,
     openGraph: { 
-      title: syllabus.meta_title || syllabus.metaTitle || title, 
-      description,
+      title: syllabus.meta_title || syllabus.title, 
+      description: syllabus.meta_description,
       url: `https://truejobsindia.com/syllabus/${slug}`,
       siteName: 'True Jobs India',
       type: 'website',
@@ -35,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://truejobsindia.com/syllabus/${slug}`
     }
-  };
+  }
 }
 
 export default async function SyllabusDetailPage({ params }: Props) {

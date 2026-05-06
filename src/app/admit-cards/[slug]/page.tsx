@@ -19,16 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${data.title} | True Jobs India`;
-  const description = data.meta_description || data.metaDescription || data.metaDesc || 
-    `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai. Abhi download karo.`;
-
   return {
-    title,
-    description,
+    title: `${data.title} | True Jobs India`,
+    description: data.meta_description || 
+      `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai. Abhi download karo.`,
     openGraph: {
-      title: data.meta_title || data.metaTitle || data.title,
-      description,
+      title: data.meta_title || data.title,
+      description: data.meta_description,
       url: `https://truejobsindia.com/admit-cards/${slug}`,
       siteName: 'True Jobs India',
       type: 'website',
@@ -36,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://truejobsindia.com/admit-cards/${slug}`
     }
-  };
+  }
 }
 
 export default async function AdmitCardDetailPage({ params }: Props) {

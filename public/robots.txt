@@ -1,7 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /login/
-Disallow: /api/
-
 Sitemap: https://truejobsindia.com/sitemap.xml

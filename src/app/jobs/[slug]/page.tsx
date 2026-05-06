@@ -158,16 +158,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const totalVacancy = job.total_vacancy || job.vacancyTotal || job.totalVacancy || job.vacancy?.total || 'various';
   const lastDate = job.last_date || job.lastDate || job.dates?.find((d: any) => d.title.toLowerCase().includes('last'))?.value || 'soon';
   
-  const title = `${job.title} | True Jobs India`;
-  const description = job.meta_description || job.metaDescription || 
-    `${job.authority || job.organization || 'Department'} ne ${totalVacancy} vacancies nikali hain. Last date: ${lastDate}. Abhi apply karo.`;
-
   return {
-    title,
-    description,
+    title: `${job.title} | True Jobs India`,
+    description: job.meta_description || 
+      `${job.organization || job.authority || 'Department'} ne ${totalVacancy} vacancies nikali hain. Last date: ${lastDate}. Abhi apply karo.`,
     openGraph: {
-      title: job.meta_title || job.metaTitle || job.title,
-      description: job.meta_description || job.metaDescription || description,
+      title: job.meta_title || job.title,
+      description: job.meta_description,
       url: `https://truejobsindia.com/jobs/${slug}`,
       siteName: 'True Jobs India',
       type: 'website',
@@ -175,7 +172,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://truejobsindia.com/jobs/${slug}`
     }
-  };
+  }
 }
 
 export default async function JobDetailPage({ params }: Props) {

@@ -19,16 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${result.title} | True Jobs India`;
-  const description = result.meta_description || result.metaDescription || result.metaDesc || result.shortDesc || 
-    `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai. Abhi check karo.`;
-
   return {
-    title,
-    description,
+    title: `${result.title} | True Jobs India`,
+    description: result.meta_description || 
+      `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai. Abhi check karo.`,
     openGraph: {
-      title: result.meta_title || result.metaTitle || result.title,
-      description,
+      title: result.meta_title || result.title,
+      description: result.meta_description,
       url: `https://truejobsindia.com/results/${slug}`,
       siteName: 'True Jobs India',
       type: 'website',
@@ -36,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `https://truejobsindia.com/results/${slug}`
     }
-  };
+  }
 }
 
 export default async function ResultDetailPage({ params }: Props) {
