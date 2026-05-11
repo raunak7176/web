@@ -7,7 +7,6 @@ import {
   Award,
   BookCopy,
   KeySquare,
-  GraduationCap,
   Train,
   Building2,
   Landmark,
@@ -17,7 +16,6 @@ import {
   HardHat,
   School,
   ShieldCheck,
-  FileText,
   Ticket,
   BookOpen
 } from 'lucide-react';
@@ -32,15 +30,15 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
   return (
     <Link
       href={item.href}
-      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-green-50 hover:border-green-200"
+      className="group block rounded-xl border bg-white p-4 sm:p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-green-50 hover:border-green-200"
     >
-      <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex items-center justify-center size-14 rounded-full bg-primary/10 text-primary transition-colors">
-            <Icon className="h-7 w-7" />
+      <div className="flex flex-col items-center justify-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-center size-10 sm:size-14 rounded-full bg-primary/10 text-primary transition-colors">
+            <Icon className="h-5 w-5 sm:h-7 sm:w-7" />
         </div>
-        <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
-        {isLoading ? <Skeleton className="h-4 w-12 rounded-md" /> :
-        <p className="text-xs font-medium text-muted-foreground">{count} Posts</p>
+        <h3 className="text-xs sm:text-sm font-bold text-foreground line-clamp-1">{item.name}</h3>
+        {isLoading ? <Skeleton className="h-3 w-8 sm:w-12 rounded-md" /> :
+        <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">{count} Posts</p>
         }
       </div>
     </Link>
@@ -88,7 +86,7 @@ export function JobCategories() {
   useEffect(() => {
     const intervalId = setInterval(() => {
         setCurrentIndex(prev => prev + 1);
-    }, 5000); // 5 seconds
+    }, 5000);
     return () => clearInterval(intervalId);
   }, []);
 
@@ -137,21 +135,21 @@ export function JobCategories() {
   }, [jobs]);
 
   return (
-    <section className="bg-slate-50 py-16 sm:py-20">
+    <section className="bg-slate-50 py-10 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center mb-12">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex items-center justify-center">
+        <div className="mx-auto max-w-2xl text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex flex-wrap items-center justify-center gap-1">
               <span>Browse&nbsp;</span>
-              <div className="relative h-10 w-60 sm:w-72 overflow-hidden">
+              <div className="relative h-8 sm:h-10 w-[140px] sm:w-[280px] overflow-hidden inline-block align-middle">
                 <div
                   className={`absolute left-0 top-0 w-full ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
-                  style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
+                  style={{ transform: `translateY(-${currentIndex * (typeof window !== 'undefined' && window.innerWidth < 640 ? 2 : 2.5)}rem)` }}
                 >
                   {animatedWordsWithLoop.map((item, index) => (
                     <Link
                       href={item.href}
                       key={`${item.text}-${index}`}
-                      className="h-10 text-primary flex items-center justify-center hover:underline"
+                      className="h-8 sm:h-10 text-primary flex items-center justify-center hover:underline whitespace-nowrap"
                     >
                       {item.text}
                     </Link>
@@ -159,19 +157,19 @@ export function JobCategories() {
                 </div>
               </div>
             </h2>
-             <p className="mt-2 text-lg text-muted-foreground">
+             <p className="mt-2 text-sm sm:text-lg text-muted-foreground">
                 यहां से श्रेणी और विभाग के अनुसार नौकरियां खोजें
             </p>
         </div>
 
         <Tabs defaultValue="category" className="w-full max-w-5xl mx-auto">
-          <TabsList className="grid w-full grid-cols-2 p-1 h-auto rounded-xl ring-1 ring-black/5">
-            <TabsTrigger value="category" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md">By Category</TabsTrigger>
-            <TabsTrigger value="department" className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md">By Department</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 p-1 h-10 sm:h-auto rounded-xl ring-1 ring-black/5 bg-white/50">
+            <TabsTrigger value="category" className="py-1.5 sm:py-2.5 text-xs sm:text-sm rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-md font-bold">By Category</TabsTrigger>
+            <TabsTrigger value="department" className="py-1.5 sm:py-2.5 text-xs sm:text-sm rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-md font-bold">By Department</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="category" className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <TabsContent value="category" className="mt-6 sm:mt-8 animate-in fade-in duration-500">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
               {categories.map((item) => (
                 <CategoryCard 
                   key={item.name} 
@@ -183,8 +181,8 @@ export function JobCategories() {
             </div>
           </TabsContent>
 
-          <TabsContent value="department" className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <TabsContent value="department" className="mt-6 sm:mt-8 animate-in fade-in duration-500">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                {departments.map((item) => (
                 <CategoryCard 
                   key={item.name} 

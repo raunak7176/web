@@ -22,10 +22,9 @@ const isExternalLink = (link: string) => {
   return link.startsWith('http');
 };
 
-// Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
-  if (!date) return new Date(0); // Return epoch for null/undefined dates
-  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  if (!date) return new Date(0);
+  if (date.seconds) return new Date(date.seconds * 1000);
   try {
     const d = new Date(date);
     if (isNaN(d.getTime())) return new Date(0);
@@ -34,7 +33,6 @@ const toDate = (date: any): Date => {
     return new Date(0);
   }
 };
-
 
 export function NewsTicker() {
   const db = useFirestore();
@@ -56,7 +54,6 @@ export function NewsTicker() {
 
   const { data: news, isLoading: newsLoading } = useCollection<BreakingNews>(newsQuery);
   const { data: jobs, isLoading: jobsLoading } = useCollection<JobPosting>(jobsQuery);
-
 
   const displayNews = useMemo(() => {
     if (newsLoading || jobsLoading) return [];
@@ -104,15 +101,15 @@ export function NewsTicker() {
 
   if (newsLoading || jobsLoading) {
     return (
-      <div className="relative flex items-center overflow-hidden bg-urgent h-10">
-        <div className="z-10 flex h-full shrink-0 items-center gap-2 bg-[#b91c1c] px-4 py-2.5 shadow-[4px_0_12px_rgba(0,0,0,0.2)]">
-          <Bell className="size-4 text-white" />
-          <span className="hidden text-xs font-bold text-white uppercase tracking-wider sm:inline">
+      <div className="relative flex items-center overflow-hidden bg-urgent h-8 sm:h-10">
+        <div className="z-10 flex h-full shrink-0 items-center gap-2 bg-[#b91c1c] px-3 sm:px-4 py-1.5 sm:py-2.5 shadow-[4px_0_12px_rgba(0,0,0,0.2)]">
+          <Bell className="size-3 sm:size-4 text-white" />
+          <span className="hidden text-[10px] sm:text-xs font-bold text-white uppercase tracking-wider xs:inline">
             Breaking
           </span>
         </div>
-        <div className="flex-1 px-8">
-          <Skeleton className="h-4 w-1/2 bg-white/30 rounded" />
+        <div className="flex-1 px-4 sm:px-8">
+          <Skeleton className="h-3 sm:h-4 w-1/2 bg-white/30 rounded" />
         </div>
       </div>
     );
@@ -129,14 +126,14 @@ export function NewsTicker() {
               href={link} 
               target={isExternal ? '_blank' : '_self'}
               rel={isExternal ? 'noopener noreferrer' : ''}
-              className="inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-yellow-300 hover:underline"
+              className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-bold text-white transition-colors hover:text-yellow-300 hover:underline"
             >
               {isNew(item.publicationDate) && item.id !== '1' && (
-                  <span className="text-xs font-bold bg-yellow-300 text-red-700 px-1.5 py-0.5 rounded-md animate-pulse">NEW</span>
+                  <span className="text-[9px] sm:text-xs font-extrabold bg-yellow-300 text-red-700 px-1 py-0.5 rounded-md animate-pulse">NEW</span>
               )}
               <span>{item.title}</span>
             </Link>
-            <span className="mx-6 text-white/60 font-bold">•</span>
+            <span className="mx-4 sm:mx-6 text-white/60 font-bold">•</span>
           </React.Fragment>
         )
       })}
@@ -145,23 +142,23 @@ export function NewsTicker() {
 
   return (
     <div
-      className="relative flex items-center overflow-hidden bg-urgent"
+      className="relative flex items-center overflow-hidden bg-urgent h-8 sm:h-10"
       role="marquee"
       aria-label="Breaking news alerts"
     >
-      <div className="z-10 relative flex shrink-0 items-center gap-2 bg-[#b91c1c] px-4 py-2.5 shadow-[4px_0_12px_rgba(0,0,0,0.2)]">
-        <Bell className="size-4 animate-pulse text-white" />
-        <span className="hidden text-xs font-bold text-white uppercase tracking-wider sm:inline">
+      <div className="z-10 relative flex h-full shrink-0 items-center gap-2 bg-[#b91c1c] px-3 sm:px-4 py-1.5 sm:py-2.5 shadow-[4px_0_12px_rgba(0,0,0,0.2)]">
+        <Bell className="size-3 sm:size-4 animate-pulse text-white" />
+        <span className="hidden text-[10px] sm:text-xs font-bold text-white uppercase tracking-wider xs:inline">
           Breaking
         </span>
       </div>
 
-      <div className="flex min-w-0 flex-1 overflow-hidden">
-        <div className="flex animate-scroll hover:[animation-play-state:paused] whitespace-nowrap py-2.5">
-          <div className="flex items-center px-4">
+      <div className="flex min-w-0 flex-1 overflow-hidden h-full">
+        <div className="flex animate-scroll hover:[animation-play-state:paused] whitespace-nowrap h-full items-center">
+          <div className="flex items-center px-2 sm:px-4">
              <TickerItems />
           </div>
-          <div aria-hidden="true" className="flex items-center px-4">
+          <div aria-hidden="true" className="flex items-center px-2 sm:px-4">
              <TickerItems />
           </div>
         </div>

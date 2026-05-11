@@ -4,7 +4,6 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -40,10 +39,9 @@ const TrueJobsLogo = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-// Helper function to convert Firestore Timestamps or strings to Date objects
 const toDate = (date: any): Date => {
-  if (!date) return new Date(0); // Return epoch for null/undefined dates
-  if (date.seconds) return new Date(date.seconds * 1000); // Firestore Timestamp
+  if (!date) return new Date(0);
+  if (date.seconds) return new Date(date.seconds * 1000);
   try {
     const d = new Date(date);
     if (isNaN(d.getTime())) return new Date(0);
@@ -52,7 +50,6 @@ const toDate = (date: any): Date => {
     return new Date(0);
   }
 };
-
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,36 +87,29 @@ export function Navbar() {
 
   const getLinkUrl = (item: any, category: string): { href: string; isExternal: boolean } => {
     switch (category) {
-      case 'jobs':
-        return { href: `/jobs/${item.id}`, isExternal: false };
-      case 'results':
-        return { href: `/results/${item.id}`, isExternal: false };
-      case 'admitCards':
-        return { href: `/admit-cards/${item.id}`, isExternal: false };
-      case 'answer-keys':
-        return { href: `/answer-keys/${item.id}`, isExternal: false };
-      case 'syllabus':
-        return { href: `/syllabus/${item.id}`, isExternal: false };
-      case 'otherExams':
-        return { href: item.detailsUrl || `/other-exams#${item.id}`, isExternal: !!item.detailsUrl };
-      default:
-        return { href: '#', isExternal: false };
+      case 'jobs': return { href: `/jobs/${item.id}`, isExternal: false };
+      case 'results': return { href: `/results/${item.id}`, isExternal: false };
+      case 'admitCards': return { href: `/admit-cards/${item.id}`, isExternal: false };
+      case 'answer-keys': return { href: `/answer-keys/${item.id}`, isExternal: false };
+      case 'syllabus': return { href: `/syllabus/${item.id}`, isExternal: false };
+      case 'otherExams': return { href: item.detailsUrl || `/other-exams#${item.id}`, isExternal: !!item.detailsUrl };
+      default: return { href: '#', isExternal: false };
     }
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2">
-          <TrueJobsLogo className="h-8 w-8" />
-          <span className="text-xl sm:text-2xl font-bold tracking-tight">
+    <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground shadow-md">
+      <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          <TrueJobsLogo className="h-6 w-6 sm:h-8 sm:w-8" />
+          <span className="text-lg sm:text-2xl font-bold tracking-tight">
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
             <span style={{ color: '#138808' }}>India</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-0.5 xl:gap-1 lg:flex">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             if (link.menuKey && menuData[link.menuKey as keyof typeof menuData]) {
@@ -135,7 +125,7 @@ export function Navbar() {
                       <Button
                         variant="ghost"
                         className={cn(
-                          'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
+                          'rounded-md px-2 xl:px-3 py-2 text-[13px] xl:text-sm font-semibold transition-colors hover:bg-white/10',
                           isActive
                             ? 'bg-white/10 text-white'
                             : 'text-primary-foreground/80 hover:text-white',
@@ -145,7 +135,7 @@ export function Navbar() {
                         onClick={() => router.push(link.href)}
                       >
                         {link.label}
-                        <ChevronDown className="ml-1 h-4 w-4" />
+                        <ChevronDown className="ml-1 h-3 w-3 xl:h-4 xl:w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -154,7 +144,7 @@ export function Navbar() {
                     >
                       <DropdownMenuLabel>{menu.title}</DropdownMenuLabel>
                       <DropdownMenuSeparator />
-                      <div className="max-h-96 overflow-y-auto">
+                      <div className="max-h-[32rem] overflow-y-auto">
                         {menu.isLoading ? (
                           Array.from({ length: 5 }).map((_, i) => (
                             <div key={i} className="p-2">
@@ -176,7 +166,7 @@ export function Navbar() {
                       </div>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
-                        <Link href={menu.viewAllLink} className="cursor-pointer font-semibold">
+                        <Link href={menu.viewAllLink} className="cursor-pointer font-bold text-primary">
                           View All {link.label}
                           <ArrowRight className="ml-auto h-4 w-4" />
                         </Link>
@@ -191,7 +181,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10',
+                  'rounded-md px-2 xl:px-3 py-2 text-[13px] xl:text-sm font-semibold transition-colors hover:bg-white/10',
                   isActive
                     ? 'bg-white/10 text-white'
                     : 'text-primary-foreground/80 hover:text-white'
@@ -213,8 +203,8 @@ export function Navbar() {
                 <span className="sr-only">Open Menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-full max-w-sm">
-              <div className="p-4">
+            <SheetContent side="left" className="w-full max-w-[280px] sm:max-w-sm">
+              <div className="p-4 h-full flex flex-col">
                 <div className="mb-8 flex items-center justify-between">
                   <Link
                     href="/"
@@ -222,7 +212,7 @@ export function Navbar() {
                     onClick={() => setIsOpen(false)}
                   >
                     <TrueJobsLogo className="h-7 w-7 text-primary" />
-                    <span className="text-lg sm:text-xl font-bold">
+                    <span className="text-xl font-bold">
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
                        <span style={{ color: '#138808' }}>India</span>
@@ -237,17 +227,17 @@ export function Navbar() {
                     <span className="sr-only">Close Menu</span>
                   </Button>
                 </div>
-                <nav className="flex flex-col gap-2">
+                <nav className="flex flex-col gap-1 overflow-y-auto">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
                       onClick={() => setIsOpen(false)}
                       className={cn(
-                        'rounded-lg px-4 py-3 text-base font-semibold',
+                        'rounded-lg px-4 py-3 text-base font-bold transition-all',
                         pathname === link.href
                           ? 'bg-primary/10 text-primary'
-                          : 'text-foreground/80 hover:text-primary hover:underline underline-offset-4'
+                          : 'text-foreground/80 hover:bg-muted active:scale-95'
                       )}
                     >
                       {link.label}

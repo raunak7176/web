@@ -211,27 +211,27 @@ export function HeroSearch() {
   }
 
   return (
-    <section className="bg-accent text-accent-foreground py-12 md:py-16">
+    <section className="bg-accent text-accent-foreground py-10 md:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-accent-foreground mb-4">
+        <div className="mx-auto max-w-4xl text-center">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-accent-foreground mb-4 leading-tight">
             Find Your Dream Government Job
           </h1>
-          <p className="text-lg text-accent-foreground/80 mb-10">
+          <p className="text-base sm:text-lg md:text-xl text-accent-foreground/80 mb-8 md:mb-12 max-w-2xl mx-auto">
             Search jobs, results, admit cards, and all exam updates from one place.
           </p>
         </div>
 
         <div ref={searchContainerRef} className="mx-auto max-w-3xl relative">
           <form onSubmit={handleFormSubmit}>
-            <div className="relative rounded-2xl border border-border bg-white p-2 shadow-xl">
+            <div className="relative rounded-2xl border border-border bg-white p-1.5 sm:p-2 shadow-2xl">
               <div className="flex items-center">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="absolute left-3 sm:left-3.5 top-1/2 size-4 sm:size-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="text"
                     placeholder={placeholders[placeholderIndex]}
-                    className="h-14 w-full rounded-xl bg-transparent pl-11 pr-24 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    className="h-12 sm:h-14 w-full rounded-xl bg-transparent pl-9 sm:pl-11 pr-12 sm:pr-24 text-sm sm:text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setIsDropdownOpen(true)}
@@ -239,16 +239,16 @@ export function HeroSearch() {
                     autoComplete="off"
                   />
                   <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                    {isLoading && <LoaderCircle className="animate-spin text-primary" />}
+                    {isLoading && <LoaderCircle className="animate-spin text-primary size-4 sm:size-5" />}
                     {searchQuery && !isLoading && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full"
+                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-full"
                         onClick={() => setSearchQuery("")}
                       >
-                        <X className="size-4" />
+                        <X className="size-3 sm:size-4" />
                       </Button>
                     )}
                   </div>
@@ -256,7 +256,7 @@ export function HeroSearch() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="h-14 shrink-0 rounded-xl bg-primary px-8 text-base font-bold text-primary-foreground shadow-md hover:bg-primary/90 hidden sm:flex"
+                  className="h-10 sm:h-14 shrink-0 rounded-xl bg-primary px-4 sm:px-8 text-sm sm:text-base font-bold text-primary-foreground shadow-md hover:bg-primary/90 hidden xs:flex"
                 >
                   Search
                 </Button>
@@ -265,7 +265,7 @@ export function HeroSearch() {
           </form>
 
           {isDropdownOpen && (
-            <div className="absolute top-full mt-2 w-full rounded-xl border bg-white p-2 shadow-2xl z-50">
+            <div className="absolute top-full mt-2 w-full rounded-xl border bg-white p-2 shadow-2xl z-50 max-h-[60vh] overflow-y-auto">
               {results.length > 0 ? (
                  <ul>
                   {results.map((item, index) => {
@@ -275,42 +275,42 @@ export function HeroSearch() {
                         <Link
                           href={item.url}
                           className={cn(
-                            "group flex items-center gap-4 rounded-lg p-3 text-sm transition-colors",
+                            "group flex items-center gap-3 sm:gap-4 rounded-lg p-2.5 sm:p-3 text-xs sm:text-sm transition-colors",
                             index === highlightedIndex ? "bg-primary/10" : "hover:bg-primary/5"
                           )}
                           onMouseMove={() => setHighlightedIndex(index)}
                           onClick={() => setIsDropdownOpen(false)}
                         >
-                          <div className="rounded-md bg-primary/10 p-1.5">
-                            <Icon className="h-4 w-4 text-primary" />
+                          <div className="rounded-md bg-primary/10 p-1.5 shrink-0">
+                            <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary" />
                           </div>
-                          <div className="flex-1">
-                            <p className="font-semibold text-foreground line-clamp-1">{item.title}</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-foreground truncate">{item.title}</p>
                             <div className="flex items-center gap-2">
-                               <span className="text-xs font-bold uppercase text-primary/80 tracking-wider">[{item.category}]</span>
+                               <span className="text-[10px] font-bold uppercase text-primary/80 tracking-wider">[{item.category}]</span>
                             </div>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hidden sm:block" />
                         </Link>
                       </li>
                     )
                   })}
                  </ul>
               ) : debouncedSearchQuery && !isLoading ? (
-                <div className="p-8 text-center">
-                  <p className="font-semibold text-foreground">No results found for "{debouncedSearchQuery}"</p>
-                  <p className="mt-2 text-sm text-muted-foreground">Try different keywords or browse categories.</p>
+                <div className="p-6 sm:p-8 text-center">
+                  <p className="font-semibold text-foreground text-sm sm:text-base">No results found for "{debouncedSearchQuery}"</p>
+                  <p className="mt-1 text-xs sm:text-sm text-muted-foreground">Try different keywords or browse categories.</p>
                 </div>
               ) : null}
             </div>
           )}
         </div>
 
-         <div className="mx-auto mt-8 max-w-3xl">
+         <div className="mx-auto mt-6 sm:mt-10 max-w-3xl">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm font-semibold mr-2 text-accent-foreground/90">Popular:</span>
+            <span className="text-xs sm:text-sm font-semibold mr-1 sm:mr-2 text-accent-foreground/90">Popular:</span>
             {popularSearches.map(term => (
-              <Button key={term} variant="outline" size="sm" className="rounded-full bg-white/20 border-white/30 text-white hover:bg-white/40" onClick={() => setSearchQuery(term)}>
+              <Button key={term} variant="outline" size="sm" className="h-7 sm:h-9 rounded-full bg-white/10 border-white/20 text-white hover:bg-white/30 text-[10px] sm:text-xs" onClick={() => setSearchQuery(term)}>
                 {term}
               </Button>
             ))}
