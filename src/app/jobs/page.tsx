@@ -3,7 +3,7 @@
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
-import { JobCard } from '@/components/job-card';
+import { UpdateCard } from '@/components/update-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Briefcase, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -200,12 +200,10 @@ export default function JobsPage() {
             {filteredJobs.map((rawJob) => {
               const job = normalizeJobData(rawJob);
               return (
-                <JobCard 
+                <UpdateCard 
                   key={job.id} 
-                  job={{
-                    ...job,
-                    isNew: isJobNew(job.createdAt),
-                  }} 
+                  item={job}
+                  category="jobs"
                 />
               );
             })}

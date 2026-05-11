@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
-import { JobCard } from '@/components/JobCard';
+import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Filter } from 'lucide-react';
 

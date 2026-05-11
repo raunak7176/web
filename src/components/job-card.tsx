@@ -3,7 +3,8 @@
 import Link from "next/link"
 import React from 'react'
 import type { JobPosting } from "@/lib/types"
-import './job-card.css'
+import { Calendar, Users, GraduationCap, ArrowRight, Clock } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 const categoryColors: Record<string, string> = {
   SSC: '#3B82F6',      // Blue
@@ -12,15 +13,6 @@ const categoryColors: Record<string, string> = {
   UPSC: '#F97316',     // Orange
   DEFENCE: '#DC2626',  // Red
   POLICE: '#DC2626',   // Red
-};
-
-const statusConfig: Record<string, { bg: string, color: string, dot: boolean }> = {
-  'NEW POST': { bg: '#FEE2E2', color: '#DC2626', dot: true },
-  'New': { bg: '#FEE2E2', color: '#DC2626', dot: true },
-  'NEW': { bg: '#FEE2E2', color: '#DC2626', dot: true },
-  'URGENT': { bg: '#FEF3C7', color: '#D97706', dot: false },
-  'CLOSED': { bg: '#F3F4F6', color: '#6B7280', dot: false },
-  'Closed': { bg: '#F3F4F6', color: '#6B7280', dot: false },
 };
 
 function getDaysRemaining(dateString: string): number {
@@ -41,7 +33,7 @@ function formatDate(dateString: string) {
     }
 }
 
-function getTimeAgo(dateInput: any) {
+function getTimeAgoCompact(dateInput: any) {
   if (!dateInput) return '';
   try {
     const d = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput.seconds * 1000);
@@ -53,11 +45,11 @@ function getTimeAgo(dateInput: any) {
     if (diffInDays === 0) {
       const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
       if (diffInHours === 0) return 'Just now';
-      return `${diffInHours} hr${diffInHours > 1 ? 's' : ''} ago`;
+      return `${diffInHours}h ago`;
     }
-    if (diffInDays < 30) return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+    if (diffInDays < 30) return `${diffInDays}d ago`;
     const diffInMonths = Math.floor(diffInDays / 30);
-    return `${diffInMonths} mo${diffInMonths > 1 ? 's' : ''} ago`;
+    return `${diffInMonths}mo ago`;
   } catch (e) {
     return '';
   }
@@ -82,7 +74,7 @@ export function JobCard({ job, compact = false }: JobCardProps) {
   const qualificationRaw = job.eligibility?.qualification || (job as any).minQualification;
   const vacanciesRaw = job.vacancy?.total || (job as any).totalVacancies || (job as any).totalVacancy;
 
-  const timeAgo = getTimeAgo(job.createdAt || job.updatedAt);
+  const timeAgo = getTimeAgoCompact(job.createdAt || job.updatedAt);
   
   const categoryRaw = job.category || 'OTHER';
   let matchedColor = '#6B7280';
@@ -94,138 +86,129 @@ export function JobCard({ job, compact = false }: JobCardProps) {
   }
   const color = matchedColor;
 
-  // Status badge logic
-  let status = null;
-  if (job.isNew || (job as any).priority === 'High') {
-    status = 'New';
-  } else if (isUrgent) {
-    status = 'URGENT';
-  } else if (isClosed) {
-    status = 'Closed';
-  } else if (job.status && statusConfig[job.status]) {
-    status = job.status;
-  }
-  
-  const statusStyle = status ? (statusConfig[status] || statusConfig['NEW POST']) : null;
-
   // Vacancy Display Logic
   let vacDisplay = null;
   if (isValid(vacanciesRaw)) {
     const numMatch = String(vacanciesRaw).replace(/,/g, '').match(/\d+/);
     if (numMatch && parseInt(numMatch[0]) > 10000000) {
-      vacDisplay = 'Check Notification';
+      vacDisplay = 'Check Details';
     } else {
       vacDisplay = vacanciesRaw;
     }
   }
 
-  // Info items
   const hasVac = vacDisplay !== null;
   const hasQual = isValid(qualificationRaw);
   const hasDate = isValid(applicationEndDate);
 
-  const metaItems = [];
-  if (hasVac) {
-    metaItems.push(
-      <span key="vac" className="meta-item">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-        <span>{vacDisplay}</span>
-      </span>
-    );
-  }
-  if (hasQual) {
-    metaItems.push(
-      <span key="qual" className="meta-item">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-          <path d="M6 12v5c0 1.66 4 3 9 3s9-1.34 9-3v-5"></path>
-        </svg>
-        <span>{qualificationRaw}</span>
-      </span>
-    );
-  }
-  if (hasDate) {
-    metaItems.push(
-      <span key="date" className="meta-item">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="16" y1="2" x2="16" y2="6"></line>
-          <line x1="8" y1="2" x2="8" y2="6"></line>
-          <line x1="3" y1="10" x2="21" y2="10"></line>
-        </svg>
-        <span>{formatDate(applicationEndDate)}</span>
-      </span>
-    );
-  }
-
   return (
-    <div className={`job-card ${isClosed ? 'closed' : ''} ${compact ? 'compact' : ''}`} style={{ '--accent-color': color } as React.CSSProperties}>
-      {/* Clickable Area */}
-      <Link href={`/jobs/${job.slug || job.id}`} className="absolute inset-0 z-0" aria-hidden="true" />
-      
-      {/* Left colored border */}
-      <div className="card-border" style={{ backgroundColor: color }}></div>
-      
-      <div className="card-content">
-        {/* Header: Category + Status */}
-        <div className="card-header relative z-10">
-          <span className="category-badge" style={{ color: color, backgroundColor: `${color}15` }}>
-            {categoryRaw}
-          </span>
+    <Link href={`/jobs/${job.slug || job.id}`} className="block group h-full">
+      <div 
+        className={cn(
+          "relative bg-white p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07)] transition-all duration-500 h-full flex flex-col overflow-hidden",
+          "hover:shadow-[0_15px_35px_-5px_rgba(0,0,0,0.12)] hover:-translate-y-1.5 hover:border-slate-200",
+          "before:absolute before:inset-0 before:bg-gradient-to-br before:from-transparent before:to-slate-50/80 before:opacity-0 group-hover:before:opacity-100 before:transition-opacity before:duration-500",
+          "border-l-[4px]",
+          isClosed ? "opacity-75 grayscale-[0.2]" : "",
+          compact ? "w-full sm:max-w-[320px] mx-auto" : "w-full"
+        )} 
+        style={{ borderLeftColor: color }}
+      >
+        {/* Decorative background blur */}
+        <div 
+          className="absolute -top-10 -right-10 w-24 h-24 rounded-full blur-3xl opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
+          style={{ backgroundColor: color }}
+        />
+
+        {/* Header */}
+        <div className="flex justify-between items-start mb-4 relative z-10">
+          <div className="flex flex-col gap-2">
+            <span 
+              className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded-lg w-fit"
+              style={{ color: color, backgroundColor: `${color}15` }}
+            >
+              {categoryRaw}
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              {job.isNew && !isClosed && (
+                <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-50 text-[10px] font-bold text-red-600 border border-red-100/50 uppercase tracking-tight">
+                  <span className="size-1.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_8px_rgba(220,38,38,0.5)]"></span>
+                  New Post
+                </span>
+              )}
+              {isUrgent && !isClosed && (
+                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-600 border border-amber-100/50 uppercase tracking-tight">
+                  <Clock className="size-2.5" /> Urgent
+                </span>
+              )}
+              {isClosed && (
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 border border-slate-200 uppercase tracking-tight">
+                  Closed
+                </span>
+              )}
+            </div>
+          </div>
           
-          {status && statusStyle && (
-            <span className="status-badge" style={{ 
-              backgroundColor: statusStyle.bg, 
-              color: statusStyle.color 
-            }}>
-              {statusStyle.dot && <span className="status-dot"></span>}
-              {status}
+          {hasDate && (
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5 bg-slate-50/80 px-2.5 py-1.5 rounded-md border border-slate-100 shadow-sm">
+              <Calendar className="size-3.5 text-slate-400" />
+              <span>{formatDate(applicationEndDate)}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Title Section */}
+        <div className="flex-1 min-w-0 relative z-10">
+          <h3 className={cn(
+            "font-extrabold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
+            compact ? "text-[15px]" : "text-[16px] sm:text-[17px]"
+          )}>
+            {job.title}
+          </h3>
+          {isValid(job.authority || job.organization) && (
+            <p className="text-[12px] font-semibold text-slate-500 mt-2 flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full shrink-0" style={{ backgroundColor: color }}></span>
+              <span className="truncate">{job.authority || job.organization}</span>
+            </p>
+          )}
+        </div>
+
+        {/* Info Section - Premium Icons */}
+        <div className="flex flex-wrap items-center gap-2 mt-5 relative z-10">
+          {hasVac && (
+            <div className="flex items-center gap-1.5 shrink-0 bg-white/60 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-100/80 shadow-sm">
+              <Users className="size-3.5 text-slate-400" />
+              <span className="text-[11px] font-bold text-slate-700">{vacDisplay} Posts</span>
+            </div>
+          )}
+          {hasQual && (
+            <div className="flex items-center gap-1.5 shrink-0 bg-white/60 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-100/80 shadow-sm max-w-full">
+              <GraduationCap className="size-3.5 text-slate-400 shrink-0" />
+              <span className="text-[11px] font-bold text-slate-700 truncate">{qualificationRaw}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Action Footer */}
+        <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100/80 relative z-10">
+          <span className="text-[10px] text-slate-400 font-bold tracking-tight uppercase flex items-center gap-1">
+            <Clock className="size-3" />
+            {timeAgo}
+          </span>
+          {!isClosed ? (
+            <div 
+              className="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider group-hover:gap-2.5 transition-all px-4 py-1.5 rounded-full border shadow-sm group-hover:shadow-md"
+              style={{ color: color, backgroundColor: `${color}05`, borderColor: `${color}20` }}
+            >
+              Details <ArrowRight className="size-3.5" />
+            </div>
+          ) : (
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">
+              Registration Ended
             </span>
           )}
         </div>
-
-        {/* Title & Org */}
-        <div className="relative z-10">
-          <h3 className="job-title">{job.title}</h3>
-          {isValid(job.authority || job.organization) && (
-            <p className="organization">{job.authority || job.organization}</p>
-          )}
-        </div>
-
-        {/* Meta Info */}
-        <div className="meta-row relative z-10">
-          {metaItems.map((item, index) => (
-            <React.Fragment key={index}>
-              {item}
-              {index < metaItems.length - 1 && <span className="meta-divider">|</span>}
-            </React.Fragment>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="card-footer relative z-10">
-          <span className="posted-time">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 16 14"></polyline>
-            </svg>
-            {timeAgo ? `${timeAgo}` : 'Just now'}
-          </span>
-          
-          {!isClosed ? (
-            <Link href={`/jobs/${job.slug || job.id}`} className="details-btn relative z-20" style={{ borderColor: color, color: color }}>
-              Details →
-            </Link>
-          ) : (
-            <span className="closed-text relative z-20">Registration Ended</span>
-          )}
-        </div>
       </div>
-    </div>
+    </Link>
   );
 }

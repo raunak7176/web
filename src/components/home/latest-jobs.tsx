@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { JobPosting } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
-import { JobCard } from '../job-card';
+import { UpdateCard } from '@/components/update-card';
 
 interface LatestJobsProps {
   jobs: JobPosting[] | null;
@@ -37,13 +37,10 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {jobs.map((job) => (
-                <JobCard 
+                <UpdateCard 
                     key={job.id} 
-                    job={{
-                    ...job,
-                    isNew: isJobNew(job.postedDate),
-                    }} 
-                    compact={true}
+                    item={job} 
+                    category="jobs"
                 />
               ))}
             </div>

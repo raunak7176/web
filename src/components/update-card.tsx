@@ -6,12 +6,21 @@ import { cn } from '@/lib/utils';
 import React from 'react';
 
 const categoryColors: Record<string, string> = {
+  // Post Types
   jobs: '#3B82F6',
   results: '#10B981',
   'admit-cards': '#8B5CF6',
   'answer-keys': '#F97316',
   'admit_cards': '#8B5CF6',
   'answer-keys-alt': '#F97316',
+  
+  // Exam Categories
+  ssc: '#3B82F6', // Blue
+  railway: '#22C55E', // Green
+  banking: '#A855F7', // Purple
+  upsc: '#F97316', // Orange
+  police: '#EF4444', // Red
+  defence: '#EF4444', // Red
 };
 
 const isNew = (dateString?: string): boolean => {
@@ -77,7 +86,16 @@ export interface UpdateCardProps {
 export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps) => {
     const isJob = category === 'jobs';
     const link = item.link || `/${category}/${item.slug || item.id}`;
-    const accentColor = categoryColors[category as keyof typeof categoryColors] || '#6B7280';
+    
+    // Determine the primary category to display (e.g. SSC, Railway)
+    const displayCategoryRaw = item.category || (item.categories && item.categories[0]) || category;
+    const displayCategory = displayCategoryRaw.replace(/[-_]/g, ' ').toUpperCase();
+    
+    // Determine color based on the actual exam category (or default to post type color)
+    const categoryKey = displayCategoryRaw.toLowerCase();
+    const accentColor = categoryColors[categoryKey as keyof typeof categoryColors] 
+                     || categoryColors[category as keyof typeof categoryColors] 
+                     || '#6B7280';
 
     // Date logic
     const date = isJob 
@@ -95,81 +113,98 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
     return (
         <Link href={link} className="block group h-full">
             <div className={cn(
-                "relative bg-white p-4 rounded-xl border border-slate-100 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07)] transition-all duration-500 h-full flex flex-col",
-                "hover:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1)] hover:border-primary/20 hover:-translate-y-1",
-                "before:absolute before:inset-0 before:rounded-xl before:bg-gradient-to-br before:from-transparent before:to-slate-50/50 before:opacity-0 group-hover:before:opacity-100 before:transition-opacity",
+                "relative bg-white p-4 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 h-full flex flex-col",
+                "hover:shadow-md hover:border-primary/20 hover:-translate-y-1",
                 "border-l-[4px]",
                 compact ? "w-full sm:max-w-[320px] mx-auto" : "w-full"
             )} style={{ borderLeftColor: accentColor }}>
-                {/* Header */}
-                <div className="flex justify-between items-center mb-3 relative z-10">
+                
+                {/* Header Row: Category Badge (Left) & Status Badge (Right) */}
+                <div className="flex justify-between items-center mb-3">
+                    <span 
+                        className="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase"
+                        style={{ backgroundColor: `${accentColor}15`, color: accentColor }}
+                    >
+                        {displayCategory}
+                    </span>
+                    
                     <div className="flex items-center gap-2">
                         {isNew(effectiveDate) && (
-                            <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-50 text-[10px] font-bold text-red-600 border border-red-100/50 uppercase tracking-tight">
-                                <span className="size-1.5 rounded-full bg-red-600 animate-pulse shadow-[0_0_8px_rgba(220,38,38,0.5)]"></span>
+                            <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-50 text-[10px] font-bold text-red-600 tracking-wider uppercase">
+                                <span className="size-1.5 rounded-full bg-red-600 animate-pulse"></span>
                                 New
                             </span>
                         )}
-                        {isJob && isUrgent && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-[10px] font-bold text-amber-600 border border-amber-100/50 uppercase tracking-tight">
+                        {isJob && isUrgent && !isNew(effectiveDate) && (
+                            <span className="px-2 py-1 rounded-md bg-red-600 text-[10px] font-bold text-white tracking-wider uppercase shadow-sm">
                                 Urgent
                             </span>
                         )}
                     </div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5 bg-slate-50/80 px-2 py-0.5 rounded-md border border-slate-100/50">
-                        <Calendar className="size-3 text-slate-400" />
-                        <span>{formatDate(date)}</span>
-                    </div>
                 </div>
 
                 {/* Title Section */}
-                <div className="flex-1 min-w-0 relative z-10">
+                <div className="mb-4">
                     <h4 className={cn(
-                        "font-extrabold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
+                        "font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
                         compact ? "text-[14px]" : "text-[15px]"
                     )}>
                         {item.title}
                     </h4>
                     {(item.authority || item.organization) && (
-                        <p className="text-[11px] font-semibold text-slate-500 mt-1.5 flex items-center gap-1">
-                            <span className="size-1 rounded-full bg-slate-300"></span>
-                            <span className="truncate">{item.authority || item.organization}</span>
+                        <p className="text-[12px] text-slate-500 mt-1 truncate">
+                            {item.authority || item.organization}
                         </p>
                     )}
                 </div>
 
-                {/* Info Section - Premium Icons */}
-                {isJob && (hasQual(qualification) || hasVac(totalVacancy)) && (
-                    <div className="flex items-center gap-3 mt-4 relative z-10 overflow-hidden">
-                        {hasVac(totalVacancy) && (
-                            <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
-                                <Users className="size-3 text-slate-400" />
-                                <span className="text-[11px] font-bold text-slate-600">{totalVacancy}</span>
-                            </div>
+                {/* Info Row (Single Line) */}
+                <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
+                        {isJob && hasVac(totalVacancy) && (
+                            <>
+                                <span className="flex items-center gap-1.5">
+                                    <Users className="size-3.5 text-slate-400" />
+                                    {totalVacancy}
+                                </span>
+                                <span className="text-slate-300">|</span>
+                            </>
                         )}
-                        {hasQual(qualification) && (
-                            <div className="flex items-center gap-1.5 shrink-0 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
-                                <GraduationCap className="size-3 text-slate-400" />
-                                <span className="text-[11px] font-bold text-slate-600 truncate max-w-[100px]">{qualification}</span>
-                            </div>
+                        {isJob && hasQual(qualification) && (
+                            <>
+                                <span className="flex items-center gap-1.5">
+                                    <GraduationCap className="size-3.5 text-slate-400" />
+                                    <span className="truncate max-w-[100px]">{qualification}</span>
+                                </span>
+                                <span className="text-slate-300">|</span>
+                            </>
                         )}
+                        {!isJob && (
+                            <>
+                                <span className="flex items-center gap-1.5">
+                                    <Briefcase className="size-3.5 text-slate-400" />
+                                    <span className="truncate max-w-[150px]">{item.examName || item.authority || item.organization || 'Update'}</span>
+                                </span>
+                                <span className="text-slate-300">|</span>
+                            </>
+                        )}
+                        <span className="flex items-center gap-1.5">
+                            <Calendar className="size-3.5 text-slate-400" />
+                            {formatDate(date)}
+                        </span>
                     </div>
-                )}
-
-                {!isJob && (
-                    <div className="flex items-center gap-2 mt-4 relative z-10 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100/50">
-                        <Briefcase className="size-3 text-slate-400 shrink-0" />
-                        <span className="text-[11px] font-bold text-slate-600 truncate">{item.examName || item.authority || item.organization || 'Exam Update'}</span>
-                    </div>
-                )}
+                </div>
 
                 {/* Action Footer */}
-                <div className="flex items-center justify-between mt-4 pt-3.5 border-t border-slate-100 relative z-10">
-                    <span className="text-[10px] text-slate-400 font-bold tracking-tight uppercase">
+                <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
+                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+                        <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                         {getTimeAgoCompact(effectiveDate)}
-                    </span>
-                    <div className="flex items-center gap-1.5 text-primary font-black text-[11px] uppercase tracking-wider group-hover:gap-2.5 transition-all bg-primary/5 px-3 py-1.5 rounded-full border border-primary/10">
-                        Details <ArrowRight className="size-3.5" />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-orange-600 font-semibold text-[11px] px-3 py-1.5 rounded-md border border-orange-600 group-hover:bg-orange-50 transition-colors">
+                        Details <ArrowRight className="size-3" />
                     </div>
                 </div>
             </div>
