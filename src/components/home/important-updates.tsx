@@ -28,68 +28,114 @@ interface ImportantUpdatesProps {
 export function ImportantUpdates({ updates, isLoading }: ImportantUpdatesProps) {
   if (isLoading) {
     return (
-      <section className="bg-background py-16 sm:py-20">
+      <section className="bg-slate-50 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Important Updates
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Important <span className="text-primary">Updates</span>
             </h2>
-            <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              Stay informed about answer keys, exam dates, and application
-              deadlines.
+            <p className="mt-4 text-lg text-slate-500">
+              Stay informed about answer keys, exam dates, and application deadlines.
             </p>
           </div>
           <div className="mx-auto mt-12 max-w-3xl">
-            <Skeleton className="h-80 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
           </div>
         </div>
       </section>
     );
   }
 
+  const hasUpdates = updates && updates.length > 0;
+
   return (
-    <section className="bg-background py-16 sm:py-20">
+    <section className="bg-slate-50 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Important Updates
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Important <span className="text-primary">Updates</span>
           </h2>
-          <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            Stay informed about answer keys, exam dates, and application
-            deadlines.
+          <p className="mt-4 text-lg text-slate-500">
+            Stay informed about answer keys, exam dates, and application deadlines.
           </p>
         </div>
+        
         <div className="mx-auto mt-12 max-w-3xl">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <List className="h-5 w-5 text-primary" />
-                Notifications
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="divide-y divide-gray-100">
-                {updates && updates.map((update) => {
-                  const link = getNewsItemLink(update);
-                  const isExternal = isExternalLink(link);
-                  return (
-                    <li key={update.id}>
-                      <Link
-                        href={link}
-                        target={isExternal ? '_blank' : '_self'}
-                        rel={isExternal ? 'noopener noreferrer' : ''}
-                        className="group block p-4 transition-colors hover:bg-gray-50"
-                      >
-                        <span className="font-medium text-foreground/80 group-hover:text-primary">
-                          {update.title}
-                        </span>
-                      </Link>
-                    </li>
-                  )
-                })}
-              </ul>
-            </CardContent>
-          </Card>
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="bg-slate-900 px-6 py-4 flex items-center gap-3">
+              <div className="relative flex items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75 animate-ping"></span>
+                  <div className="relative bg-red-500 p-1.5 rounded-full text-white">
+                      <List className="h-4 w-4" />
+                  </div>
+              </div>
+              <h3 className="text-lg font-bold text-white tracking-wide">
+                Latest Notifications
+              </h3>
+            </div>
+            
+            <div className="p-0 relative h-[320px] overflow-hidden bg-white">
+              {!hasUpdates ? (
+                <div className="h-full flex flex-col items-center justify-center text-center px-6">
+                    <div className="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                        <List className="h-8 w-8 text-slate-300" />
+                    </div>
+                    <h4 className="text-lg font-semibold text-slate-700">All Caught Up!</h4>
+                    <p className="text-slate-500 mt-1">There are no urgent notifications at the moment.</p>
+                </div>
+              ) : (
+                <>
+                  <style dangerouslySetInnerHTML={{__html: `
+                    @keyframes marquee-vertical {
+                      0% { transform: translateY(0); }
+                      100% { transform: translateY(-50%); }
+                    }
+                    .animate-marquee-vertical {
+                      animation: marquee-vertical 25s linear infinite;
+                    }
+                    .animate-marquee-vertical:hover {
+                      animation-play-state: paused;
+                    }
+                  `}} />
+                  {/* Duplicate array to ensure seamless infinite scroll */}
+                  <ul className="animate-marquee-vertical hover:cursor-pointer divide-y divide-slate-100 absolute w-full top-0 left-0">
+                    {Array.from({ length: Math.max(2, Math.ceil(10 / updates.length)) }).flatMap(() => updates).map((update, index) => {
+                      const link = getNewsItemLink(update);
+                      const isExternal = isExternalLink(link);
+                      // Only mark as "Just In" if it's genuinely the first few items from the original array
+                      const isRecent = index % updates.length === 0;
+                      
+                      return (
+                        <li key={`${update.id}-${index}`}>
+                          <Link
+                            href={link}
+                            target={isExternal ? '_blank' : '_self'}
+                            rel={isExternal ? 'noopener noreferrer' : ''}
+                            className="group flex items-start gap-3 p-3.5 sm:px-6 transition-colors hover:bg-slate-50"
+                          >
+                            <div className="mt-1.5 flex-shrink-0">
+                               <div className="h-1.5 w-1.5 rounded-full bg-slate-400 group-hover:bg-primary transition-colors"></div>
+                            </div>
+                            <div className="flex-1 min-w-0 flex items-start gap-2">
+                              <h4 className="text-[14px] font-semibold text-slate-800 group-hover:text-primary transition-colors leading-tight">
+                                {update.title}
+                              </h4>
+                              {isRecent && (
+                                  <span className="shrink-0 inline-flex mt-0.5 items-center text-[10px] font-black text-red-600 uppercase tracking-widest bg-red-50 px-1.5 py-0.5 rounded">
+                                      <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse mr-1"></span>
+                                      NEW
+                                  </span>
+                              )}
+                            </div>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

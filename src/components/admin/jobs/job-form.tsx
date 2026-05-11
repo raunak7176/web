@@ -205,7 +205,7 @@ export function JobForm() {
                     <FormItem className="md:col-span-2"><FormLabel>Job Title</FormLabel><FormControl><Input {...field} placeholder="e.g., SSC CGL Recruitment 2026" /></FormControl><FormMessage /></FormItem>
                   )} />
                    <FormField control={form.control} name="slug" render={({ field }) => (
-                      <FormItem className="md:col-span-2"><FormLabel>Job Slug (URL)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique slug for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormDescription></FormItem>
+                      <FormItem className="md:col-span-2"><FormLabel>Job Slug (URL)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique slug for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormItem>
                     )} />
                   <FormField control={form.control} name="authority" render={({ field }) => (
                     <FormItem><FormLabel>Authority Name</FormLabel><FormControl><Input {...field} placeholder="e.g., Staff Selection Commission" /></FormControl><FormMessage /></FormItem>
