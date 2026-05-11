@@ -5,9 +5,9 @@ import { useFieldArray, useForm } from "react-hook-form"
 import * as z from "zod"
 import { cn } from "@/lib/utils"
 import React from "react"
-import { doc, serverTimestamp, setDoc } from "firebase/firestore"
+import { doc, serverTimestamp, setDoc, collection } from "firebase/firestore"
 import { useFirestore } from "@/firebase"
-import { notifyGoogleIndexing } from "@/ai/flows/indexing-flow"
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -53,19 +53,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Checkbox } from "@/components/ui/checkbox"
 
-<<<<<<< HEAD
-const generateSlug = (title: string) => {
-  if (!title) return "";
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "") // remove invalid chars
-    .trim()
-    .replace(/\s+/g, "-") // collapse whitespace and replace by -
-    .replace(/-+/g, "-"); // collapse dashes
-};
-=======
 import { generateSlug } from "@/lib/slug"
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
 
 const jobFormSchema = z.object({
   id: z.string().optional(),
@@ -185,72 +173,11 @@ export function JobForm() {
       toast({ variant: 'destructive', title: 'Database connection failed', description: 'Please try again later.' });
       return;
     }
-<<<<<<< HEAD
-    const jobData = { ...data, status: 'published' as const, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
-    const jobRef = doc(db, "jobs", data.id);
-
-    try {
-        await setDoc(jobRef, jobData, { merge: true });
-        toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });
-        
-        toast({
-            title: 'Submitting to Google...',
-            description: `Sending job to Google for fast indexing.`,
-        });
-
-        const fullUrl = `https://www.truejobsindia.com/jobs/${data.id}`;
-        const indexingResult = await notifyGoogleIndexing({
-            url: fullUrl,
-            type: 'URL_UPDATED',
-        });
-
-        if (indexingResult.success) {
-            toast({
-                title: 'Successfully Submitted to Google',
-                description: 'The job posting should appear in search results shortly.',
-            });
-        } else {
-             throw new Error(indexingResult.message);
-        }
-        
-        form.reset();
-
-    } catch (error: any) {
-        console.error("Publishing or Indexing failed:", error);
-        toast({
-            variant: "destructive",
-            title: 'An Error Occurred',
-            description: error.message || 'Could not save the job or submit to Google. Check console for details.',
-        });
-    }
-  }
-  
-  const handleSaveDraft = async () => {
-    const data = form.getValues();
-     if (!data.id || !data.title) {
-      toast({ variant: 'destructive', title: 'Cannot Save Draft', description: 'Please provide at least a title for the draft.' });
-      return;
-    }
-    if (!db) {
-      toast({ variant: 'destructive', title: 'Database connection failed' });
-      return;
-    }
-    const jobData = { ...data, status: 'draft' as const, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
-    const jobRef = doc(db, "jobs", data.id);
-    try {
-      await setDoc(jobRef, jobData, { merge: true });
-      toast({ title: "Draft Saved!", description: `"${data.title}" has been saved.` });
-    } catch(e: any) {
-      console.error("Failed to save draft", e);
-      toast({ variant: 'destructive', title: 'Error Saving Draft', description: e.message });
-    }
-=======
     const jobData = { ...data, createdAt: serverTimestamp(), postedDate: serverTimestamp() };
     const jobRef = data.id ? doc(db, "jobs", data.id) : doc(collection(db, "jobs"));
     setDocumentNonBlocking(jobRef, { ...jobData, id: jobRef.id }, { merge: true });
     toast({ title: "Job Published Successfully!", description: `"${data.title}" has been posted.` });
     form.reset();
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
   }
   
   const SectionHeader = ({ icon, title }: { icon: React.ElementType, title: string }) => {
@@ -278,7 +205,7 @@ export function JobForm() {
                     <FormItem className="md:col-span-2"><FormLabel>Job Title</FormLabel><FormControl><Input {...field} placeholder="e.g., SSC CGL Recruitment 2026" /></FormControl><FormMessage /></FormItem>
                   )} />
                    <FormField control={form.control} name="slug" render={({ field }) => (
-                      <FormItem className="md:col-span-2"><FormLabel>Job Slug (URL)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique slug for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormItem>
+                      <FormItem className="md:col-span-2"><FormLabel>Job Slug (URL)</FormLabel><FormControl><Input {...field} placeholder="auto-generated-from-title" /></FormControl><FormDescription>Unique slug for the job URL. Auto-generated from title.</FormDescription><FormMessage /></FormDescription></FormItem>
                     )} />
                   <FormField control={form.control} name="authority" render={({ field }) => (
                     <FormItem><FormLabel>Authority Name</FormLabel><FormControl><Input {...field} placeholder="e.g., Staff Selection Commission" /></FormControl><FormMessage /></FormItem>
@@ -508,7 +435,6 @@ export function JobForm() {
         </Accordion>
         
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" onClick={handleSaveDraft}>Save Draft</Button>
           <Button type="submit" className="bg-green-600 hover:bg-green-700">Publish Job</Button>
         </div>
       </form>

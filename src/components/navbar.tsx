@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, Briefcase, ChevronDown, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -30,8 +31,6 @@ const navLinks = [
   { label: 'Other Exams', href: '/other-exams', menuKey: 'otherExams' as const },
   { label: 'Contact', href: '/contact' },
 ];
-
-
 
 const toDate = (date: any): Date => {
   if (!date) return new Date(0);
@@ -81,15 +80,6 @@ export function Navbar() {
 
   const getLinkUrl = (item: any, category: string): { href: string; isExternal: boolean } => {
     switch (category) {
-<<<<<<< HEAD
-      case 'jobs': return { href: `/jobs/${item.id}`, isExternal: false };
-      case 'results': return { href: `/results/${item.id}`, isExternal: false };
-      case 'admitCards': return { href: `/admit-cards/${item.id}`, isExternal: false };
-      case 'answer-keys': return { href: `/answer-keys/${item.id}`, isExternal: false };
-      case 'syllabus': return { href: `/syllabus/${item.id}`, isExternal: false };
-      case 'otherExams': return { href: item.detailsUrl || `/other-exams#${item.id}`, isExternal: !!item.detailsUrl };
-      default: return { href: '#', isExternal: false };
-=======
       case 'jobs':
         return { href: `/jobs/${item.slug || item.id}`, isExternal: false };
       case 'results':
@@ -104,18 +94,10 @@ export function Navbar() {
         return { href: item.detailsUrl || `/other-exams#${item.slug || item.id}`, isExternal: !!item.detailsUrl };
       default:
         return { href: '#', isExternal: false };
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
     }
   };
 
   return (
-<<<<<<< HEAD
-    <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground shadow-md">
-      <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <TrueJobsLogo className="h-6 w-6 sm:h-8 sm:w-8" />
-          <span className="text-lg sm:text-2xl font-bold tracking-tight">
-=======
     <header className="sticky top-0 z-40 w-full border-b bg-primary text-primary-foreground">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
@@ -123,7 +105,6 @@ export function Navbar() {
             <Image src="/logo.jpeg" alt="True Jobs India Logo" fill sizes="40px" className="object-cover" priority />
           </div>
           <span className="text-xl sm:text-2xl font-bold tracking-tight">
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
             <span style={{ color: '#FF9933' }}>True</span>{' '}
             <span style={{ color: '#FFFFFF' }}>Jobs</span>{' '}
             <span style={{ color: '#138808' }}>India</span>
@@ -146,11 +127,7 @@ export function Navbar() {
                       <Button
                         variant="ghost"
                         className={cn(
-<<<<<<< HEAD
-                          'rounded-md px-2 xl:px-3 py-2 text-[13px] xl:text-sm font-semibold transition-colors hover:bg-white/10',
-=======
                           'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:underline underline-offset-4',
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
                           isActive
                             ? 'bg-white/10 text-white underline'
                             : 'text-primary-foreground/80 hover:text-white',
@@ -206,11 +183,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-<<<<<<< HEAD
-                  'rounded-md px-2 xl:px-3 py-2 text-[13px] xl:text-sm font-semibold transition-colors hover:bg-white/10',
-=======
                   'rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:underline underline-offset-4',
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
                   isActive
                     ? 'bg-white/10 text-white underline'
                     : 'text-primary-foreground/80 hover:text-white'
@@ -239,15 +212,10 @@ export function Navbar() {
                     className="flex items-center gap-2"
                     onClick={() => setIsOpen(false)}
                   >
-<<<<<<< HEAD
-                    <TrueJobsLogo className="h-7 w-7 text-primary" />
-                    <span className="text-xl font-bold">
-=======
                     <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-border bg-white shadow-sm transition-all duration-300 hover:scale-110 hover:shadow-md">
                       <Image src="/logo.jpeg" alt="True Jobs India Logo" fill sizes="32px" className="object-cover" priority />
                     </div>
                     <span className="text-lg sm:text-xl font-bold">
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
                        <span style={{ color: '#FF9933' }}>True</span>{' '}
                        <span style={{ color: 'hsl(var(--foreground))' }}>Jobs</span>{' '}
                        <span style={{ color: '#138808' }}>India</span>

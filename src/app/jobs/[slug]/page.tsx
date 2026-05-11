@@ -19,21 +19,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
 
-<<<<<<< HEAD
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase'
-import { collection, doc, query, limit, getDocs } from 'firebase/firestore'
-import type { JobPosting } from '@/lib/types'
-import { useParams } from 'next/navigation'
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
-=======
 import { JobHeader } from '@/components/job-details/job-header';
 import { JobDetailsGrid } from '@/components/job-details/job-details-grid';
 import { JobSidebar } from '@/components/job-details/job-sidebar';
 import { FaqCard } from '@/components/job-details/faq-card';
 import { CountdownBanner } from '@/components/job-details/countdown-banner';
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -60,32 +50,6 @@ function normalizeJobData(rawJob: any): JobPosting {
   if (rawJob.additionalEligibility && !job.eligibility.extra) job.eligibility.extra = rawJob.additionalEligibility;
   if (rawJob.ageRelaxation && !job.eligibility.relaxation) job.eligibility.relaxation = rawJob.ageRelaxation;
 
-<<<<<<< HEAD
-  const jobRef = useMemoFirebase(() => {
-    if (!db || !params.slug) return null
-    return doc(db, 'jobs', params.slug as string)
-  }, [db, params.slug])
-
-  const { data: job, isLoading } = useDoc<JobPosting>(jobRef)
-
-  useEffect(() => {
-    const fetchRelatedJobs = async () => {
-      if (!db || !job) return;
-      
-      const q = query(
-        collection(db, "jobs"),
-        limit(3)
-      );
-
-      const querySnapshot = await getDocs(q);
-      const jobs: JobPosting[] = [];
-      querySnapshot.forEach((doc) => {
-        if (doc.id !== job.id) {
-          jobs.push({ id: doc.id, ...doc.data() } as JobPosting);
-        }
-      });
-      setRelatedJobs(jobs);
-=======
   // Vacancy normalization
   if (rawJob.vacancies && Array.isArray(rawJob.vacancies)) {
     job.vacancy = {
@@ -95,7 +59,6 @@ function normalizeJobData(rawJob: any): JobPosting {
         count: isNaN(parseInt(v.total, 10)) ? v.total : parseInt(v.total, 10),
         eligibility: v.eligibility || '',
       })),
->>>>>>> 814635aa7cf5838895836361524668522dc318ab
     };
     
     const total = rawJob.vacancies.reduce((acc: number, v: any) => {
