@@ -55,26 +55,24 @@ export default function AnswerKeysPage() {
         <div className="max-w-7xl mx-auto px-4">
 
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-48 rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Skeleton key={i} className="h-44 rounded-xl" />
               ))}
             </div>
           ) : sortedKeys && sortedKeys.length > 0 ? (
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
               {sortedKeys.map((key) => (
                 <PortalCard
                   key={key.id}
                   item={{
                     id: key.id,
-                    title: key.title,
+                    title: key.title || key.examName || 'Answer Key',
                     category: 'answer-keys',
                     publishDate: key.postedDate,
-                    link: key.downloadUrl
-                      ? key.downloadUrl
-                      : `/answer-keys/${key.id}`,
+                    link: `/answer-keys/${key.slug || key.id}`,
                     organization: key.examName,
                   }}
                 />

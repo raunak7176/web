@@ -21,7 +21,7 @@ export function ImportantDatesCard({ job }: ImportantDatesCardProps) {
     if (!dateString) return 'Notified Soon';
     const date = new Date(dateString);
     if (isNaN(date.getTime())) {
-      return 'Notified Soon';
+      return dateString;
     }
     return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   };

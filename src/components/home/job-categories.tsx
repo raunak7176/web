@@ -36,9 +36,15 @@ const CategoryCard = ({ item, count, isLoading }: { item: { name: string; icon: 
         <div className="flex items-center justify-center size-10 sm:size-14 rounded-full bg-primary/10 text-primary transition-colors">
             <Icon className="h-5 w-5 sm:h-7 sm:w-7" />
         </div>
+<<<<<<< HEAD
         <h3 className="text-xs sm:text-sm font-bold text-foreground line-clamp-1">{item.name}</h3>
         {isLoading ? <Skeleton className="h-3 w-8 sm:w-12 rounded-md" /> :
         <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">{count} Posts</p>
+=======
+        <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
+        {isLoading ? <Skeleton className="h-4 w-12 rounded-md" /> :
+        <p className="text-xs font-medium text-muted-foreground">{count} Post{count !== 1 ? 's' : ''}</p>
+>>>>>>> 814635aa7cf5838895836361524668522dc318ab
         }
       </div>
     </Link>

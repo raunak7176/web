@@ -1,6 +1,7 @@
 'use client';
 
 import { PortalItem } from '@/lib/types';
+<<<<<<< HEAD
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,11 +9,15 @@ import { Calendar, Building2, MapPin, ChevronRight, Clock, Sparkles } from 'luci
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
+=======
+import { UpdateCard } from './update-card';
+>>>>>>> 814635aa7cf5838895836361524668522dc318ab
 
 interface PortalCardProps {
   item: PortalItem;
 }
 
+<<<<<<< HEAD
 const getCategoryStyles = (category: string) => {
   const cat = category?.toLowerCase() || 'other';
   if (cat.includes('job')) return { color: 'text-emerald-600', border: 'border-emerald-600', bg: 'bg-emerald-50' };
@@ -106,4 +111,28 @@ export function PortalCard({ item }: PortalCardProps) {
       </CardFooter>
     </Card>
   );
+=======
+export function PortalCard({ item }: PortalCardProps) {
+  // Map PortalItem to the structure UpdateCard expects
+  const normalizedItem = {
+    ...item,
+    id: item.id,
+    title: item.title,
+    organization: item.organization,
+    publishDate: item.publishDate,
+    link: item.link
+  };
+
+  // Map categories to matched colors in UpdateCard
+  const categoryMap: Record<string, string> = {
+    jobs: 'jobs',
+    results: 'results',
+    admit_cards: 'admit-cards',
+    'answer-keys': 'answer-keys',
+    syllabus: 'answer-keys', // Defaulting syllabus to a similar color
+    other_exams: 'results',
+  };
+
+  return <UpdateCard item={normalizedItem} category={categoryMap[item.category] || item.category} />;
+>>>>>>> 814635aa7cf5838895836361524668522dc318ab
 }

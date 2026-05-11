@@ -90,6 +90,13 @@ export function JobCard({ job }: JobCardProps) {
             </div>
           ) : null}
         </div>
+<<<<<<< HEAD
+=======
+        
+        <h3 className="text-base font-bold text-foreground leading-snug flex-grow">
+          <Link href={`/jobs/${job.slug || job.id}`}>{job.title}</Link>
+        </h3>
+>>>>>>> 814635aa7cf5838895836361524668522dc318ab
 
         <div className="mb-4">
           <h3 className="text-base font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
@@ -127,8 +134,14 @@ export function JobCard({ job }: JobCardProps) {
             size="sm" 
             className="h-8 text-[11px] font-bold border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-all rounded-md px-4"
           >
+<<<<<<< HEAD
             <Link href={`/jobs/${job.id}`}>
               Details <ArrowRight className="w-3 h-3 ml-1" />
+=======
+            <Link href={`/jobs/${job.slug || job.id}`}>
+              Details
+              <ArrowRight className="size-3 ml-1" />
+>>>>>>> 814635aa7cf5838895836361524668522dc318ab
             </Link>
           </Button>
         </div>

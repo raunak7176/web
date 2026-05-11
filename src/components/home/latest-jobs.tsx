@@ -27,7 +27,7 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
         
         <div className="mt-12">
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
             </div>
           ) : !jobs || jobs.length === 0 ? (
@@ -35,7 +35,7 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
               No recent jobs available. Please check back later.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {jobs.map((job) => (
                 <JobCard 
                     key={job.id} 
@@ -43,6 +43,7 @@ export function LatestJobs({ jobs, isLoading, isJobNew }: LatestJobsProps) {
                     ...job,
                     isNew: isJobNew(job.postedDate),
                     }} 
+                    compact={true}
                 />
               ))}
             </div>

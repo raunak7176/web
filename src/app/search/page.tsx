@@ -5,7 +5,7 @@ import { useMemo, Suspense } from 'react';
 import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import { JobPosting } from '@/lib/types';
-import { JobCard } from '@/components/JobCard';
+import { PortalCard } from '@/components/PortalCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search as SearchIcon } from 'lucide-react';
 
@@ -28,39 +28,66 @@ function SearchContent() {
   const queryText = searchParams.get('q') || '';
   const db = useFirestore();
 
-  const searchQuery = useMemoFirebase(() => {
-    if (!db) return null;
-    return query(collection(db, 'jobs'));
-  }, [db]);
+  const jobsQuery = useMemoFirebase(() => db ? collection(db, 'jobs') : null, [db]);
+  const resultsQuery = useMemoFirebase(() => db ? collection(db, 'results') : null, [db]);
+  const admitCardsQuery = useMemoFirebase(() => db ? collection(db, 'admit_cards') : null, [db]);
+  const answerKeysQuery = useMemoFirebase(() => db ? collection(db, 'answer-keys') : null, [db]);
+  const syllabusQuery = useMemoFirebase(() => db ? collection(db, 'syllabus') : null, [db]);
+  const otherExamsQuery = useMemoFirebase(() => db ? collection(db, 'other_exams') : null, [db]);
 
-  const { data: allJobs, isLoading } = useCollection<JobPosting>(searchQuery);
+  const { data: jobs, isLoading: jobsLoading } = useCollection<any>(jobsQuery);
+  const { data: results, isLoading: resultsLoading } = useCollection<any>(resultsQuery);
+  const { data: admitCards, isLoading: admitCardsLoading } = useCollection<any>(admitCardsQuery);
+  const { data: answerKeys, isLoading: answerKeysLoading } = useCollection<any>(answerKeysQuery);
+  const { data: syllabus, isLoading: syllabusLoading } = useCollection<any>(syllabusQuery);
+  const { data: otherExams, isLoading: otherExamsLoading } = useCollection<any>(otherExamsQuery);
+
+  const isLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading || syllabusLoading || otherExamsLoading;
   
-  const filteredAndSortedJobs = useMemo(() => {
-    if (!allJobs) return [];
-    const filtered = allJobs.filter(job => 
-      job.title.toLowerCase().includes(queryText.toLowerCase()) ||
-      job.authority.toLowerCase().includes(queryText.toLowerCase()) ||
-      job.state.toLowerCase().includes(queryText.toLowerCase())
-    );
-    return [...filtered].sort((a, b) => {
-        try {
-          return toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime();
-        } catch (e) {
-          return 0;
-        }
-      });
-  }, [allJobs, queryText]);
+  const filteredAndSortedItems = useMemo(() => {
+    const allItems: any[] = [];
+    
+    if (jobs) jobs.forEach((item: any) => allItems.push({ ...item, categoryType: 'jobs' }));
+    if (results) results.forEach((item: any) => allItems.push({ ...item, categoryType: 'results' }));
+    if (admitCards) admitCards.forEach((item: any) => allItems.push({ ...item, categoryType: 'admit_cards' }));
+    if (answerKeys) answerKeys.forEach((item: any) => allItems.push({ ...item, categoryType: 'answer-keys' }));
+    if (syllabus) syllabus.forEach((item: any) => allItems.push({ ...item, categoryType: 'syllabus' }));
+    if (otherExams) otherExams.forEach((item: any) => allItems.push({ ...item, categoryType: 'other_exams' }));
 
-  const isJobNew = (createdAt: any) => {
-    try {
-      const postDate = toDate(createdAt);
-      const now = new Date();
-      const diffTime = Math.abs(now.getTime() - postDate.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-      return diffDays <= 7;
-    } catch (e) {
-      return false;
+    const filtered = allItems.filter(item => 
+      item.title?.toLowerCase().includes(queryText.toLowerCase()) ||
+      item.authority?.toLowerCase().includes(queryText.toLowerCase()) ||
+      item.examName?.toLowerCase().includes(queryText.toLowerCase()) ||
+      item.state?.toLowerCase().includes(queryText.toLowerCase())
+    );
+
+    return filtered.sort((a, b) => {
+      const dateA = toDate(a.postedDate || a.createdAt || a.resultDate || a.releaseDate).getTime();
+      const dateB = toDate(b.postedDate || b.createdAt || b.resultDate || b.releaseDate).getTime();
+      return dateB - dateA;
+    });
+  }, [jobs, results, admitCards, answerKeys, syllabus, otherExams, queryText]);
+
+  const mapToPortalItem = (item: any) => {
+    let link = '#';
+    switch (item.categoryType) {
+      case 'jobs': link = `/jobs/${item.slug || item.id}`; break;
+      case 'results': link = `/results/${item.slug || item.id}`; break;
+      case 'admit_cards': link = `/admit-cards/${item.slug || item.id}`; break;
+      case 'answer-keys': link = `/answer-keys/${item.slug || item.id}`; break;
+      case 'syllabus': link = `/syllabus/${item.slug || item.id}`; break;
+      case 'other_exams': link = item.detailsUrl || `/other-exams#${item.slug || item.id}`; break;
     }
+
+    return {
+      id: item.id,
+      title: item.title || item.examName,
+      category: item.categoryType,
+      publishDate: toDate(item.postedDate || item.createdAt || item.resultDate || item.releaseDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      link: link,
+      organization: item.authority || item.conductingAuthority,
+      description: item.description || item.fullDescription?.substring(0, 100) + '...'
+    };
   };
 
   return (
@@ -82,15 +109,12 @@ function SearchContent() {
               <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
-        ) : filteredAndSortedJobs && filteredAndSortedJobs.length > 0 ? (
+        ) : filteredAndSortedItems && filteredAndSortedItems.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {filteredAndSortedJobs.map((job) => (
-              <JobCard 
-                key={job.id} 
-                job={{
-                  ...job,
-                  isNew: isJobNew(job.createdAt)
-                }} 
+            {filteredAndSortedItems.map((item) => (
+              <PortalCard 
+                key={`${item.id}-${item.categoryType}`} 
+                item={mapToPortalItem(item)} 
               />
             ))}
           </div>

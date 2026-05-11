@@ -14,7 +14,7 @@ India's most trusted government job portal. Provides accurate, timely, and compr
 
 ## GitHub Push Instructions (Copy & Paste)
 
-Agar terminal mein "divergent branches" ya "history mismatch" ki error aaye, toh niche di gayi commands ko ek-ek karke copy karke chalayein:
+Agar terminal mein "unmerged files" ya "history mismatch" ki error aaye, toh niche di gayi commands ko ek-ek karke copy karke chalayein:
 
 ### Step 1: Remote URL Set Karein
 ```bash
@@ -27,7 +27,13 @@ git config pull.rebase false
 git pull origin main --allow-unrelated-histories
 ```
 
-### Step 3: Code Push Karein
+### Step 3: Conflict Resolve (Agar error aaye toh)
+```bash
+git add .
+git commit -m "Fix history mismatch"
+```
+
+### Step 4: Code Push Karein
 ```bash
 git push -u origin main
 ```
