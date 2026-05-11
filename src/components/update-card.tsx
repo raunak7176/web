@@ -113,30 +113,30 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
     return (
         <Link href={link} className="block group h-full">
             <div className={cn(
-                "relative bg-white p-4 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 h-full flex flex-col",
-                "hover:shadow-md hover:border-primary/20 hover:-translate-y-1",
+                "relative bg-white p-3.5 rounded-[10px] border border-slate-100 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] transition-all duration-300 h-full flex flex-col",
+                "hover:shadow-[0_8px_20px_-4px_rgba(0,0,0,0.1)] hover:border-slate-200 hover:-translate-y-0.5",
                 "border-l-[4px]",
-                compact ? "w-full sm:max-w-[320px] mx-auto" : "w-full"
+                compact ? "w-full mx-auto" : "w-full"
             )} style={{ borderLeftColor: accentColor }}>
                 
                 {/* Header Row: Category Badge (Left) & Status Badge (Right) */}
-                <div className="flex justify-between items-center mb-3">
+                <div className="flex justify-between items-center mb-2">
                     <span 
-                        className="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase"
-                        style={{ backgroundColor: `${accentColor}15`, color: accentColor }}
+                        className="px-2 py-0.5 rounded text-[10px] font-black tracking-wide uppercase"
+                        style={{ backgroundColor: `${accentColor}12`, color: accentColor }}
                     >
                         {displayCategory}
                     </span>
                     
                     <div className="flex items-center gap-2">
                         {isNew(effectiveDate) && (
-                            <span className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-50 text-[10px] font-bold text-red-600 tracking-wider uppercase">
-                                <span className="size-1.5 rounded-full bg-red-600 animate-pulse"></span>
-                                New
+                            <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#DC2626] tracking-wide uppercase">
+                                <span className="size-1.5 rounded-full bg-[#DC2626] animate-pulse"></span>
+                                New Post
                             </span>
                         )}
                         {isJob && isUrgent && !isNew(effectiveDate) && (
-                            <span className="px-2 py-1 rounded-md bg-red-600 text-[10px] font-bold text-white tracking-wider uppercase shadow-sm">
+                            <span className="px-2 py-0.5 rounded bg-[#FFF7ED] text-[10px] font-bold text-[#EA580C] tracking-wide uppercase">
                                 Urgent
                             </span>
                         )}
@@ -144,49 +144,40 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
                 </div>
 
                 {/* Title Section */}
-                <div className="mb-4">
+                <div className="mb-2.5">
                     <h4 className={cn(
-                        "font-bold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
+                        "font-extrabold text-slate-900 group-hover:text-primary transition-colors leading-snug line-clamp-2",
                         compact ? "text-[14px]" : "text-[15px]"
                     )}>
                         {item.title}
                     </h4>
                     {(item.authority || item.organization) && (
-                        <p className="text-[12px] text-slate-500 mt-1 truncate">
+                        <p className="text-[12px] text-slate-400 mt-0.5 truncate font-medium">
                             {item.authority || item.organization}
                         </p>
                     )}
                 </div>
 
-                {/* Info Row (Single Line) */}
+                {/* Info Row (Single Line, No Pipes) */}
                 <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 font-semibold">
                         {isJob && hasVac(totalVacancy) && (
-                            <>
-                                <span className="flex items-center gap-1.5">
-                                    <Users className="size-3.5 text-slate-400" />
-                                    {totalVacancy}
-                                </span>
-                                <span className="text-slate-300">|</span>
-                            </>
+                            <span className="flex items-center gap-1.5">
+                                <Users className="size-3.5 text-slate-400" />
+                                {totalVacancy} Vacancy
+                            </span>
                         )}
                         {isJob && hasQual(qualification) && (
-                            <>
-                                <span className="flex items-center gap-1.5">
-                                    <GraduationCap className="size-3.5 text-slate-400" />
-                                    <span className="truncate max-w-[100px]">{qualification}</span>
-                                </span>
-                                <span className="text-slate-300">|</span>
-                            </>
+                            <span className="flex items-center gap-1.5">
+                                <GraduationCap className="size-3.5 text-slate-400" />
+                                <span className="truncate max-w-[100px]">{qualification}</span>
+                            </span>
                         )}
                         {!isJob && (
-                            <>
-                                <span className="flex items-center gap-1.5">
-                                    <Briefcase className="size-3.5 text-slate-400" />
-                                    <span className="truncate max-w-[150px]">{item.examName || item.authority || item.organization || 'Update'}</span>
-                                </span>
-                                <span className="text-slate-300">|</span>
-                            </>
+                            <span className="flex items-center gap-1.5">
+                                <Briefcase className="size-3.5 text-slate-400" />
+                                <span className="truncate max-w-[150px]">{item.examName || item.authority || item.organization || 'Update'}</span>
+                            </span>
                         )}
                         <span className="flex items-center gap-1.5">
                             <Calendar className="size-3.5 text-slate-400" />
@@ -196,15 +187,15 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
                 </div>
 
                 {/* Action Footer */}
-                <div className="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-between mt-3.5 pt-3 border-t border-slate-100">
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
                         <svg className="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         {getTimeAgoCompact(effectiveDate)}
                     </div>
-                    <div className="flex items-center gap-1.5 text-orange-600 font-semibold text-[11px] px-3 py-1.5 rounded-md border border-orange-600 group-hover:bg-orange-50 transition-colors">
-                        Details <ArrowRight className="size-3" />
+                    <div className="flex items-center gap-1 text-[#D97706] font-bold text-[12px] transition-colors group-hover:text-[#B45309]">
+                        Details <ArrowRight className="size-3.5" strokeWidth={2.5} />
                     </div>
                 </div>
             </div>
