@@ -3,11 +3,12 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Briefcase, Award, Ticket, KeySquare, Calendar, BookText, User, Cake, Users } from 'lucide-react';
+import { ArrowRight, Sparkles, Briefcase, Award, Ticket, KeySquare, Calendar, BookText, User, Cake, Users, Clock } from 'lucide-react';
 import { JobPosting, JobResult, AdmitCard, AnswerKey } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { formatDistanceToNow } from 'date-fns';
 
 // Props for the main component
 interface TabbedUpdatesProps {
@@ -18,10 +19,29 @@ interface TabbedUpdatesProps {
   isLoading: boolean;
 }
 
-const isNew = (dateString?: string): boolean => {
-  if (!dateString) return false;
+const getCategoryStyles = (category: string) => {
+  const cat = category?.toLowerCase() || 'other';
+  if (cat.includes('job')) return { border: 'border-l-emerald-600', accent: 'text-emerald-600' };
+  if (cat.includes('result')) return { border: 'border-l-blue-600', accent: 'text-blue-600' };
+  if (cat.includes('admit')) return { border: 'border-l-purple-600', accent: 'text-purple-600' };
+  if (cat.includes('answer')) return { border: 'border-l-orange-600', accent: 'text-orange-600' };
+  return { border: 'border-l-primary', accent: 'text-primary' };
+};
+
+const toDate = (date: any): Date | null => {
+  if (!date) return null;
   try {
-    const date = new Date(dateString);
+    const d = date.seconds ? new Date(date.seconds * 1000) : new Date(date);
+    return isNaN(d.getTime()) ? null : d;
+  } catch (e) {
+    return null;
+  }
+};
+
+const isNew = (dateString?: any): boolean => {
+  const date = toDate(dateString);
+  if (!date) return false;
+  try {
     const now = new Date();
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -43,10 +63,11 @@ const getDaysRemaining = (dateString?: string): number => {
     }
 };
 
-const formatDate = (dateString?: string) => {
-    if (!dateString) return 'N/A';
+const formatDate = (dateString?: any) => {
+    const date = toDate(dateString);
+    if (!date) return 'N/A';
     try {
-        return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     } catch {
         return 'N/A';
     }
@@ -55,9 +76,9 @@ const formatDate = (dateString?: string) => {
 const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const isJob = category === 'jobs';
     const link = `/${category}/${item.id}`;
+    const styles = getCategoryStyles(category);
 
     // Date logic
-    // For jobs, date is last date. For others, it's posted/result/release date.
     const date = isJob 
         ? (item.importantDates?.find((d:any) => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date) 
         : (item.postedDate || item.resultDate || item.releaseDate);
@@ -67,6 +88,7 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     
     // For "NEW" badge, use createdAt for jobs, or postedDate/releaseDate for others.
     const effectiveDate = item.createdAt || item.postedDate || item.releaseDate; 
+    const publishDate = toDate(effectiveDate);
 
     // Eligibility logic for jobs
     const qualification = isJob ? (item.eligibility?.qualification || (item as any).minQualification) : null;
@@ -75,69 +97,68 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const ageLimit = (minAge && maxAge) ? `${minAge}-${maxAge} Yrs` : null;
     const totalVacancy = isJob ? (item.vacancy?.total || (item as any).totalPosts) : null;
 
-
     return (
         <Link href={link} className="block group h-full">
             <div className={cn(
-                "bg-white p-4 rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-primary/50 transition-all h-full flex flex-col",
-                isJob && "border-t-2 border-t-accent"
+                "bg-white p-4 rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-primary/50 transition-all h-full flex flex-col border-l-4",
+                styles.border
             )}>
                 {/* Top Section */}
                 <div className="flex justify-between items-start mb-2">
                     <div className="flex-1 pr-2">
-                        <h4 className="font-bold text-primary group-hover:underline text-base leading-tight line-clamp-2">{item.title}</h4>
+                        <h4 className="font-bold text-primary group-hover:text-accent text-sm sm:text-base leading-tight line-clamp-2 transition-colors">{item.title}</h4>
                     </div>
                     <div className="flex-shrink-0 text-right space-y-1">
                         {isNew(effectiveDate) && (
-                            <div className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-green-100 text-green-700">
-                                <Sparkles className="size-3" />
+                            <div className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold bg-red-50 text-red-600 border border-red-100">
+                                <Sparkles className="size-2.5" />
                                 NEW
                             </div>
                         )}
-                        <div className={cn('flex items-center justify-end gap-1.5 text-xs font-semibold', (isJob && isUrgent) ? 'text-red-500' : 'text-muted-foreground')}>
-                           <Calendar className="size-3" />
-                           <span>{formatDate(date)}</span>
-                       </div>
                     </div>
                 </div>
 
+                <div className={cn('flex items-center gap-1.5 text-[10px] font-bold mb-3', (isJob && isUrgent) ? 'text-red-500' : 'text-muted-foreground')}>
+                    <Calendar className="size-3" />
+                    <span>{isJob ? 'Last Date: ' : ''}{formatDate(date)}</span>
+                </div>
+
                 {/* Bottom Section */}
-                <div className="mt-auto pt-3 border-t border-gray-100 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <div className="mt-auto pt-3 border-t border-gray-100 flex flex-wrap gap-x-3 gap-y-1.5 text-[10px] text-gray-500 font-medium">
                     {isJob ? (
                         <>
                             {item.authority && (
                                 <div className="flex items-center gap-1.5">
-                                    <Briefcase className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground line-clamp-1">{item.authority}</span>
+                                    <Briefcase className="size-3 text-gray-400" />
+                                    <span className="line-clamp-1">{item.authority}</span>
                                 </div>
                             )}
                              {qualification && (
                                 <div className="flex items-center gap-1.5">
-                                    <BookText className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{qualification}</span>
-                                </div>
-                            )}
-                            {ageLimit && (
-                                <div className="flex items-center gap-1.5">
-                                    <Cake className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{ageLimit}</span>
+                                    <BookText className="size-3 text-gray-400" />
+                                    <span className="truncate max-w-[80px]">{qualification}</span>
                                 </div>
                             )}
                             {totalVacancy && (
                                 <div className="flex items-center gap-1.5">
-                                    <Users className="size-3.5 text-primary/70" />
-                                    <span className="font-medium text-foreground">{totalVacancy} Posts</span>
+                                    <Users className="size-3 text-gray-400" />
+                                    <span>{totalVacancy} Posts</span>
                                 </div>
                             )}
                         </>
                     ) : (
                        item.examName && (
                         <div className="flex items-center gap-1.5">
-                            <Briefcase className="size-3.5 text-primary/70" />
-                            <span className="font-medium text-foreground line-clamp-1">{item.examName}</span>
+                            <Briefcase className="size-3 text-gray-400" />
+                            <span className="line-clamp-1">{item.examName}</span>
                         </div>
                        )
                     )}
+                </div>
+                
+                <div className="mt-2 flex items-center gap-1.5 text-[9px] text-gray-400 italic">
+                    <Clock className="size-2.5" />
+                    <span>{publishDate ? formatDistanceToNow(publishDate, { addSuffix: true }) : ''}</span>
                 </div>
             </div>
         </Link>
@@ -145,15 +166,14 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
 };
 
 
-const SkeletonGrid = ({ columns = 3 }: { columns?: number }) => (
-    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-${columns} gap-4`}>
+const SkeletonGrid = ({ columns = 4 }: { columns?: number }) => (
+    <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-${columns} gap-4`}>
         {Array.from({ length: columns * 2 }).map((_, i) => (
-            <div key={i} className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm">
+            <div key={i} className="bg-white p-4 rounded-xl border border-gray-200/80 shadow-sm h-32">
                 <Skeleton className="h-4 w-3/4 mb-2" />
                 <Skeleton className="h-3 w-1/2 mb-4" />
-                <div className="flex justify-between items-center">
-                    <Skeleton className="h-6 w-20" />
-                    <Skeleton className="h-4 w-24" />
+                <div className="mt-auto pt-3 border-t">
+                    <Skeleton className="h-3 w-full" />
                 </div>
             </div>
         ))}
@@ -200,7 +220,7 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
           
           <div className="mt-8">
             <TabsContent value="jobs" className="data-[state=active]:animate-in data-[state=active]:fade-in-50 duration-300">
-                {isLoading ? <SkeletonGrid columns={4} /> : 
+                {isLoading ? <SkeletonGrid /> : 
                     !jobs || jobs.length === 0 ? <div className="text-center text-muted-foreground py-10 bg-white rounded-2xl border border-dashed">No jobs available right now.</div> :
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {jobs.map((job) => <UpdateCard key={job.id} item={job} category="jobs" />)}
