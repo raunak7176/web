@@ -4,16 +4,13 @@ import Link from "next/link"
 import {
   Calendar,
   Clock,
-  Sparkles,
   ArrowRight,
-  Building2,
-  MapPin,
+  Users,
   GraduationCap,
-  Cake,
 } from "lucide-react"
+import { formatDistanceToNow } from 'date-fns'
 
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import type { JobPosting } from "@/lib/types"
 
@@ -21,144 +18,129 @@ interface JobCardProps {
   job: JobPosting
 }
 
-function getDaysRemaining(dateString: string): number {
-  if (!dateString) return 999;
-  try {
-      const date = new Date(dateString);
-      const now = new Date();
-      const diff = date.getTime() - now.getTime();
-      return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  } catch {
-      return 999;
-  }
-}
+// Helper for category colors to match the image precisely
+const getCategoryStyles = (category: string) => {
+  const cat = category?.toUpperCase() || 'OTHER';
+  if (cat.includes('SSC')) return { color: 'text-blue-600', border: 'border-blue-600', bg: 'bg-blue-50' };
+  if (cat.includes('RAILWAY')) return { color: 'text-green-600', border: 'border-green-600', bg: 'bg-green-50' };
+  if (cat.includes('BANK')) return { color: 'text-purple-600', border: 'border-purple-600', bg: 'bg-purple-50' };
+  if (cat.includes('UPSC')) return { color: 'text-orange-600', border: 'border-orange-600', bg: 'bg-orange-50' };
+  if (cat.includes('POLICE')) return { color: 'text-slate-600', border: 'border-slate-600', bg: 'bg-slate-50' };
+  if (cat.includes('DEFENCE')) return { color: 'text-indigo-600', border: 'border-indigo-600', bg: 'bg-indigo-50' };
+  return { color: 'text-primary', border: 'border-primary', bg: 'bg-primary/5' };
+};
 
-function formatDate(dateString: string) {
-    if (!dateString) return 'N/A';
-    try {
-        return new Date(dateString).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    } catch {
-        return 'N/A';
-    }
-}
+// Helper for date formatting
+const formatDate = (date: any) => {
+  if (!date) return 'N/A';
+  try {
+    const d = date.seconds ? new Date(date.seconds * 1000) : new Date(date);
+    if (isNaN(d.getTime())) return 'N/A';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  } catch (e) {
+    return 'N/A';
+  }
+};
+
+// Helper for relative time (e.g., "2 hrs ago")
+const getTimeAgo = (date: any) => {
+  if (!date) return '';
+  try {
+    const d = date.seconds ? new Date(date.seconds * 1000) : new Date(date);
+    if (isNaN(d.getTime())) return '';
+    return formatDistanceToNow(d, { addSuffix: true });
+  } catch (e) {
+    return '';
+  }
+};
 
 export function JobCard({ job }: JobCardProps) {
-  const applicationEndDate = job.importantDates?.find(d => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date || '';
-  const daysRemaining = getDaysRemaining(applicationEndDate);
-  const isUrgent = daysRemaining > 0 && daysRemaining <= 7;
-  const isExpired = daysRemaining === 0;
-
-  const qualification = job.eligibility?.qualification || (job as any).minQualification;
-  const minAge = job.eligibility?.minAge || (job as any).minAge;
-  const maxAge = job.eligibility?.maxAge || (job as any).maxAge;
+  const styles = getCategoryStyles(job.category);
+  const lastDate = job.importantDates?.find(d => d.title.toLowerCase().includes('last') || d.title.toLowerCase().includes('end'))?.date || '';
+  
+  // Logic for Urgent Badge (less than 7 days remaining)
+  const isUrgent = (() => {
+    if (!lastDate) return false;
+    const d = new Date(lastDate);
+    const diff = d.getTime() - Date.now();
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    return days > 0 && days <= 7;
+  })();
 
   return (
-    <article
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300",
-        "hover:shadow-lg hover:-translate-y-1",
-        "border-t-4",
-        job.isFeatured ? "border-primary/50 ring-2 ring-primary/10 border-t-primary" : "border-gray-200/80 border-t-accent"
-      )}
-    >
-      <div className="flex flex-1 flex-col p-5">
-        
-        {/* TOP SECTION */}
-        <div className="flex items-start justify-between gap-4 mb-4">
-            <h3 className="text-base font-bold text-foreground leading-tight flex-grow pr-4">
-                {job.title}
-            </h3>
-            <div className="flex-shrink-0 text-right">
-                <div className="flex items-center justify-end gap-2 text-xs font-semibold text-muted-foreground">
-                    <Calendar className="size-3.5"/>
-                    <span>{formatDate(applicationEndDate)}</span>
-                </div>
-                 {!isExpired && (
-                    <div className={cn(
-                        "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold",
-                        isUrgent ? "bg-red-100 text-red-600 animate-pulse" : "bg-green-100 text-green-700"
-                    )}>
-                        <Clock className="size-3" />
-                        {`${daysRemaining} days left`}
-                    </div>
-                )}
-                 {isExpired && (
-                    <div className={cn(
-                        "mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold bg-slate-200 text-slate-600"
-                    )}>
-                        <Clock className="size-3" />
-                        Closed
-                    </div>
-                 )}
+    <article className={cn(
+      "group relative flex flex-col bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-md h-full",
+      "border-l-4",
+      styles.border
+    )}>
+      <div className="p-5 flex flex-col h-full">
+        {/* Top Badges */}
+        <div className="flex justify-between items-start mb-4">
+          <span className={cn(
+            "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider",
+            styles.color,
+            styles.bg
+          )}>
+            {job.category}
+          </span>
+
+          {isUrgent ? (
+            <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-wider">
+              URGENT
+            </span>
+          ) : job.isNew ? (
+            <div className="flex items-center gap-1.5 bg-red-50 text-red-500 text-[10px] font-bold px-2 py-0.5 rounded">
+              <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+              New
             </div>
+          ) : null}
         </div>
 
-        {/* MIDDLE SECTION - Badges */}
-        <div className="flex items-center gap-2 mb-4">
-          {job.isNew && (
-            <Badge variant="outline" className="text-primary border-primary/30">New</Badge>
-          )}
-          {job.isFeatured && (
-            <Badge variant="outline" className="text-amber-600 border-amber-500/30 flex items-center gap-1"><Sparkles className="size-3"/>Featured</Badge>
-          )}
+        {/* Title and Authority */}
+        <div className="mb-4">
+          <h3 className="text-base font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2">
+            <Link href={`/jobs/${job.id}`}>{job.title}</Link>
+          </h3>
+          <p className="text-xs text-gray-500 mt-1 font-medium">{job.authority}</p>
         </div>
-        
-        <div className="my-auto">
-            {/* BOTTOM SECTION - Key Details Grid */}
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm mb-5">
-                {qualification && (
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                        <GraduationCap className="size-4 shrink-0 mt-0.5 text-primary/70" />
-                        <div>
-                            <p className="text-xs">Qualification</p>
-                            <p className="font-semibold text-foreground">{qualification}</p>
-                        </div>
-                    </div>
-                )}
-                {job.authority && (
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                        <Building2 className="size-4 shrink-0 mt-0.5 text-primary/70" />
-                         <div>
-                            <p className="text-xs">Authority</p>
-                            <p className="font-semibold text-foreground line-clamp-2">{job.authority}</p>
-                        </div>
-                    </div>
-                )}
-                {job.state && (
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                        <MapPin className="size-4 shrink-0 mt-0.5 text-primary/70" />
-                         <div>
-                            <p className="text-xs">Location</p>
-                            <p className="font-semibold text-foreground">{job.state}</p>
-                        </div>
-                    </div>
-                )}
-                 {minAge && maxAge && (
-                    <div className="flex items-start gap-2 text-muted-foreground">
-                        <Cake className="size-4 shrink-0 mt-0.5 text-primary/70" />
-                         <div>
-                            <p className="text-xs">Age Limit</p>
-                            <p className="font-semibold text-foreground">{minAge}-{maxAge} Years</p>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
-      </div>
 
-      {/* ACTION BUTTON */}
-      <div className="p-5 pt-0 mt-auto">
-         <Button
-            className="w-full font-bold bg-gradient-to-r from-accent to-secondary text-white transition-all duration-300 hover:shadow-lg hover:from-accent/90 hover:to-secondary/90 disabled:from-gray-400 disabled:to-gray-500 disabled:bg-none disabled:bg-gray-400"
+        {/* Statistics Row */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-gray-500 font-medium mb-6">
+          <div className="flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-gray-400" />
+            <span>{job.vacancy?.total || (job as any).totalPosts || 'N/A'}</span>
+          </div>
+          <span className="text-gray-200">|</span>
+          <div className="flex items-center gap-1.5">
+            <GraduationCap className="w-3.5 h-3.5 text-gray-400" />
+            <span className="line-clamp-1">{job.eligibility?.qualification || (job as any).minQualification || 'Any Degree'}</span>
+          </div>
+          <span className="text-gray-200">|</span>
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+            <span>{formatDate(lastDate)}</span>
+          </div>
+        </div>
+
+        {/* Footer Row */}
+        <div className="mt-auto pt-4 border-t border-gray-50 flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] text-gray-400">
+            <Clock className="w-3.5 h-3.5" />
+            <span>{getTimeAgo(job.postedDate || job.createdAt)}</span>
+          </div>
+          
+          <Button 
             asChild
-            disabled={isExpired}
+            variant="outline" 
+            size="sm" 
+            className="h-8 text-[11px] font-bold border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-all rounded-md px-4"
           >
             <Link href={`/jobs/${job.id}`}>
-              View Details
-              <ArrowRight className="size-4 ml-2 transition-transform group-hover:translate-x-1" />
+              Details <ArrowRight className="w-3 h-3 ml-1" />
             </Link>
           </Button>
+        </div>
       </div>
     </article>
-  )
+  );
 }
