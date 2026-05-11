@@ -185,7 +185,18 @@ export function TabbedUpdates({ jobs, results, admitCards, answerKeys, isLoading
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
         <Tabs defaultValue="jobs" className="w-full" onValueChange={(value) => setActiveTab(value)}>
-          <div className="sticky top-[64px] sm:top-[79px] z-30 bg-background/80 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4 border-b">
+          <div className="sticky top-[64px] sm:top-[79px] z-30 bg-background/80 backdrop-blur-sm -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pb-4 border-b text-center">
+             {/* LIVE INDICATOR */}
+             <div className="flex items-center justify-center gap-1.5 pt-4 mb-2">
+                <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
+                </span>
+                <span className="text-[10px] sm:text-xs font-extrabold text-red-600 tracking-widest uppercase flex items-center gap-1">
+                    Live
+                </span>
+             </div>
+
              <div className="max-w-4xl mx-auto flex justify-center">
                 <div className="w-full sm:w-auto overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] py-2">
                     <TabsList className="h-10 sm:h-auto p-1 sm:p-1.5 bg-primary/10 rounded-xl w-full sm:w-auto flex">
