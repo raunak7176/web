@@ -22,28 +22,21 @@ npm run dev
 
 Open [http://localhost:9002](http://localhost:9002) with your browser to see the result.
 
-## GitHub Push Instructions (for IDX/Firebase Studio)
+## GitHub Push Instructions (Copy & Paste)
 
-Agar aapko terminal mein `askpass.sh` ya authentication error aa rahi hai, to niche diye gaye steps follow karein:
+Terminal mein niche di gayi commands ko ek-ek karke copy karke chalayein:
 
-### Step 1: GitHub Token Banayein
-1. GitHub par jayein: **Settings** -> **Developer Settings** -> **Personal Access Tokens** -> **Tokens (classic)**.
-2. **Generate new token (classic)** par click karein.
-3. Note mein `IDX Push` likhein aur **'repo'** scope ko select karein.
-4. **Generate token** par click karein aur us code (token) ko **Copy** kar lein.
-
-### Step 2: Terminal Command Chalayein
-Terminal mein niche di gayi command chalayein (apna token paste karke):
-
+### Step 1: Remote URL Set Karein
 ```bash
-# Remote URL ko token ke saath update karein
-git remote set-url origin https://APNA_TOKEN_YAHAN_DAALEIN@github.com/raunak7176/web.git
+git remote set-url origin https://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@github.com/raunak7176/web.git
+```
 
-# Ab code push karein
+### Step 2: Code Push Karein
+```bash
 git push -u origin main
 ```
 
-**Dhyan dein:** `APNA_TOKEN_YAHAN_DAALEIN` ki jagah apna copy kiya hua token paste karein.
+**Dhyan dein:** Yeh token (`ghp_...`) aapki private key hai. Isse kisi ke saath share na karein. Agar aapka code push ho jaye, to aap is instructions section ko README se hata sakte hain.
 
 ## License
 © 2024 True Jobs India. All rights reserved.
