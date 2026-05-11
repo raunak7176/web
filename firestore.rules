@@ -22,7 +22,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // ===== SPECIFIC CONTENT COLLECTIONS =====
+    // ===== SPECIFIC CONTENT COLLECTIONS (PUBLIC READ) =====
     
     match /jobs/{docId} {
       allow read: if true;
@@ -90,7 +90,7 @@ service cloud.firestore {
     // ===== GLOBAL PROTECTIVE LAYER =====
     
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if isAdmin();
     }
   }
 }

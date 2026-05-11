@@ -75,13 +75,13 @@ const formatDate = (dateString?: any) => {
 
 const UpdateCard = ({ item, category }: { item: any; category: string }) => {
     const isJob = category === 'jobs';
-    const link = `/${category}/${item.id}`;
+    const link = `/${category.replace('_', '-')}/${item.id}`;
     const styles = getCategoryStyles(category);
 
     // Date logic
     const date = isJob 
         ? (item.importantDates?.find((d:any) => d.title.toLowerCase().includes('end') || d.title.toLowerCase().includes('last'))?.date) 
-        : (item.postedDate || item.resultDate || item.releaseDate);
+        : (item.postedDate || item.resultDate || item.releaseDate || item.summary?.examDate || item.summary?.resultDate);
     
     const daysRemaining = isJob ? getDaysRemaining(date) : null;
     const isUrgent = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
@@ -92,9 +92,6 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
 
     // Eligibility logic for jobs
     const qualification = isJob ? (item.eligibility?.qualification || (item as any).minQualification) : null;
-    const minAge = isJob ? (item.eligibility?.minAge || (item as any).minAge) : null;
-    const maxAge = isJob ? (item.eligibility?.maxAge || (item as any).maxAge) : null;
-    const ageLimit = (minAge && maxAge) ? `${minAge}-${maxAge} Yrs` : null;
     const totalVacancy = isJob ? (item.vacancy?.total || (item as any).totalPosts) : null;
 
     return (
@@ -147,10 +144,10 @@ const UpdateCard = ({ item, category }: { item: any; category: string }) => {
                             )}
                         </>
                     ) : (
-                       item.examName && (
+                       (item.examName || item.organization) && (
                         <div className="flex items-center gap-1.5">
                             <Briefcase className="size-3 text-gray-400" />
-                            <span className="line-clamp-1">{item.examName}</span>
+                            <span className="line-clamp-1">{item.examName || item.organization}</span>
                         </div>
                        )
                     )}

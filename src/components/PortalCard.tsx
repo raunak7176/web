@@ -55,7 +55,7 @@ export function PortalCard({ item }: PortalCardProps) {
       <CardHeader className="p-5 pb-2">
         <div className="flex justify-between items-start mb-3">
           <Badge className={cn("uppercase text-[10px] font-bold tracking-wider rounded-md border", styles.color, styles.bg)} variant="outline">
-            {item.category.replace('_', ' ')}
+            {item.category.replace('_', ' ').replace('-', ' ')}
           </Badge>
           {isItemNew && (
             <div className="flex items-center gap-1.5 bg-red-50 text-red-500 text-[10px] font-bold px-2 py-0.5 rounded">

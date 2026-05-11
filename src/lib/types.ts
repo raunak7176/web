@@ -76,7 +76,6 @@ export interface JobPosting {
 
 
 export interface JobResult extends BaseEntity {
-  // from BaseEntity: id, title, postedDate, category
   slug?: string;
   organization?: string;
   examName: string;
@@ -121,7 +120,6 @@ export interface JobResult extends BaseEntity {
 
 
 export interface AdmitCard extends BaseEntity {
-  // id, title, postedDate, category from BaseEntity
   slug?: string;
   organization?: string;
   examName: string;

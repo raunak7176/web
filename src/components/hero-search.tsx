@@ -20,19 +20,10 @@ import { useFirestore } from "@/firebase"
 import {
   collection,
   query,
-  orderBy,
   limit,
   getDocs,
 } from "firebase/firestore"
-import type {
-  JobPosting,
-  JobResult,
-  AdmitCard,
-  AnswerKey,
-  Syllabus,
-  Scholarship,
-  SearchResult,
-} from "@/lib/types"
+import type { SearchResult } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { Button } from "./ui/button"
 
@@ -59,15 +50,7 @@ type SearchableCollection =
   | "admit_cards"
   | "answer-keys"
   | "syllabus"
-  | "scholarships"
-
-const filters: { label: string; value: SearchableCollection | "All" }[] = [
-  { label: "All", value: "All" },
-  { label: "Jobs", value: "jobs" },
-  { label: "Results", value: "results" },
-  { label: "Admit Cards", value: "admit_cards" },
-  { label: "Answer Keys", value: "answer-keys" },
-]
+  | "other_exams"
 
 const collectionDetails: Record<
   SearchableCollection,
@@ -86,19 +69,19 @@ const collectionDetails: Record<
   },
   results: {
     icon: Award,
-    dateField: "resultDate",
+    dateField: "postedDate",
     urlPrefix: "/results",
     category: "Result",
   },
   admit_cards: {
     icon: BookUser,
-    dateField: "releaseDate",
+    dateField: "postedDate",
     urlPrefix: "/admit-cards",
     category: "Admit Card",
   },
   "answer-keys": {
     icon: KeySquare,
-    dateField: "releaseDate",
+    dateField: "postedDate",
     urlPrefix: "/answer-keys",
     category: "Answer Key",
   },
@@ -108,11 +91,11 @@ const collectionDetails: Record<
     urlPrefix: "/syllabus",
     category: "Syllabus",
   },
-  scholarships: {
+  other_exams: {
     icon: GraduationCap,
     dateField: "postedDate",
-    urlPrefix: "/scholarships",
-    category: "Scholarship",
+    urlPrefix: "/other-exams",
+    category: "Other Exam",
   },
 }
 
@@ -123,9 +106,6 @@ export function HeroSearch() {
   const [isLoading, setIsLoading] = useState(false)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
-  const [activeFilter, setActiveFilter] = useState<
-    SearchableCollection | "All"
-  >("All")
   const searchContainerRef = useRef<HTMLDivElement>(null)
 
   const debouncedSearchQuery = useDebounce(searchQuery, 300)
@@ -149,30 +129,27 @@ export function HeroSearch() {
     setIsDropdownOpen(true)
     setHighlightedIndex(-1)
 
-    const collectionsToSearch: SearchableCollection[] =
-      activeFilter === "All"
-        ? (Object.keys(collectionDetails) as SearchableCollection[])
-        : [activeFilter]
+    const collectionsToSearch = Object.keys(collectionDetails) as SearchableCollection[]
 
     const searchPromises = collectionsToSearch.map(async (collectionName) => {
       const details = collectionDetails[collectionName]
-      const q = query(collection(db, collectionName), limit(5))
+      const q = query(collection(db, collectionName), limit(10))
       const snapshot = await getDocs(q)
       return snapshot.docs
         .map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }))
-        .filter((item) =>
-          item.title.toLowerCase().includes(debouncedSearchQuery.toLowerCase())
+        .filter((item: any) =>
+          item.title?.toLowerCase().includes(debouncedSearchQuery.toLowerCase())
         )
         .map(
-          (item): SearchResult => ({
+          (item: any): SearchResult => ({
             id: item.id,
             title: item.title,
             url: `${details.urlPrefix}/${item.id}`,
             category: details.category,
-            date: item[details.dateField],
+            date: item[details.dateField] || item.createdAt || item.postedDate,
           })
         )
     })
@@ -180,9 +157,11 @@ export function HeroSearch() {
     try {
       const allResults = await Promise.all(searchPromises)
       const flattenedResults = allResults.flat()
-      flattenedResults.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      )
+      flattenedResults.sort((a, b) => {
+          const dateA = a.date?.seconds ? a.date.seconds * 1000 : new Date(a.date).getTime();
+          const dateB = b.date?.seconds ? b.date.seconds * 1000 : new Date(b.date).getTime();
+          return dateB - dateA;
+      });
       setResults(flattenedResults.slice(0, 8))
     } catch (error) {
       console.error("Search failed:", error)
@@ -190,7 +169,7 @@ export function HeroSearch() {
     } finally {
       setIsLoading(false)
     }
-  }, [debouncedSearchQuery, db, activeFilter])
+  }, [debouncedSearchQuery, db])
 
   useEffect(() => {
     performSearch()
@@ -232,20 +211,20 @@ export function HeroSearch() {
   }
 
   return (
-    <section className="bg-accent text-accent-foreground py-16 sm:py-20 lg:py-24">
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-4xl font-extrabold tracking-tight text-accent-foreground sm:text-5xl lg:text-6xl">
+    <section className="bg-accent text-accent-foreground py-12 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-accent-foreground mb-4">
             Find Your Dream Government Job
           </h1>
-          <p className="mt-6 text-lg leading-8 text-accent-foreground/80">
+          <p className="text-lg text-accent-foreground/80 mb-10">
             Search jobs, results, admit cards, and all exam updates from one place.
           </p>
         </div>
 
-        <div ref={searchContainerRef} className="mx-auto mt-10 max-w-4xl relative">
+        <div ref={searchContainerRef} className="mx-auto max-w-3xl relative">
           <form onSubmit={handleFormSubmit}>
-            <div className="relative rounded-2xl border border-border bg-white p-2 shadow-lg shadow-primary/10">
+            <div className="relative rounded-2xl border border-border bg-white p-2 shadow-xl">
               <div className="flex items-center">
                 <div className="relative flex-1">
                   <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
@@ -253,7 +232,6 @@ export function HeroSearch() {
                     type="text"
                     placeholder={placeholders[placeholderIndex]}
                     className="h-14 w-full rounded-xl bg-transparent pl-11 pr-24 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
-                    aria-label="Search government jobs"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setIsDropdownOpen(true)}
@@ -287,7 +265,7 @@ export function HeroSearch() {
           </form>
 
           {isDropdownOpen && (
-            <div className="absolute top-full mt-2 w-full rounded-xl border bg-white p-2 shadow-lg z-20">
+            <div className="absolute top-full mt-2 w-full rounded-xl border bg-white p-2 shadow-2xl z-50">
               {results.length > 0 ? (
                  <ul>
                   {results.map((item, index) => {
@@ -301,6 +279,7 @@ export function HeroSearch() {
                             index === highlightedIndex ? "bg-primary/10" : "hover:bg-primary/5"
                           )}
                           onMouseMove={() => setHighlightedIndex(index)}
+                          onClick={() => setIsDropdownOpen(false)}
                         >
                           <div className="rounded-md bg-primary/10 p-1.5">
                             <Icon className="h-4 w-4 text-primary" />
@@ -309,7 +288,6 @@ export function HeroSearch() {
                             <p className="font-semibold text-foreground line-clamp-1">{item.title}</p>
                             <div className="flex items-center gap-2">
                                <span className="text-xs font-bold uppercase text-primary/80 tracking-wider">[{item.category}]</span>
-                               <span className="text-xs text-muted-foreground">{new Date(item.date).toLocaleDateString()}</span>
                             </div>
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -321,22 +299,18 @@ export function HeroSearch() {
               ) : debouncedSearchQuery && !isLoading ? (
                 <div className="p-8 text-center">
                   <p className="font-semibold text-foreground">No results found for "{debouncedSearchQuery}"</p>
-                  <p className="mt-2 text-sm text-muted-foreground">Try searching for something else or check out the latest updates.</p>
-                  <div className="mt-4 flex justify-center gap-2">
-                    <Button variant="link" asChild><Link href="/jobs">Latest Jobs</Link></Button>
-                    <Button variant="link" asChild><Link href="/results">Latest Results</Link></Button>
-                  </div>
+                  <p className="mt-2 text-sm text-muted-foreground">Try different keywords or browse categories.</p>
                 </div>
               ) : null}
             </div>
           )}
         </div>
 
-         <div className="mx-auto mt-6 max-w-4xl">
+         <div className="mx-auto mt-8 max-w-3xl">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="text-sm font-semibold mr-2 text-accent-foreground/80">Popular:</span>
+            <span className="text-sm font-semibold mr-2 text-accent-foreground/90">Popular:</span>
             {popularSearches.map(term => (
-              <Button key={term} variant="outline" size="sm" className="rounded-full bg-white/20 border-white/30 text-white hover:bg-white/30" onClick={() => setSearchQuery(term)}>
+              <Button key={term} variant="outline" size="sm" className="rounded-full bg-white/20 border-white/30 text-white hover:bg-white/40" onClick={() => setSearchQuery(term)}>
                 {term}
               </Button>
             ))}
