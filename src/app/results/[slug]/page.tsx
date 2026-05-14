@@ -1,9 +1,10 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEntityBySlug } from "@/lib/db";
-import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, ExternalLink } from "lucide-react";
+import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, ExternalLink, Share2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ShareButton } from "@/components/ui/share-button";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -114,9 +115,16 @@ export default async function ResultDetailPage({ params }: Props) {
         </div>
 
         {/* H1 Result Title */}
-        <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase leading-tight tracking-tight border-b-2 border-slate-200 pb-4 mb-6">
-          {result.title}
-        </h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-200 pb-4 mb-6">
+          <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase leading-tight tracking-tight">
+            {result.title}
+          </h1>
+          <ShareButton 
+            title={result.title} 
+            variant="ghost" 
+            className="text-slate-400 hover:text-primary hover:bg-primary/5 self-start sm:self-center" 
+          />
+        </div>
 
         {/* 🔝 TOP SECTION — RESULT SUMMARY */}
         <div className="bg-white rounded-xl shadow-sm border p-5">

@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { Calendar, Users, GraduationCap, Briefcase, ArrowRight } from 'lucide-react';
+import { Calendar, Users, GraduationCap, Briefcase, ArrowRight, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import React from 'react';
+import { ShareButton } from "./ui/share-button";
 
 const categoryColors: Record<string, string> = {
   // Post Types
@@ -194,8 +195,20 @@ export const UpdateCard = ({ item, category, compact = false }: UpdateCardProps)
                         </svg>
                         {getTimeAgoCompact(effectiveDate)}
                     </div>
-                    <div className="flex items-center gap-1 text-[#D97706] font-bold text-[12px] transition-colors group-hover:text-[#B45309]">
-                        Details <ArrowRight className="size-3.5" strokeWidth={2.5} />
+                    <div className="flex items-center gap-2">
+                        <div onClick={(e) => e.preventDefault()}>
+                            <ShareButton 
+                                title={item.title} 
+                                url={link} 
+                                variant="ghost" 
+                                size="icon"
+                                showText={false}
+                                className="h-7 w-7 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-full"
+                            />
+                        </div>
+                        <div className="flex items-center gap-1 text-[#D97706] font-bold text-[12px] transition-colors group-hover:text-[#B45309]">
+                            Details <ArrowRight className="size-3.5" strokeWidth={2.5} />
+                        </div>
                     </div>
                 </div>
             </div>

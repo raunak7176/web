@@ -4,6 +4,7 @@ import { Syllabus } from '@/lib/types';
 import Link from 'next/link';
 import { BookOpen, Building2, Download, ArrowLeft, Lightbulb, FileText, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ShareButton } from '@/components/ui/share-button';
 import { notFound } from 'next/navigation';
 
 interface Props {
@@ -53,9 +54,12 @@ export default async function SyllabusDetailPage({ params }: Props) {
               Back to All Syllabus
             </Link>
           </Button>
-          <Button variant="outline" size="sm" className="rounded-xl border-slate-200">
-            <Share2 className="w-4 h-4 mr-2" /> Share
-          </Button>
+          <ShareButton 
+            title={syllabus.title} 
+            variant="outline" 
+            size="sm" 
+            className="rounded-xl border-slate-200" 
+          />
         </div>
         
         <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100">

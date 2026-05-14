@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FileDown,
 } from "lucide-react"
+import { ShareButton } from "@/components/ui/share-button"
 import type { JobPosting } from "@/lib/types"
 
 interface JobHeaderProps {
@@ -17,21 +18,30 @@ interface JobHeaderProps {
 }
 
 export function JobHeader({ job }: JobHeaderProps) {
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const applyLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('apply'))?.url || job.importantLinks?.[0]?.url || '#';
   const notificationLink = job.importantLinks?.find(l => l.title.toLowerCase().includes('notification'))?.url || '#';
 
   return (
     <header className="bg-white rounded-2xl shadow-sm border p-6 md:p-8">
       <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6">
-        <div>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {job.categories && job.categories.length > 0 ? (
-              job.categories.map((cat, index) => (
-                <Badge key={index} variant="secondary">{cat}</Badge>
-              ))
-            ) : (
-              <Badge>{job.category}</Badge>
-            )}
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <div className="flex flex-wrap gap-2">
+              {job.categories && job.categories.length > 0 ? (
+                job.categories.map((cat, index) => (
+                  <Badge key={index} variant="secondary">{cat}</Badge>
+                ))
+              ) : (
+                <Badge>{job.category}</Badge>
+              )}
+            </div>
+            <ShareButton 
+              title={job.title} 
+              url={shareUrl} 
+              variant="ghost" 
+              className="text-slate-400 hover:text-primary hover:bg-primary/5"
+            />
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">{job.title}</h1>
           <h2 className="text-base md:text-lg text-muted-foreground font-medium mt-1">{job.authority}</h2>

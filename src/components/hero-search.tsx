@@ -14,7 +14,12 @@ import {
   KeySquare,
   BookOpen,
   GraduationCap,
+  TrendingUp,
+  History,
+  Sparkles,
+  ExternalLink,
 } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 import { useDebounce } from "@/hooks/use-debounce"
 import { useFirestore } from "@/firebase"
 import {
@@ -37,11 +42,9 @@ const placeholders = [
 ]
 
 const popularSearches = [
-  "SSC Jobs",
-  "Railway Jobs",
-  "UP Police",
-  "Bank Jobs",
-  "UPSC",
+  "SSC CGL", "Railway Group D", "UPSC", "UP Police", "IBPS PO",
+  "Agniveer", "Bihar STET", "REET 2024", "MP Police", "CTET July",
+  "NEET UG", "JEE Mains", "Navy SSR", "SSC GD", "SBI Clerk"
 ]
 
 type SearchableCollection =
@@ -59,6 +62,8 @@ const collectionDetails: Record<
     dateField: string
     urlPrefix: string
     category: SearchResult["category"]
+    color: string
+    bgColor: string
   }
 > = {
   jobs: {
@@ -66,46 +71,50 @@ const collectionDetails: Record<
     dateField: "postedDate",
     urlPrefix: "/jobs",
     category: "Job",
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-50",
   },
   results: {
     icon: Award,
     dateField: "postedDate",
     urlPrefix: "/results",
     category: "Result",
+    color: "text-blue-600",
+    bgColor: "bg-blue-50",
   },
   admit_cards: {
     icon: BookUser,
     dateField: "postedDate",
     urlPrefix: "/admit-cards",
     category: "Admit Card",
+    color: "text-purple-600",
+    bgColor: "bg-purple-50",
   },
   "answer-keys": {
     icon: KeySquare,
     dateField: "postedDate",
     urlPrefix: "/answer-keys",
     category: "Answer Key",
+    color: "text-orange-600",
+    bgColor: "bg-orange-50",
   },
   syllabus: {
     icon: BookOpen,
     dateField: "postedDate",
     urlPrefix: "/syllabus",
     category: "Syllabus",
+    color: "text-amber-600",
+    bgColor: "bg-amber-50",
   },
   other_exams: {
     icon: GraduationCap,
     dateField: "postedDate",
     urlPrefix: "/other-exams",
     category: "Other Exam",
+    color: "text-indigo-600",
+    bgColor: "bg-indigo-50",
   },
 }
-
-const filters: { label: string; value: SearchableCollection | "All" }[] = [
-  { label: "All", value: "All" },
-  { label: "Jobs", value: "jobs" },
-  { label: "Results", value: "results" },
-  { label: "Admit Cards", value: "admit_cards" },
-  { label: "Answer Keys", value: "answer-keys" },
-]
 
 const toDate = (date: any): Date => {
   if (!date) return new Date(0);
@@ -125,6 +134,7 @@ interface HeroSearchProps {
 
 export function HeroSearch({ updates }: HeroSearchProps) {
   const [placeholderIndex, setPlaceholderIndex] = useState(0)
+  const [setIndex, setSetIndex] = useState(0)
   const [searchQuery, setSearchQuery] = useState("")
   const [results, setResults] = useState<SearchResult[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -136,12 +146,22 @@ export function HeroSearch({ updates }: HeroSearchProps) {
   const db = useFirestore()
   const router = useRouter()
 
+  // Keyword sets of 5
+  const keywordSets = Array.from({ length: 3 }, (_, i) => popularSearches.slice(i * 5, (i + 1) * 5))
+
   useEffect(() => {
     const interval = setInterval(() => {
-      setPlaceholderIndex((prevIndex) => (prevIndex + 1) % placeholders.length)
-    }, 3000)
+      setPlaceholderIndex((prev) => (prev + 1) % placeholders.length)
+    }, 4000)
     return () => clearInterval(interval)
   }, [])
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSetIndex((prev) => (prev + 1) % keywordSets.length)
+    }, 6000)
+    return () => clearInterval(interval)
+  }, [keywordSets.length])
 
   const performSearch = useCallback(async () => {
     if (!debouncedSearchQuery || debouncedSearchQuery.length < 2) {
@@ -154,37 +174,27 @@ export function HeroSearch({ updates }: HeroSearchProps) {
     setHighlightedIndex(-1)
 
     const collectionsToSearch = Object.keys(collectionDetails) as SearchableCollection[]
-
     const searchPromises = collectionsToSearch.map(async (collectionName) => {
       const details = collectionDetails[collectionName]
-      const q = query(collection(db, collectionName), limit(100))
+      const q = query(collection(db, collectionName), limit(50))
       const snapshot = await getDocs(q)
       return snapshot.docs
-        .map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        } as any))
-        .filter((item) =>
-          item.title?.toLowerCase().includes(debouncedSearchQuery.toLowerCase())
-        )
-        .map(
-          (item: any): SearchResult => ({
-            id: item.id,
-            title: item.title,
-            url: item.detailsUrl || `${details.urlPrefix}/${item.slug || item.id}`,
-            category: details.category,
-            date: item[details.dateField] || item.postedDate || item.createdAt,
-          })
-        )
+        .map((doc) => ({ id: doc.id, ...doc.data() } as any))
+        .filter((item) => item.title?.toLowerCase().includes(debouncedSearchQuery.toLowerCase()))
+        .map((item: any): SearchResult => ({
+          id: item.id,
+          title: item.title,
+          url: item.detailsUrl || `${details.urlPrefix}/${item.slug || item.id}`,
+          category: details.category,
+          date: item[details.dateField] || item.postedDate || item.createdAt,
+        }))
     })
 
     try {
       const allResults = await Promise.all(searchPromises)
       const flattenedResults = allResults.flat()
-      flattenedResults.sort(
-        (a, b) => toDate(b.date).getTime() - toDate(a.date).getTime()
-      )
-      setResults(flattenedResults.slice(0, 10))
+      flattenedResults.sort((a, b) => toDate(b.date).getTime() - toDate(a.date).getTime())
+      setResults(flattenedResults.slice(0, 6))
     } catch (error) {
       console.error("Search failed:", error)
       setResults([])
@@ -217,135 +227,209 @@ export function HeroSearch({ updates }: HeroSearchProps) {
     } else if (e.key === "Enter") {
       if (highlightedIndex >= 0 && results[highlightedIndex]) {
         router.push(results[highlightedIndex].url)
-      } else {
-        router.push(`/search?q=${searchQuery}`)
+      } else if (searchQuery.trim()) {
+        router.push(`/search?q=${encodeURIComponent(searchQuery)}`)
       }
     } else if (e.key === "Escape") {
       setIsDropdownOpen(false)
     }
   }
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if(searchQuery.trim()){
-      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
-    }
+  const getCollectionDetails = (category: string) => {
+    const cat = category.toLowerCase();
+    if (cat.includes('job')) return collectionDetails.jobs;
+    if (cat.includes('result')) return collectionDetails.results;
+    if (cat.includes('admit')) return collectionDetails.admit_cards;
+    if (cat.includes('answer')) return collectionDetails['answer-keys'];
+    if (cat.includes('syllabus')) return collectionDetails.syllabus;
+    if (cat.includes('other') || cat.includes('exam')) return collectionDetails.other_exams;
+    return collectionDetails.jobs;
   }
 
   return (
-    <section className="bg-[#FF9933] text-slate-900 py-16 sm:py-20 lg:py-28 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] pointer-events-none"></div>
+    <section className="bg-[#FF9933] text-slate-900 py-10 sm:py-14 lg:py-16 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.05] pointer-events-none"></div>
       
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="w-full text-center space-y-10">
-          <div className="flex flex-col items-center gap-6">
-            <h1 className="text-3xl sm:text-5xl lg:text-7xl font-headline font-black tracking-tight leading-[1.1] w-full px-2 sm:px-4">
-              <span className="whitespace-nowrap">F<span className="relative inline-block">ı<span className="absolute left-1/2 -translate-x-1/2 -top-[0.1em] flex h-[0.22em] w-[0.22em]"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-[0.22em] w-[0.22em] bg-red-600 shadow-[0_0_15px_rgba(220,38,38,1)]"></span></span></span>nd</span> Your <span className="italic">Dream</span> Government Job
-            </h1>
-            <p className="text-base sm:text-lg text-slate-900/80 font-semibold max-w-3xl mx-auto">
-              Search jobs, results, admit cards, and all exam updates from one place.
-            </p>
+        <div className="w-full text-center space-y-8">
+          <div className="flex flex-col items-center gap-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-[10px] sm:text-xs font-bold text-slate-900 backdrop-blur-sm"
+            >
+              <Sparkles className="size-3 text-[#002147]" />
+              Trusted by 50K+ Job Aspirants
+            </motion.div>
+            
+            <motion.h1 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-3xl sm:text-5xl lg:text-6xl font-headline font-black tracking-tighter leading-tight w-full"
+            >
+              F<span className="relative inline-block">ı<span className="absolute left-1/2 -translate-x-1/2 -top-[0.1em] flex h-[0.22em] w-[0.22em]"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-[0.22em] w-[0.22em] bg-red-600 shadow-[0_0_15px_rgba(220,38,38,1)]"></span></span></span>nd Your <span className="italic">Dream</span> Government Job
+            </motion.h1>
+            
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-sm sm:text-base text-slate-900/70 font-bold max-w-2xl mx-auto"
+            >
+              Get real-time updates on latest jobs, exam results, and career opportunities.
+            </motion.p>
           </div>
 
-          <div ref={searchContainerRef} className="relative max-w-4xl mx-auto px-4">
-            <form onSubmit={handleFormSubmit}>
-              <div className="relative rounded-full border border-black/5 bg-white p-1.5 shadow-xl shadow-black/5">
+          <div ref={searchContainerRef} className="relative max-w-3xl mx-auto px-2">
+            <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim()) router.push(`/search?q=${encodeURIComponent(searchQuery)}`) }}>
+              <div className="relative rounded-xl border border-black/10 bg-white p-1 shadow-lg focus-within:shadow-xl transition-all">
                 <div className="flex items-center">
                   <div className="relative flex-1">
-                    <Search className="absolute left-5 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       placeholder={placeholders[placeholderIndex]}
-                      className="h-14 w-full rounded-full bg-transparent pl-14 pr-20 text-base sm:text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none font-semibold"
-                      aria-label="Search government jobs"
+                      className="h-12 w-full bg-transparent pl-11 pr-10 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none font-semibold"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsDropdownOpen(true)}
                       onKeyDown={handleKeyDown}
                       autoComplete="off"
                     />
-                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                      {isLoading && <LoaderCircle className="animate-spin text-[#002147]" />}
+                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                      {isLoading && <LoaderCircle className="animate-spin size-4 text-[#002147]" />}
                       {searchQuery && !isLoading && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-10 w-10 rounded-full text-slate-400 hover:text-slate-600"
-                          onClick={() => setSearchQuery("")}
-                        >
-                          <X className="size-5" />
-                        </Button>
+                        <button type="button" onClick={() => setSearchQuery("")} className="p-1 hover:bg-slate-100 rounded-full transition-colors">
+                          <X className="size-4 text-slate-400" />
+                        </button>
                       )}
                     </div>
                   </div>
                   <Button
                     type="submit"
-                    size="lg"
-                    className="h-14 shrink-0 rounded-full bg-[#002147] px-8 text-base font-bold text-white shadow-md hover:bg-[#00152e] hidden sm:flex transition-all active:scale-95"
+                    className="h-10 px-6 ml-1 rounded-lg bg-[#002147] text-sm font-bold text-white hover:bg-[#00152e] transition-all hidden sm:flex items-center gap-2"
                   >
                     Search
+                    <ArrowRight className="size-4" />
                   </Button>
                 </div>
               </div>
+              <Button
+                type="submit"
+                className="w-full h-11 mt-2 rounded-lg bg-[#002147] text-sm font-bold text-white sm:hidden"
+              >
+                Search
+              </Button>
             </form>
 
-            {isDropdownOpen && (
-              <div className="absolute top-full mt-2 w-full rounded-xl border border-slate-200 bg-white p-2 shadow-2xl z-[60] max-h-[60vh] overflow-y-auto">
-                {results.length > 0 ? (
-                   <ul>
-                    {results.map((item, index) => {
-                      const Icon = collectionDetails[item.category.toLowerCase().replace(' ', '_') as SearchableCollection]?.icon || Briefcase;
-                      return (
-                        <li key={`${item.id}-${item.category}`}>
-                          <Link
-                            href={item.url}
-                            className={cn(
-                              "group flex items-center gap-4 rounded-lg p-3 text-sm transition-colors",
-                              index === highlightedIndex ? "bg-slate-50" : "hover:bg-slate-50"
-                            )}
-                            onMouseMove={() => setHighlightedIndex(index)}
-                          >
-                            <div className="rounded-md bg-primary/5 p-1.5 group-hover:bg-primary/10 transition-colors">
-                              <Icon className="h-4 w-4 text-primary" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-bold text-slate-900 truncate">{item.title}</p>
-                              <div className="flex items-center gap-2">
-                                 <span className="text-[10px] font-bold uppercase text-primary tracking-wider">{item.category}</span>
-                                 <span className="text-[10px] text-slate-400 font-medium">{toDate(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                              </div>
-                            </div>
-                            <ArrowRight className="h-4 w-4 text-slate-300 opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-1" />
-                          </Link>
-                        </li>
-                      )
-                    })}
-                   </ul>
-                ) : debouncedSearchQuery && !isLoading ? (
-                  <div className="p-8 text-center">
-                    <p className="font-bold text-slate-900">No results found for "{debouncedSearchQuery}"</p>
-                    <p className="mt-1 text-sm text-slate-500">Try keywords like SSC, Railway, or specific exams.</p>
-                  </div>
-                ) : null}
-              </div>
-            )}
+            <AnimatePresence>
+              {isDropdownOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  className="absolute top-full mt-2 w-full rounded-xl border border-slate-200 bg-white/98 backdrop-blur-md shadow-2xl z-[60] overflow-hidden"
+                >
+                  {results.length > 0 ? (
+                    <div className="p-1">
+                      <div className="px-3 py-2 border-b border-slate-50 flex items-center justify-between">
+                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                            <TrendingUp className="size-3" /> Search Results
+                         </span>
+                      </div>
+                      <ul className="py-1">
+                        {results.map((item, index) => {
+                          const details = getCollectionDetails(item.category);
+                          const Icon = details.icon;
+                          return (
+                            <li key={item.id}>
+                              <Link
+                                href={item.url}
+                                className={cn(
+                                  "flex items-center gap-3 px-3 py-2.5 transition-all text-sm",
+                                  index === highlightedIndex ? "bg-[#002147] text-white" : "hover:bg-slate-50"
+                                )}
+                                onMouseMove={() => setHighlightedIndex(index)}
+                              >
+                                <div className={cn("p-1.5 rounded-lg", index === highlightedIndex ? "bg-white/20" : details.bgColor)}>
+                                  <Icon className={cn("size-4", index === highlightedIndex ? "text-white" : details.color)} />
+                                </div>
+                                <div className="flex-1 truncate">
+                                  <p className="font-bold truncate">{item.title}</p>
+                                  <span className={cn("text-[10px] font-medium opacity-70", index === highlightedIndex ? "text-white" : details.color)}>
+                                    {item.category} • {toDate(item.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                                  </span>
+                                </div>
+                                <ExternalLink className="size-3 opacity-30" />
+                              </Link>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                      <Link href={`/search?q=${encodeURIComponent(searchQuery)}`} className="block w-full py-2 text-center text-xs font-bold text-[#002147] bg-slate-50 hover:bg-slate-100 transition-colors">
+                        View All Results
+                      </Link>
+                    </div>
+                  ) : debouncedSearchQuery && !isLoading ? (
+                    <div className="p-8 text-center">
+                      <p className="text-sm font-bold text-slate-900">No matching updates found.</p>
+                      <p className="text-xs text-slate-400 mt-1">Try searching for SSC, UPSC or Results.</p>
+                    </div>
+                  ) : updates && updates.length > 0 ? (
+                    <div className="p-1">
+                      <p className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">Latest Updates</p>
+                      <ul className="py-1">
+                        {updates.slice(0, 5).map((update, idx) => (
+                           <li key={idx}>
+                             <Link href={`/jobs/${update.slug}`} className="flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 transition-all text-sm">
+                               <div className="p-1.5 rounded-lg bg-orange-50 text-orange-600">
+                                 <Sparkles className="size-4" />
+                               </div>
+                               <p className="font-bold truncate text-slate-700">{update.title}</p>
+                             </Link>
+                           </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <span className="text-sm font-bold text-slate-900/70">Popular:</span>
-            {popularSearches.map(term => (
-              <button 
-                key={term} 
-                className="px-4 py-1.5 rounded-full bg-transparent border border-slate-900/20 text-sm font-semibold text-slate-900 hover:bg-slate-900/5 transition-all"
-                onClick={() => setSearchQuery(term)}
-              >
-                {term}
-              </button>
-            ))}
+          <div className="flex flex-col items-center gap-3 pt-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-900/60 uppercase tracking-wider">
+              <TrendingUp className="size-3" />
+              Popular Searches
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 max-w-2xl px-4">
+              <AnimatePresence mode="wait">
+                <motion.div 
+                  key={setIndex}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  className="flex flex-wrap justify-center gap-2"
+                >
+                  {keywordSets[setIndex].map((term) => (
+                    <button
+                      key={term}
+                      onClick={() => setSearchQuery(term)}
+                      className="px-4 py-1.5 rounded-lg bg-white/20 border border-white/40 text-xs font-bold text-slate-900 hover:bg-white/40 hover:scale-105 transition-all shadow-sm backdrop-blur-sm"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>
+
+      <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+      `}</style>
     </section>
   )
 }

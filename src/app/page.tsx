@@ -73,9 +73,21 @@ export default function Home() {
     return rawAnswerKeys.sort((a, b) => toDate(b.createdAt || b.postedDate).getTime() - toDate(a.createdAt || a.postedDate).getTime()).slice(0, 8);
   }, [rawAnswerKeys]);
 
+  const syllabusQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'syllabus'), limit(10));
+  }, [db]);
+  const { data: rawSyllabus, isLoading: syllabusLoading } = useCollection<Syllabus>(syllabusQuery);
+
+  const otherExamsQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'other_exams'), limit(10));
+  }, [db]);
+  const { data: rawOtherExams, isLoading: otherExamsLoading } = useCollection<any>(otherExamsQuery);
+
   const updatesQuery = useMemoFirebase(() => {
     if (!db) return null;
-    return query(collection(db, 'breaking_news'), limit(5));
+    return query(collection(db, 'breaking_news'), limit(10));
   }, [db]);
   const { data: updates, isLoading: updatesLoading } = useCollection<BreakingNews>(updatesQuery);
 
@@ -85,23 +97,87 @@ export default function Home() {
       type: 'News'
     }));
     
-    const latestJobs = (jobs || []).slice(0, 5).map(job => ({
+    const latestJobs = (jobs || []).map(job => ({
       id: job.id,
-      title: `New Job: ${job.title}`,
+      title: job.title,
       url: `/jobs/${job.slug || job.id}`,
       publicationDate: job.createdAt || job.postedDate,
       relatedEntityType: 'jobs' as const,
       type: 'Job'
     }));
 
-    return [...news, ...latestJobs].sort((a, b) => {
-      const dateA = toDate(a.publicationDate || (a as any).createdAt);
-      const dateB = toDate(b.publicationDate || (b as any).createdAt);
-      return dateB.getTime() - dateA.getTime();
-    });
-  }, [updates, jobs]);
+    const latestResults = (results || []).map(res => ({
+      id: res.id,
+      title: res.title || res.examName || `${res.organization} Result`,
+      url: `/results/${res.slug || res.id}`,
+      publicationDate: res.createdAt || res.postedDate,
+      relatedEntityType: 'results' as const,
+      type: 'Result'
+    }));
 
-  const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading;
+    const latestAdmitCards = (admitCards || []).map(ac => ({
+      id: ac.id,
+      title: (ac as any).seo?.metaTitle || ac.title || ac.examName || `${ac.organization} Admit Card`,
+      url: `/admit-cards/${ac.slug || ac.id}`,
+      publicationDate: ac.createdAt || ac.postedDate,
+      relatedEntityType: 'admit-cards' as const,
+      type: 'Admit Card'
+    }));
+
+    const latestAnswerKeys = (answerKeys || []).map(ak => ({
+      id: ak.id,
+      title: (ak as any).seo?.metaTitle || ak.title || ak.examName || `${ak.organization} Answer Key`,
+      url: `/answer-keys/${ak.slug || ak.id}`,
+      publicationDate: ak.createdAt || ak.postedDate,
+      relatedEntityType: 'answer-keys' as const,
+      type: 'Answer Key'
+    }));
+
+    const latestSyllabus = (rawSyllabus || []).map(s => ({
+      id: s.id,
+      title: `${s.examName || s.title} Syllabus`,
+      url: `/syllabus/${s.slug || s.id}`,
+      publicationDate: s.postedDate || (s as any).createdAt,
+      relatedEntityType: 'syllabus' as const,
+      type: 'Syllabus'
+    }));
+
+    const latestOther = (rawOtherExams || []).map(oe => ({
+      id: oe.id,
+      title: oe.title || oe.examName || `${oe.authority} Update`,
+      url: `/other-exams/${oe.slug || oe.id}`,
+      publicationDate: oe.postedDate || oe.createdAt,
+      relatedEntityType: 'other-exams' as const,
+      type: 'Other'
+    }));
+
+    const allRaw = [
+      ...news, 
+      ...latestJobs, 
+      ...latestResults, 
+      ...latestAdmitCards, 
+      ...latestAnswerKeys,
+      ...latestSyllabus,
+      ...latestOther
+    ];
+
+    // Deduplicate by ID to ensure each post appears only once
+    const uniqueMap = new Map();
+    allRaw.forEach(item => {
+      if (!uniqueMap.has(item.id)) {
+        uniqueMap.set(item.id, item);
+      }
+    });
+
+    return Array.from(uniqueMap.values())
+      .sort((a, b) => {
+        const dateA = toDate(a.publicationDate || (a as any).createdAt);
+        const dateB = toDate(b.publicationDate || (b as any).createdAt);
+        return dateB.getTime() - dateA.getTime();
+      }).slice(0, 20);
+  }, [updates, jobs, results, admitCards, answerKeys, rawSyllabus, rawOtherExams]);
+
+  const isCombinedLoading = jobsLoading || resultsLoading || admitCardsLoading || answerKeysLoading || updatesLoading || syllabusLoading || otherExamsLoading;
 
   return (
     <>
@@ -115,7 +191,7 @@ export default function Home() {
         isLoading={isCombinedLoading} 
       />
       <WhyChooseUs />
-      <ImportantUpdates updates={updates} isLoading={updatesLoading} />
+      <ImportantUpdates updates={combinedUpdates as any} isLoading={isCombinedLoading} />
        <WebsiteStats 
         jobsCount={15000}
         studentsCount={50000}

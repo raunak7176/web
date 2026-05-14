@@ -3,8 +3,9 @@
 import Link from "next/link"
 import React from 'react'
 import type { JobPosting } from "@/lib/types"
-import { Calendar, Users, GraduationCap, ArrowRight, Clock } from 'lucide-react'
+import { Calendar, Users, GraduationCap, ArrowRight, Clock, Share2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { ShareButton } from "./ui/share-button"
 
 const categoryColors: Record<string, string> = {
   SSC: '#3B82F6',      // Blue
@@ -196,16 +197,40 @@ export function JobCard({ job, compact = false }: JobCardProps) {
             {timeAgo}
           </span>
           {!isClosed ? (
-            <div 
-              className="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider group-hover:gap-2.5 transition-all px-4 py-1.5 rounded-full border shadow-sm group-hover:shadow-md"
-              style={{ color: color, backgroundColor: `${color}05`, borderColor: `${color}20` }}
-            >
-              Details <ArrowRight className="size-3.5" />
+            <div className="flex items-center gap-2">
+              <div onClick={(e) => e.preventDefault()}>
+                <ShareButton 
+                  title={job.title} 
+                  url={`/jobs/${job.slug || job.id}`} 
+                  variant="ghost" 
+                  size="icon"
+                  showText={false}
+                  className="h-8 w-8 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-full"
+                />
+              </div>
+              <div 
+                className="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider group-hover:gap-2.5 transition-all px-4 py-1.5 rounded-full border shadow-sm group-hover:shadow-md"
+                style={{ color: color, backgroundColor: `${color}05`, borderColor: `${color}20` }}
+              >
+                Details <ArrowRight className="size-3.5" />
+              </div>
             </div>
           ) : (
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">
-              Registration Ended
-            </span>
+            <div className="flex items-center gap-2">
+              <div onClick={(e) => e.preventDefault()}>
+                <ShareButton 
+                  title={job.title} 
+                  url={`/jobs/${job.slug || job.id}`} 
+                  variant="ghost" 
+                  size="icon"
+                  showText={false}
+                  className="h-8 w-8 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-full"
+                />
+              </div>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 px-3 py-1 rounded-full border border-slate-100 shadow-sm">
+                Registration Ended
+              </span>
+            </div>
           )}
         </div>
       </div>
