@@ -25,7 +25,7 @@ const inter = Inter({
 
 const siteConfig = {
   name: 'True Jobs India',
-  url: 'https://www.truejobsindia.com',
+  url: 'https://truejobsindia.com',
   title:
     'सरकारी नौकरी का सबसे भरोसेमंद साथी | Government Job Portal',
   description:
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: `/og-image.png`, 
+        url: `/logo.png`, 
         width: 1200,
         height: 630,
         alt: siteConfig.name,
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteConfig.name} - ${siteConfig.title}`,
     description: siteConfig.description,
-    images: [`/og-image.png`], 
+    images: [`/logo.png`], 
     creator: '@Official_true55',
   },
   // Yahan changes kiye gaye hain

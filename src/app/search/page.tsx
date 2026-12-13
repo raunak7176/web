@@ -3,7 +3,8 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo, Suspense } from 'react';
 import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, limit } from 'firebase/firestore';
+import { isPubliclyPublished } from '@/lib/db';
 import { JobPosting } from '@/lib/types';
 import { PortalCard } from '@/components/PortalCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,12 +29,12 @@ function SearchContent() {
   const queryText = searchParams.get('q') || '';
   const db = useFirestore();
 
-  const jobsQuery = useMemoFirebase(() => db ? collection(db, 'jobs') : null, [db]);
-  const resultsQuery = useMemoFirebase(() => db ? collection(db, 'results') : null, [db]);
-  const admitCardsQuery = useMemoFirebase(() => db ? collection(db, 'admit_cards') : null, [db]);
-  const answerKeysQuery = useMemoFirebase(() => db ? collection(db, 'answer-keys') : null, [db]);
-  const syllabusQuery = useMemoFirebase(() => db ? collection(db, 'syllabus') : null, [db]);
-  const otherExamsQuery = useMemoFirebase(() => db ? collection(db, 'other_exams') : null, [db]);
+  const jobsQuery = useMemoFirebase(() => db ? query(collection(db, 'jobs'), limit(100)) : null, [db]);
+  const resultsQuery = useMemoFirebase(() => db ? query(collection(db, 'results'), limit(100)) : null, [db]);
+  const admitCardsQuery = useMemoFirebase(() => db ? query(collection(db, 'admit_cards'), limit(100)) : null, [db]);
+  const answerKeysQuery = useMemoFirebase(() => db ? query(collection(db, 'answer-keys'), limit(100)) : null, [db]);
+  const syllabusQuery = useMemoFirebase(() => db ? query(collection(db, 'syllabus'), limit(100)) : null, [db]);
+  const otherExamsQuery = useMemoFirebase(() => db ? query(collection(db, 'other_exams'), limit(100)) : null, [db]);
 
   const { data: jobs, isLoading: jobsLoading } = useCollection<any>(jobsQuery);
   const { data: results, isLoading: resultsLoading } = useCollection<any>(resultsQuery);
@@ -55,10 +56,12 @@ function SearchContent() {
     if (otherExams) otherExams.forEach((item: any) => allItems.push({ ...item, categoryType: 'other_exams' }));
 
     const filtered = allItems.filter(item => 
-      item.title?.toLowerCase().includes(queryText.toLowerCase()) ||
-      item.authority?.toLowerCase().includes(queryText.toLowerCase()) ||
-      item.examName?.toLowerCase().includes(queryText.toLowerCase()) ||
-      item.state?.toLowerCase().includes(queryText.toLowerCase())
+      isPubliclyPublished(item.status) && (
+        item.title?.toLowerCase().includes(queryText.toLowerCase()) ||
+        item.authority?.toLowerCase().includes(queryText.toLowerCase()) ||
+        item.examName?.toLowerCase().includes(queryText.toLowerCase()) ||
+        item.state?.toLowerCase().includes(queryText.toLowerCase())
+      )
     );
 
     return filtered.sort((a, b) => {

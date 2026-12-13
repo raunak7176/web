@@ -1,11 +1,19 @@
 import { Metadata } from 'next';
 import { getEntityBySlug } from '@/lib/db';
+import {
+  BASE_URL,
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildDetailMetadata,
+} from '@/lib/seo-schema';
 import { Syllabus } from '@/lib/types';
 import Link from 'next/link';
 import { BookOpen, Building2, Download, ArrowLeft, Lightbulb, FileText, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareButton } from '@/components/ui/share-button';
 import { notFound } from 'next/navigation';
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,21 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Syllabus Not Found' };
   }
 
-  return {
-    title: `${syllabus.title} - Exam Syllabus & Pattern | True Jobs India`,
-    description: syllabus.meta_description || 
-      `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`,
-    openGraph: { 
-      title: syllabus.meta_title || syllabus.title, 
-      description: syllabus.meta_description,
-      url: `https://truejobsindia.com/syllabus/${slug}`,
-      siteName: 'True Jobs India',
-      type: 'website',
-    },
-    alternates: {
-      canonical: `https://truejobsindia.com/syllabus/${slug}`
-    }
-  }
+  const defaultDescription = `Download ${syllabus.title} syllabus PDF. Check ${syllabus.examName} exam pattern, topic-wise weightage, and study tips.`;
+
+  return buildDetailMetadata(syllabus, {
+    route: 'syllabus',
+    slug,
+    fallbackTitleSuffix: '- Exam Syllabus & Pattern',
+    defaultDescription,
+  });
 }
 
 export default async function SyllabusDetailPage({ params }: Props) {
@@ -44,8 +45,27 @@ export default async function SyllabusDetailPage({ params }: Props) {
     notFound();
   }
 
+  const pageUrl = `${BASE_URL}/syllabus/${slug}`;
+  const articleSchema = buildArticleSchema(syllabus as Record<string, any>, {
+    url: pageUrl,
+    fallbackDescription: `Download ${syllabus.title} syllabus PDF and check ${syllabus.examName} exam pattern.`,
+  });
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', url: BASE_URL },
+    { name: 'Syllabus', url: `${BASE_URL}/syllabus` },
+    { name: syllabus.title, url: pageUrl },
+  ]);
+
   return (
     <main className="bg-slate-50 min-h-screen py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <div className="max-w-4xl mx-auto px-4">
         <div className="flex justify-between items-center mb-6">
           <Button variant="ghost" asChild className="hover:bg-slate-200 -ml-4 text-muted-foreground">

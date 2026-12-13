@@ -1,10 +1,18 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEntityBySlug } from "@/lib/db";
+import {
+  BASE_URL,
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildDetailMetadata,
+} from "@/lib/seo-schema";
 import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, Download, Globe, Info, AlertTriangle, Share2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/ui/share-button";
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -20,21 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  return {
-    title: `${data.title} | True Jobs India`,
-    description: data.meta_description || 
-      `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai. Abhi download karo.`,
-    openGraph: {
-      title: data.meta_title || data.title,
-      description: data.meta_description,
-      url: `https://truejobsindia.com/admit-cards/${slug}`,
-      siteName: 'True Jobs India',
-      type: 'website',
-    },
-    alternates: {
-      canonical: `https://truejobsindia.com/admit-cards/${slug}`
-    }
-  }
+  const defaultDescription = `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai. Abhi download karo.`;
+
+  return buildDetailMetadata(data, {
+    route: 'admit-cards',
+    slug,
+    defaultDescription,
+  });
 }
 
 export default async function AdmitCardDetailPage({ params }: Props) {
@@ -54,25 +54,28 @@ export default async function AdmitCardDetailPage({ params }: Props) {
     return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   };
 
+  const pageUrl = `${BASE_URL}/admit-cards/${slug}`;
+  const articleSchema = buildArticleSchema(data, {
+    url: pageUrl,
+    fallbackDescription: `${data.organization || data.authority || 'Department'} ne ${data.examName || data.title} ka admit card release kar diya hai.`,
+  });
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', url: BASE_URL },
+    { name: 'Admit Cards', url: `${BASE_URL}/admit-cards` },
+    { name: data.title, url: pageUrl },
+  ]);
+
   return (
     <main className="bg-slate-50 min-h-screen py-8 md:py-12 px-4 sm:px-6 lg:px-8">
       
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Event",
-            "name": data?.title,
-            "organizer": {
-              "@type": "Organization",
-              "name": data?.organization || 'True Jobs India'
-            },
-            "startDate": data?.examDate || new Date().toISOString(),
-            "url": `https://truejobsindia.in/admit-cards/${slug}`
-          })
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <div className="max-w-6xl mx-auto px-4 pb-24 lg:pb-0 space-y-6">

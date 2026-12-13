@@ -3,7 +3,8 @@
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, limit } from 'firebase/firestore';
+import { isPubliclyPublished } from '@/lib/db';
 import { JobPosting } from '@/lib/types';
 import { JobCard } from '@/components/job-card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -47,7 +48,8 @@ export default function CategoryFilterPage() {
     
     return query(
       collection(db, 'jobs'), 
-      where('category', '==', targetCat)
+      where('category', '==', targetCat),
+      limit(100)
     );
   }, [db, slug]);
 
@@ -55,7 +57,9 @@ export default function CategoryFilterPage() {
 
   const sortedJobs = useMemo(() => {
     if (!jobs) return [];
-    return [...jobs].sort((a, b) => {
+    return jobs
+      .filter((job) => isPubliclyPublished(job.status))
+      .sort((a, b) => {
       try {
         return toDate(b.createdAt).getTime() - toDate(a.createdAt).getTime();
       } catch (e) {

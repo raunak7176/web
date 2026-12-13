@@ -1,10 +1,18 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEntityBySlug } from "@/lib/db";
+import {
+  BASE_URL,
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+  buildDetailMetadata,
+} from "@/lib/seo-schema";
 import { Trophy, Calendar, CheckCircle, ArrowLeft, FileText, ClipboardList, FileCheck, HelpCircle, Link2, ExternalLink, Share2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/ui/share-button";
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -20,21 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  return {
-    title: `${result.title} | True Jobs India`,
-    description: result.meta_description || 
-      `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai. Abhi check karo.`,
-    openGraph: {
-      title: result.meta_title || result.title,
-      description: result.meta_description,
-      url: `https://truejobsindia.com/results/${slug}`,
-      siteName: 'True Jobs India',
-      type: 'website',
-    },
-    alternates: {
-      canonical: `https://truejobsindia.com/results/${slug}`
-    }
-  }
+  const defaultDescription = `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai. Abhi check karo.`;
+
+  return buildDetailMetadata(result, {
+    route: 'results',
+    slug,
+    defaultDescription,
+  });
 }
 
 export default async function ResultDetailPage({ params }: Props) {
@@ -64,26 +64,28 @@ export default async function ResultDetailPage({ params }: Props) {
     return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
   };
 
+  const pageUrl = `${BASE_URL}/results/${slug}`;
+  const articleSchema = buildArticleSchema(result, {
+    url: pageUrl,
+    fallbackDescription: `${result.organization || result.authority || 'Department'} ka ${result.examName || result.title} ka result declare ho gaya hai.`,
+  });
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', url: BASE_URL },
+    { name: 'Results', url: `${BASE_URL}/results` },
+    { name: result.title, url: pageUrl },
+  ]);
+
   return (
     <main className="bg-slate-50 min-h-screen py-8 md:py-12 px-4 sm:px-6 lg:px-8">
       
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "EducationalEvent",
-            "name": result?.title,
-            "organizer": {
-              "@type": "Organization",
-              "name": result?.organization || result?.authority || 'True Jobs India'
-            },
-            "startDate": result?.examDate || new Date().toISOString(),
-            "endDate": result?.resultDate || new Date().toISOString(),
-            "url": `https://truejobsindia.in/results/${slug}`
-          })
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 pb-24 lg:pb-0 space-y-6">

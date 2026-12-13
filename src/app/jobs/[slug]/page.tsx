@@ -1,5 +1,11 @@
 import { Metadata } from 'next';
 import { getJobBySlug, getRelatedJobs } from '@/lib/db';
+import {
+  BASE_URL,
+  buildBreadcrumbSchema,
+  buildDetailMetadata,
+  buildJobPostingSchema,
+} from '@/lib/seo-schema';
 import { JobPosting } from '@/lib/types';
 import Link from 'next/link';
 import { 
@@ -24,6 +30,8 @@ import { JobDetailsGrid } from '@/components/job-details/job-details-grid';
 import { JobSidebar } from '@/components/job-details/job-sidebar';
 import { FaqCard } from '@/components/job-details/faq-card';
 import { CountdownBanner } from '@/components/job-details/countdown-banner';
+
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -157,22 +165,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const job = rawJob as any;
   const totalVacancy = job.total_vacancy || job.vacancyTotal || job.totalVacancy || job.vacancy?.total || 'various';
   const lastDate = job.last_date || job.lastDate || job.dates?.find((d: any) => d.title.toLowerCase().includes('last'))?.value || 'soon';
-  
-  return {
-    title: `${job.title} | True Jobs India`,
-    description: job.meta_description || 
-      `${job.organization || job.authority || 'Department'} ne ${totalVacancy} vacancies nikali hain. Last date: ${lastDate}. Abhi apply karo.`,
-    openGraph: {
-      title: job.meta_title || job.title,
-      description: job.meta_description,
-      url: `https://truejobsindia.com/jobs/${slug}`,
-      siteName: 'True Jobs India',
-      type: 'website',
-    },
-    alternates: {
-      canonical: `https://truejobsindia.com/jobs/${slug}`
-    }
-  }
+  const defaultDescription = `${job.organization || job.authority || 'Department'} ne ${totalVacancy} vacancies nikali hain. Last date: ${lastDate}. Abhi apply karo.`;
+
+  return buildDetailMetadata(job, {
+    route: 'jobs',
+    slug,
+    defaultDescription,
+  });
 }
 
 export default async function JobDetailPage({ params }: Props) {
@@ -284,8 +283,24 @@ export default async function JobDetailPage({ params }: Props) {
   ];
   const selectionToDisplay = job?.selectionProcess && job.selectionProcess.length > 0 ? job.selectionProcess : fallbackSelectionProcess;
 
+  const pageUrl = `${BASE_URL}/jobs/${slug}`;
+  const jobSchema = buildJobPostingSchema(rawJob as Record<string, any>, pageUrl);
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: 'Home', url: BASE_URL },
+    { name: 'Latest Jobs', url: `${BASE_URL}/jobs` },
+    { name: job.title, url: pageUrl },
+  ]);
+
   return (
     <main className="bg-slate-50 min-h-screen py-8 md:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-0">
         
         {/* Back Navigation */}
