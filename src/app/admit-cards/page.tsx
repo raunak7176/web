@@ -3,7 +3,7 @@ import { getPublishedCollection } from '@/lib/db';
 import { AdmitCard } from '@/lib/types';
 import { AdmitCardsClient } from './admit-cards-client';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Download Government Exam Admit Cards 2026',
