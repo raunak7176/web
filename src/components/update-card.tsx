@@ -24,95 +24,94 @@ const categoryColors: Record<string, string> = {
   defence: '#EF4444', // Red
 };
 
-const isNew = (dateInput?: any): boolean => {
-  if (!dateInput) return false;
-  try {
-    const date = typeof dateInput === 'object' && dateInput.seconds
-      ? new Date(dateInput.seconds * 1000)
-      : new Date(dateInput);
-    if (isNaN(date.getTime())) return false;
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays <= 3;
-  } catch {
-    return false;
+const parseFlexibleDate = (dateInput?: any): Date | null => {
+  if (!dateInput) return null;
+  if (typeof dateInput === 'object' && dateInput.seconds) {
+    return new Date(dateInput.seconds * 1000);
   }
+  if (typeof dateInput === 'string') {
+    const trimmed = dateInput.trim();
+    // Handle DD-MM-YYYY or DD/MM/YYYY format (e.g. 28-12-2026)
+    const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      const day = parseInt(dmyMatch[1], 10);
+      const month = parseInt(dmyMatch[2], 10) - 1;
+      const year = parseInt(dmyMatch[3], 10);
+      const d = new Date(year, month, day);
+      if (!isNaN(d.getTime())) return d;
+    }
+    const parsed = new Date(trimmed);
+    if (!isNaN(parsed.getTime())) return parsed;
+  }
+  return null;
+};
+
+const isNew = (dateInput?: any): boolean => {
+  const date = parseFlexibleDate(dateInput);
+  if (!date) return false;
+  const now = new Date();
+  const diffTime = Math.abs(now.getTime() - date.getTime());
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return diffDays <= 3;
 };
 
 const getDaysRemaining = (dateInput?: any): number => {
-  if (!dateInput) return 999;
-  try {
-    const date = typeof dateInput === 'object' && dateInput.seconds
-      ? new Date(dateInput.seconds * 1000)
-      : new Date(dateInput);
-    if (isNaN(date.getTime())) return 999;
-    const now = new Date();
-    const diff = date.getTime() - now.getTime();
-    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  } catch {
-    return 999;
-  }
+  const date = parseFlexibleDate(dateInput);
+  if (!date) return 999;
+  const now = new Date();
+  const diff = date.getTime() - now.getTime();
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
 };
 
 const formatDate = (dateInput?: any) => {
   if (!dateInput) return 'N/A';
-  try {
-    const d = typeof dateInput === 'object' && dateInput.seconds
-      ? new Date(dateInput.seconds * 1000)
-      : new Date(dateInput);
-    if (isNaN(d.getTime())) {
-      return typeof dateInput === 'string' && dateInput.trim() ? dateInput : 'N/A';
-    }
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  } catch {
-    return 'N/A';
+  const d = parseFlexibleDate(dateInput);
+  if (!d) {
+    return typeof dateInput === 'string' && dateInput.trim() ? dateInput.trim() : 'N/A';
   }
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 const getTimeAgoCompact = (dateInput: any) => {
-  if (!dateInput) return '';
-  try {
-    const d = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput.seconds * 1000);
-    if (isNaN(d.getTime())) return '';
-    const now = new Date();
-    const diffInMs = now.getTime() - d.getTime();
-    if (diffInMs < 0) return 'Just now';
-    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
-    if (diffInHours === 0) return 'Just now';
-    if (diffInHours < 24) return `${diffInHours}h ago`;
-    const diffInDays = Math.floor(diffInHours / 24);
-    return `${diffInDays}d ago`;
-  } catch {
-    return '';
-  }
+  const d = parseFlexibleDate(dateInput);
+  if (!d) return '';
+  const now = new Date();
+  const diffInMs = now.getTime() - d.getTime();
+  if (diffInMs < 0) return 'Just now';
+  const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+  if (diffInHours === 0) return 'Just now';
+  if (diffInHours < 24) return `${diffInHours}h ago`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  return `${diffInDays}d ago`;
 };
 
 const getJobLastDate = (item: any) => {
+  // 1. Check item.dates array (from Admin panel / Firestore)
+  if (Array.isArray(item.dates)) {
+    const found = item.dates.find((d: any) => {
+      const label = (d.title || d.label || d.event || d.name || '').toLowerCase();
+      return label.includes('last') || label.includes('end') || label.includes('close') || label.includes('closing');
+    });
+    if (found && (found.value || found.date)) return found.value || found.date;
+  }
+
+  // 2. Check item.importantDates array
   if (Array.isArray(item.importantDates)) {
     const found = item.importantDates.find((d: any) => {
       const label = (d.title || d.label || d.event || d.name || '').toLowerCase();
-      return label.includes('end') || label.includes('last') || label.includes('close') || label.includes('closing');
+      return label.includes('last') || label.includes('end') || label.includes('close') || label.includes('closing');
     });
-    if (found) return found.date || found.value;
-  } else if (item.importantDates && typeof item.importantDates === 'object') {
-    const objDate =
-      item.importantDates.lastDate ||
-      item.importantDates.endDate ||
-      item.importantDates.applicationEnd ||
-      item.importantDates.closingDate;
-    if (objDate) return objDate;
+    if (found && (found.date || found.value)) return found.date || found.value;
   }
 
+  // 3. Fallback to direct fields
   return (
+    item.last_date ||
     item.lastDate ||
     item.endDate ||
     item.applicationEndDate ||
     item.lastDateToApply ||
     item.closingDate ||
-    item.dates?.lastDate ||
-    item.dates?.endDate ||
-    item.dates?.applicationEnd ||
     null
   );
 };
