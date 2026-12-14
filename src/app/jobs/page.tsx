@@ -3,7 +3,7 @@ import { getPublishedCollection } from '@/lib/db';
 import { JobPosting } from '@/lib/types';
 import { JobsClient } from './jobs-client';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Latest Government Jobs 2026 | Sarkari Naukri Updates',
