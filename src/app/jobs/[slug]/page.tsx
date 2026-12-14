@@ -108,11 +108,32 @@ function normalizeJobData(rawJob: any): JobPosting {
     job.vacancy.total = isNaN(parseInt(val, 10)) ? val : parseInt(val, 10);
   }
 
+  // Convert DD-MM-YYYY or DD/MM/YYYY to YYYY-MM-DD so all components parse it correctly
+  const toIsoDate = (val: any) => {
+    if (typeof val !== 'string') return val;
+    const match = val.trim().match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (!match) return val;
+    return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+  };
+
+  if (job.lastDate) job.lastDate = toIsoDate(job.lastDate);
+  if (job.startDate) job.startDate = toIsoDate(job.startDate);
+  if (job.examDate) job.examDate = toIsoDate(job.examDate);
+
   // Important Dates normalization
   if (rawJob.dates && Array.isArray(rawJob.dates)) {
     job.importantDates = rawJob.dates.map((d: any) => ({
       title: d.title?.trim() || 'N/A',
-      date: d.value || '',
+      date: toIsoDate(d.value || ''),
+    }));
+    (job as any).dates = rawJob.dates.map((d: any) => ({
+      ...d,
+      value: toIsoDate(d.value || ''),
+    }));
+  } else if (Array.isArray(job.importantDates)) {
+    job.importantDates = job.importantDates.map((d: any) => ({
+      ...d,
+      date: toIsoDate(d.date || ''),
     }));
   }
 
