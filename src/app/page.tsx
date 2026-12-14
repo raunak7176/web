@@ -3,7 +3,7 @@ import { getPublishedCollection } from '@/lib/db';
 import { JobPosting, JobResult, AdmitCard, BreakingNews, AnswerKey, Syllabus } from '@/lib/types';
 import { HomeClient } from './home-client';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   alternates: {
