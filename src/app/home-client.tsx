@@ -168,10 +168,22 @@ export function HomeClient({
       .slice(0, 20);
   }, [updates, jobs, results, admitCards, answerKeys, rawSyllabus, rawOtherExams]);
 
+  const categoryCounts = useMemo(
+    () => ({
+      jobs: rawJobs?.length || 0,
+      results: rawResults?.length || 0,
+      admit_cards: rawAdmitCards?.length || 0,
+      syllabus: rawSyllabus?.length || 0,
+      answer_keys: rawAnswerKeys?.length || 0,
+      scholarships: 0,
+    }),
+    [rawJobs, rawResults, rawAdmitCards, rawSyllabus, rawAnswerKeys]
+  );
+
   return (
     <>
       <HeroSearch updates={combinedUpdates as any} />
-      <JobCategories />
+      <JobCategories initialCounts={categoryCounts} initialJobs={rawJobs} />
       <TabbedUpdates
         jobs={jobs}
         results={results}
