@@ -1,6 +1,6 @@
 'use client';
+
 import { Briefcase, Users, Building, Calendar } from 'lucide-react';
-import { useCountUp } from '@/hooks/use-count-up';
 
 interface WebsiteStatsProps {
   jobsCount?: number;
@@ -18,10 +18,9 @@ interface Stat {
 }
 
 function StatItem({ stat }: { stat: Stat }) {
-  const { count } = useCountUp(stat.value, 2000);
   const displayValue = stat.isStatic
     ? stat.displayValue
-    : count.toLocaleString('en-IN');
+    : stat.value.toLocaleString('en-IN');
   const Icon = stat.icon;
 
   return (
@@ -41,7 +40,6 @@ export function WebsiteStats({
   studentsCount = 50000,
   departmentsCount = 300,
 }: WebsiteStatsProps) {
-
   const stats: Stat[] = [
     {
       name: 'Jobs Posted',
