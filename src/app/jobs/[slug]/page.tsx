@@ -348,7 +348,7 @@ export default async function JobDetailPage({ params }: Props) {
   ]);
 
   return (
-    <main className="bg-slate-50 min-h-screen py-8 md:py-12">
+    <main className="bg-slate-50 min-h-screen py-3 md:py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema) }}
@@ -357,45 +357,93 @@ export default async function JobDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <div className="max-w-7xl mx-auto px-4 pb-24 lg:pb-0">
-        {/* Back Navigation */}
-        <Button variant="ghost" asChild className="mb-6 -ml-4 text-muted-foreground hover:text-primary">
-          <Link href="/jobs">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to All Jobs
-          </Link>
-        </Button>
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-4 pb-20 lg:pb-0">
+        {/* Top Bar: Back + Badges inline on mobile */}
+        <div className="flex items-center justify-between gap-2 mb-2.5 md:mb-5">
+          <Button
+            variant="ghost"
+            asChild
+            size="sm"
+            className="-ml-2 h-8 px-2 text-xs md:text-sm text-muted-foreground hover:text-primary"
+          >
+            <Link href="/jobs">
+              <ArrowLeft className="mr-1.5 h-3.5 w-3.5 md:h-4 md:w-4" />
+              Back to All Jobs
+            </Link>
+          </Button>
 
-        {/* Dynamic Badges */}
-        <div className="flex gap-2 mb-4">
-          {isNewJob() && (
-            <span className="bg-green-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm animate-pulse uppercase tracking-wide">
-              NEW
-            </span>
-          )}
-          {isNearExpiry(lastDate) && (
-            <span className="bg-red-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm animate-pulse uppercase tracking-wide">
-              URGENT
-            </span>
-          )}
+          <div className="flex gap-1.5">
+            {isNewJob() && (
+              <span className="bg-green-600 text-white text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 md:px-3.5 md:py-1 rounded-full shadow-sm uppercase tracking-wide">
+                NEW
+              </span>
+            )}
+            {isNearExpiry(lastDate) && (
+              <span className="bg-red-600 text-white text-[10px] md:text-xs font-extrabold px-2.5 py-0.5 md:px-3.5 md:py-1 rounded-full shadow-sm animate-pulse uppercase tracking-wide">
+                URGENT
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Optional Last Date Countdown */}
-        {lastDate && <CountdownBanner lastDateStr={lastDate} />}
+        {lastDate && (
+          <div className="mb-3 md:mb-5">
+            <CountdownBanner lastDateStr={lastDate} />
+          </div>
+        )}
 
         <JobHeader job={job} />
 
-        <div className="mt-8">
+        {/* Quick Jump Navigation Bar (Super useful on Mobile) */}
+        <div className="mt-3 md:mt-5 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {datesToDisplay.length > 0 && (
+            <a
+              href="#important-dates"
+              className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 shadow-sm hover:border-[#002147] hover:text-[#002147]"
+            >
+              Dates
+            </a>
+          )}
+          <a
+            href="#eligibility"
+            className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 shadow-sm hover:border-[#002147] hover:text-[#002147]"
+          >
+            Eligibility
+          </a>
+          <a
+            href="#application-fee"
+            className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 shadow-sm hover:border-[#002147] hover:text-[#002147]"
+          >
+            Fee
+          </a>
+          <a
+            href="#vacancy-details"
+            className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-slate-700 shadow-sm hover:border-[#002147] hover:text-[#002147]"
+          >
+            Vacancy
+          </a>
+          {job?.importantLinks && job.importantLinks.length > 0 && (
+            <a
+              href="#important-links"
+              className="shrink-0 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-orange-600"
+            >
+              Apply Links
+            </a>
+          )}
+        </div>
+
+        <div className="mt-3 md:mt-6">
           <JobDetailsGrid>
             {/* Main Job Content Sections */}
-            <div className="space-y-6 lg:col-span-2">
-              {/* 🔝 TOP SECTION — JOB SUMMARY (Highlight Card) */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  Job Summary
-                </h3>
-                <div className="overflow-x-auto">
+            <div className="space-y-3 md:space-y-6 lg:col-span-2">
+              {/* 🔝 TOP SECTION — JOB SUMMARY (Desktop/Tablet only to avoid mobile duplication) */}
+              <div className="hidden md:block bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-[#002147] px-5 py-3 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-base font-bold text-white">Job Summary</h3>
+                </div>
+                <div className="p-4 overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <tbody>
                       {[
@@ -410,10 +458,10 @@ export default async function JobDetailPage({ params }: Props) {
                         { label: 'Age Limit', value: ageLimitStr },
                       ].map((row, idx) => (
                         <tr key={idx} className="border-b border-slate-100 last:border-none">
-                          <td className="py-3.5 font-medium text-slate-500 w-1/3">{row.label}</td>
+                          <td className="py-2.5 font-medium text-slate-500 w-1/3">{row.label}</td>
                           <td
-                            className={`py-3.5 font-bold text-slate-800 ${
-                              row.isDestructive && isNearExpiry(lastDate) ? 'text-red-600' : ''
+                            className={`py-2.5 font-bold ${
+                              row.isDestructive ? 'text-red-600' : 'text-slate-800'
                             }`}
                           >
                             {row.value || 'N/A'}
@@ -427,13 +475,13 @@ export default async function JobDetailPage({ params }: Props) {
 
               {/* Optional Rich Text Description */}
               {job.description && (
-                <div className="bg-white rounded-xl shadow-sm border p-5">
-                  <h3 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-blue-600" />
-                    Description
-                  </h3>
+                <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                  <div className="bg-slate-800 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-orange-400" />
+                    <h3 className="text-sm md:text-base font-bold text-white">Short Details</h3>
+                  </div>
                   <div
-                    className="text-slate-700 text-sm leading-relaxed prose max-w-none"
+                    className="p-3 md:p-5 text-slate-700 text-xs sm:text-sm leading-relaxed prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: job.description }}
                   />
                 </div>
@@ -441,59 +489,50 @@ export default async function JobDetailPage({ params }: Props) {
 
               {/* 📅 SECTION 1 — IMPORTANT DATES */}
               {datesToDisplay.length > 0 && (
-                <div className="bg-white rounded-xl shadow-sm border p-5">
-                  <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-blue-600" />
-                    Important Dates
-                  </h3>
-                  <div className="overflow-x-auto rounded-lg border border-slate-100">
-                    <table className="w-full text-sm border-collapse">
-                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                        <tr>
-                          <th className="py-3 px-4 text-left font-bold">Event</th>
-                          <th className="py-3 px-4 text-left font-bold">Date</th>
-                        </tr>
-                      </thead>
+                <div id="important-dates" className="scroll-mt-24 bg-white rounded-xl shadow-sm border overflow-hidden">
+                  <div className="bg-[#002147] px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-orange-400" />
+                    <h3 className="text-sm md:text-base font-bold text-white">Important Dates</h3>
+                  </div>
+                  <div className="p-2.5 md:p-4 overflow-x-auto">
+                    <table className="w-full text-xs sm:text-sm border-collapse">
                       <tbody>
-                        {datesToDisplay.map((item: any, idx: number) => (
-                          <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                            <td className="py-3 px-4 text-slate-700 font-medium">{item.title}</td>
-                            <td
-                              className={`py-3 px-4 font-bold ${
-                                item.title.toLowerCase().includes('last') && isNearExpiry(item.date)
-                                  ? 'text-red-600 animate-pulse'
-                                  : 'text-slate-800'
-                              }`}
-                            >
-                              {formatDate(item.date)}
-                            </td>
-                          </tr>
-                        ))}
+                        {datesToDisplay.map((item: any, idx: number) => {
+                          const isLast = item.title.toLowerCase().includes('last') || item.title.toLowerCase().includes('end');
+                          return (
+                            <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                              <td className="py-2 md:py-2.5 px-2 md:px-3 text-slate-600 font-medium">{item.title}</td>
+                              <td
+                                className={`py-2 md:py-2.5 px-2 md:px-3 text-right md:text-left font-bold ${
+                                  isLast ? 'text-red-600' : 'text-slate-900'
+                                }`}
+                              >
+                                {formatDate(item.date)}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </div>
               )}
 
-              {/* 🎓 SECTION 2 — ELIGIBILITY DETAILS */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-blue-600" />
-                  Eligibility Criteria
-                </h3>
-                <div className="overflow-x-auto rounded-lg border border-slate-100">
-                  <table className="w-full text-sm border-collapse">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                      <tr>
-                        <th className="py-3 px-4 text-left font-bold w-1/3">Criteria</th>
-                        <th className="py-3 px-4 text-left font-bold">Details</th>
-                      </tr>
-                    </thead>
+              {/* 💰 SECTION 2 — APPLICATION FEE */}
+              <div id="application-fee" className="scroll-mt-24 bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-[#002147] px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">Application Fee</h3>
+                </div>
+                <div className="p-2.5 md:p-4 overflow-x-auto">
+                  <table className="w-full text-xs sm:text-sm border-collapse">
                     <tbody>
-                      {eligibilityRows.map((row: any, idx: number) => (
+                      {combinedFeeRows.map((row: any, idx: number) => (
                         <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                          <td className="py-3 px-4 font-medium text-slate-600">{row.criteria}</td>
-                          <td className="py-3 px-4 text-slate-800 font-bold">{row.details}</td>
+                          <td className="py-2 md:py-2.5 px-2 md:px-3 font-medium text-slate-600">{row.category}</td>
+                          <td className="py-2 md:py-2.5 px-2 md:px-3 text-right md:text-left text-slate-900 font-bold">
+                            {row.fee}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -501,25 +540,35 @@ export default async function JobDetailPage({ params }: Props) {
                 </div>
               </div>
 
-              {/* 💰 SECTION 3 — APPLICATION FEE */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
-                  Application Fee
-                </h3>
-                <div className="overflow-x-auto rounded-lg border border-slate-100">
+              {/* 🎓 SECTION 3 — ELIGIBILITY DETAILS (Stacked on Mobile, Table on Desktop) */}
+              <div id="eligibility" className="scroll-mt-24 bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-[#002147] px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <GraduationCap className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">Eligibility &amp; Age Limit</h3>
+                </div>
+
+                {/* Mobile Compact Stacked List */}
+                <div className="divide-y divide-slate-100 p-3 md:hidden">
+                  {eligibilityRows.map((row: any, idx: number) => (
+                    <div key={idx} className="py-2 first:pt-0 last:pb-0">
+                      <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        {row.criteria}
+                      </div>
+                      <div className="mt-0.5 text-xs font-semibold text-slate-900 leading-relaxed">
+                        {row.details}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block p-4 overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                      <tr>
-                        <th className="py-3 px-4 text-left font-bold">Category</th>
-                        <th className="py-3 px-4 text-left font-bold">Fee (₹)</th>
-                      </tr>
-                    </thead>
                     <tbody>
-                      {combinedFeeRows.map((row: any, idx: number) => (
+                      {eligibilityRows.map((row: any, idx: number) => (
                         <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                          <td className="py-3 px-4 font-medium text-slate-600">{row.category}</td>
-                          <td className="py-3 px-4 text-slate-800 font-bold">{row.fee}</td>
+                          <td className="py-2.5 px-3 font-medium text-slate-600 w-1/3">{row.criteria}</td>
+                          <td className="py-2.5 px-3 text-slate-900 font-bold">{row.details}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -532,169 +581,94 @@ export default async function JobDetailPage({ params }: Props) {
                 job?.vacancy?.total ||
                 (job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0) ||
                 job?.vacancyTotal) && (
-                <div className="bg-white rounded-xl shadow-sm border p-5">
-                  <h3 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-blue-600" />
-                    Vacancy Details
-                  </h3>
-                  {job?.vacancy?.total && (
-                    <p className="text-sm text-slate-600 font-semibold mb-4">
-                      Total Posts:{' '}
-                      <span className="text-blue-600 font-extrabold text-base bg-blue-50 px-2 py-0.5 rounded-md">
-                        {job.vacancy.total}
-                      </span>
-                    </p>
-                  )}
-
-                  {job?.vacancy?.posts && job.vacancy.posts.length > 0 && (
-                    <div className="overflow-x-auto rounded-lg border border-slate-100 mb-4 last:mb-0">
-                      <table className="w-full text-sm border-collapse">
-                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                          <tr>
-                            <th className="py-3 px-4 text-left font-bold w-2/3">Post Name</th>
-                            <th className="py-3 px-4 text-left font-bold">Number of Posts</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {job.vacancy.posts.map((post: any, idx: number) => (
-                            <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                              <td className="py-3 px-4 text-slate-700 font-medium">{post.name}</td>
-                              <td className="py-3 px-4 text-slate-800 font-bold">{post.count}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                <div id="vacancy-details" className="scroll-mt-24 bg-white rounded-xl shadow-sm border overflow-hidden">
+                  <div className="bg-[#002147] px-3.5 py-2 md:px-5 md:py-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-orange-400" />
+                      <h3 className="text-sm md:text-base font-bold text-white">Vacancy Details</h3>
                     </div>
-                  )}
+                    {job?.vacancy?.total && (
+                      <span className="text-xs font-extrabold bg-orange-500 text-white px-2.5 py-0.5 rounded-full">
+                        Total: {job.vacancy.total}
+                      </span>
+                    )}
+                  </div>
 
-                  {job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0 && (
-                    <div className="mt-4">
-                      <h4 className="font-semibold text-slate-700 text-sm mb-2">Category-wise Vacancy</h4>
-                      <div className="overflow-x-auto rounded-lg border border-slate-100">
-                        <table className="w-full text-sm border-collapse">
+                  <div className="p-2.5 md:p-4">
+                    {job?.vacancy?.posts && job.vacancy.posts.length > 0 && (
+                      <div className="overflow-x-auto rounded-lg border border-slate-100 mb-3 last:mb-0">
+                        <table className="w-full text-xs sm:text-sm border-collapse">
                           <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
                             <tr>
-                              <th className="py-3 px-4 text-left font-bold w-2/3">Category</th>
-                              <th className="py-3 px-4 text-left font-bold">Number of Posts</th>
+                              <th className="py-2 px-2.5 md:px-4 text-left font-bold">Post Name</th>
+                              <th className="py-2 px-2.5 md:px-4 text-right font-bold w-24">Posts</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {job.vacancy.categoryWise.map((cat: any, idx: number) => (
+                            {job.vacancy.posts.map((post: any, idx: number) => (
                               <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                                <td className="py-3 px-4 text-slate-700 font-medium">{cat.category}</td>
-                                <td className="py-3 px-4 text-slate-800 font-bold">{cat.count}</td>
+                                <td className="py-2 md:py-2.5 px-2.5 md:px-4 text-slate-700 font-medium">{post.name}</td>
+                                <td className="py-2 md:py-2.5 px-2.5 md:px-4 text-right text-slate-900 font-bold">
+                                  {post.count}
+                                </td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
                       </div>
-                    </div>
-                  )}
+                    )}
+
+                    {job?.vacancy?.categoryWise && job.vacancy.categoryWise.length > 0 && (
+                      <div className="mt-3">
+                        <h4 className="font-bold text-slate-700 text-xs sm:text-sm mb-1.5 px-1">
+                          Category-wise Vacancy
+                        </h4>
+                        <div className="overflow-x-auto rounded-lg border border-slate-100">
+                          <table className="w-full text-xs sm:text-sm border-collapse">
+                            <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                              <tr>
+                                <th className="py-2 px-2.5 md:px-4 text-left font-bold">Category</th>
+                                <th className="py-2 px-2.5 md:px-4 text-right font-bold w-24">Posts</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {job.vacancy.categoryWise.map((cat: any, idx: number) => (
+                                <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                                  <td className="py-2 md:py-2.5 px-2.5 md:px-4 text-slate-700 font-medium">
+                                    {cat.category}
+                                  </td>
+                                  <td className="py-2 md:py-2.5 px-2.5 md:px-4 text-right text-slate-900 font-bold">
+                                    {cat.count}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
-              {/* 📄 SECTION 5 — DOCUMENTS REQUIRED */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <FileCheck className="w-5 h-5 text-blue-600" />
-                  Required Documents
-                </h3>
-                <div className="overflow-x-auto rounded-lg border border-slate-100">
-                  <table className="w-full text-sm border-collapse">
-                    <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                      <tr>
-                        <th className="py-3 px-4 text-left font-bold w-1/3">Document Name</th>
-                        <th className="py-3 px-4 text-left font-bold">Description</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {docsToDisplay.map((doc: any, idx: number) => {
-                        const name = typeof doc === 'string' ? doc : doc?.name || doc?.title || 'N/A';
-                        const desc = typeof doc === 'string' ? '' : doc?.desc || doc?.description || '';
-                        return (
-                          <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                            <td className="py-3 px-4 font-medium text-slate-600">{name}</td>
-                            <td className="py-3 px-4 text-slate-800 font-bold">{desc}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* 👥 SECTION 6 — WHO CAN APPLY */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-3 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-blue-600" />
-                  Who Can Apply
-                </h3>
-                <div className="text-slate-700 bg-slate-50 p-4 rounded-lg font-medium">
-                  {job?.whoCanApply ||
-                    'All India candidates (both Male and Female) are eligible to apply for this recruitment. Please confirm state-specific domicile guidelines via official rules.'}
-                </div>
-              </div>
-
-              {/* 🪜 SECTION 7 — HOW TO APPLY */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <ListOrdered className="w-5 h-5 text-blue-600" />
-                  How to Apply
-                </h3>
-                <ol className="space-y-3 list-decimal list-inside text-slate-700 font-medium">
-                  {howToApplyToDisplay.map((step: any, idx: number) => {
-                    const text = typeof step === 'string' ? step : step?.desc || step?.title || step?.step || '';
-                    return text ? (
-                      <li key={idx} className="pl-2 leading-relaxed">
-                        {text}
-                      </li>
-                    ) : null;
-                  })}
-                </ol>
-              </div>
-
-              {/* 🧠 SECTION 8 — SELECTION PROCESS */}
-              <div className="bg-white rounded-xl shadow-sm border p-5">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <CheckSquare className="w-5 h-5 text-blue-600" />
-                  Selection Process
-                </h3>
-                <ol className="space-y-3 list-decimal list-inside text-slate-700 font-medium">
-                  {selectionToDisplay.map((step: any, idx: number) => {
-                    const text = typeof step === 'string' ? step : step?.desc || step?.title || step?.step || '';
-                    return text ? (
-                      <li key={idx} className="pl-2 leading-relaxed">
-                        {text}
-                      </li>
-                    ) : null;
-                  })}
-                </ol>
-              </div>
-
-              {/* 🔗 SECTION 9 — IMPORTANT LINKS */}
+              {/* 🔗 SECTION 5 — IMPORTANT LINKS (Moved higher for faster user access) */}
               {job?.importantLinks && job.importantLinks.length > 0 && (
-                <div className="bg-white rounded-xl shadow-sm border p-5">
-                  <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <Link2 className="w-5 h-5 text-blue-600" />
-                    Important Links
-                  </h3>
-                  <div className="overflow-x-auto rounded-lg border border-slate-100">
-                    <table className="w-full text-sm border-collapse">
-                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
-                        <tr>
-                          <th className="py-3 px-4 text-left font-bold">Link Name</th>
-                          <th className="py-3 px-4 text-center font-bold w-1/3">Action</th>
-                        </tr>
-                      </thead>
+                <div id="important-links" className="scroll-mt-24 bg-white rounded-xl shadow-sm border overflow-hidden">
+                  <div className="bg-green-700 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                    <Link2 className="w-4 h-4 text-white" />
+                    <h3 className="text-sm md:text-base font-bold text-white">Important Links</h3>
+                  </div>
+                  <div className="p-2.5 md:p-4 overflow-x-auto">
+                    <table className="w-full text-xs sm:text-sm border-collapse">
                       <tbody>
                         {job.importantLinks.map((link: any, idx: number) => (
                           <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
-                            <td className="py-3 px-4 font-bold text-slate-700">{link.title}</td>
-                            <td className="py-3 px-4 text-center">
+                            <td className="py-2 md:py-2.5 px-2 md:px-3 font-bold text-slate-700">{link.title}</td>
+                            <td className="py-2 md:py-2.5 px-2 md:px-3 text-right">
                               <Button
                                 asChild
                                 size="sm"
-                                className="bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg shadow-sm transition-colors px-5"
+                                className="h-7 md:h-8 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-md shadow-sm px-3 md:px-4"
                               >
                                 <a href={link.url} target="_blank" rel="noopener noreferrer">
                                   Click Here
@@ -709,6 +683,94 @@ export default async function JobDetailPage({ params }: Props) {
                 </div>
               )}
 
+              {/* 📄 SECTION 6 — DOCUMENTS REQUIRED (Stacked on Mobile) */}
+              <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-slate-800 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <FileCheck className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">Required Documents</h3>
+                </div>
+
+                {/* Mobile Compact Stacked List */}
+                <div className="divide-y divide-slate-100 p-3 md:hidden">
+                  {docsToDisplay.map((doc: any, idx: number) => {
+                    const name = typeof doc === 'string' ? doc : doc?.name || doc?.title || 'N/A';
+                    const desc = typeof doc === 'string' ? '' : doc?.desc || doc?.description || '';
+                    return (
+                      <div key={idx} className="py-2 first:pt-0 last:pb-0">
+                        <div className="text-xs font-bold text-slate-800">{name}</div>
+                        {desc && <div className="mt-0.5 text-xs text-slate-600 leading-relaxed">{desc}</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block p-4 overflow-x-auto">
+                  <table className="w-full text-sm border-collapse">
+                    <tbody>
+                      {docsToDisplay.map((doc: any, idx: number) => {
+                        const name = typeof doc === 'string' ? doc : doc?.name || doc?.title || 'N/A';
+                        const desc = typeof doc === 'string' ? '' : doc?.desc || doc?.description || '';
+                        return (
+                          <tr key={idx} className="border-b border-slate-100 last:border-none hover:bg-slate-50/50">
+                            <td className="py-2.5 px-3 font-medium text-slate-600 w-1/3">{name}</td>
+                            <td className="py-2.5 px-3 text-slate-800 font-bold">{desc}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 👥 SECTION 7 — WHO CAN APPLY */}
+              <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-slate-800 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">Who Can Apply</h3>
+                </div>
+                <div className="p-3 md:p-4 text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                  {job?.whoCanApply ||
+                    'All India candidates (both Male and Female) are eligible to apply for this recruitment. Please confirm state-specific domicile guidelines via official rules.'}
+                </div>
+              </div>
+
+              {/* 🪜 SECTION 8 — HOW TO APPLY */}
+              <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-slate-800 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <ListOrdered className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">How to Apply</h3>
+                </div>
+                <ol className="p-3 md:p-5 space-y-2 list-decimal list-inside text-xs sm:text-sm text-slate-700 font-medium">
+                  {howToApplyToDisplay.map((step: any, idx: number) => {
+                    const text = typeof step === 'string' ? step : step?.desc || step?.title || step?.step || '';
+                    return text ? (
+                      <li key={idx} className="leading-relaxed">
+                        {text}
+                      </li>
+                    ) : null;
+                  })}
+                </ol>
+              </div>
+
+              {/* 🧠 SECTION 9 — SELECTION PROCESS */}
+              <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="bg-slate-800 px-3.5 py-2 md:px-5 md:py-3 flex items-center gap-2">
+                  <CheckSquare className="w-4 h-4 text-orange-400" />
+                  <h3 className="text-sm md:text-base font-bold text-white">Selection Process</h3>
+                </div>
+                <ol className="p-3 md:p-5 space-y-2 list-decimal list-inside text-xs sm:text-sm text-slate-700 font-medium">
+                  {selectionToDisplay.map((step: any, idx: number) => {
+                    const text = typeof step === 'string' ? step : step?.desc || step?.title || step?.step || '';
+                    return text ? (
+                      <li key={idx} className="leading-relaxed">
+                        {text}
+                      </li>
+                    ) : null;
+                  })}
+                </ol>
+              </div>
+
               <FaqCard />
             </div>
 
@@ -717,21 +779,21 @@ export default async function JobDetailPage({ params }: Props) {
           </JobDetailsGrid>
         </div>
 
-        <div className="mt-12 text-center text-xs text-muted-foreground">
+        <div className="mt-8 text-center text-[11px] sm:text-xs text-muted-foreground">
           <p>Disclaimer: Please verify all details against the official job notification before submitting your application.</p>
         </div>
       </div>
 
       {/* Mobile Sticky CTA */}
-      <div className="sticky bottom-0 z-10 lg:hidden p-4 bg-white/90 backdrop-blur-sm border-t">
+      <div className="sticky bottom-0 z-10 lg:hidden p-2.5 bg-white/95 backdrop-blur-sm border-t shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
         <Button
           asChild
-          size="lg"
-          className="w-full h-14 text-lg bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg transition-all"
+          size="default"
+          className="w-full h-11 text-sm bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg shadow-md transition-all"
         >
           <a href={applyLink} target="_blank" rel="noopener noreferrer">
             Apply Now
-            <ExternalLink className="ml-2 h-5 w-5" />
+            <ExternalLink className="ml-2 h-4 w-4" />
           </a>
         </Button>
       </div>
