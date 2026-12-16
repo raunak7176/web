@@ -39,7 +39,6 @@ export function CountdownBanner({ lastDateStr }: CountdownProps) {
       };
     };
 
-    // Initial calc
     setTimeLeft(calculateTimeLeft());
 
     const timer = setInterval(() => {
@@ -51,34 +50,60 @@ export function CountdownBanner({ lastDateStr }: CountdownProps) {
 
   if (!timeLeft || timeLeft.expired) return null;
 
+  const units = [
+    { label: 'Days', short: 'd', value: timeLeft.days },
+    { label: 'Hrs', short: 'h', value: timeLeft.hours },
+    { label: 'Mins', short: 'm', value: timeLeft.minutes },
+    { label: 'Secs', short: 's', value: timeLeft.seconds },
+  ];
+
   return (
-    <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-4 rounded-xl shadow-md flex flex-wrap items-center justify-between gap-4 mb-6">
-      <div className="flex items-center gap-3">
-        <div className="bg-white/20 p-2 rounded-full animate-pulse">
-          <Hourglass className="w-6 h-6 text-white" />
+    <>
+      {/* Mobile Compact 1-Line Bar */}
+      <div className="md:hidden bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white px-3 py-2 rounded-lg shadow-sm flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Hourglass className="w-3.5 h-3.5 shrink-0 animate-pulse" />
+          <span className="text-[11px] font-extrabold uppercase tracking-wide truncate">
+            Closing In
+          </span>
         </div>
-        <div>
-          <h4 className="font-extrabold uppercase text-xs tracking-wider">Application Closing Soon</h4>
-          <p className="text-sm opacity-90">Hurry! Don't miss the deadline.</p>
-        </div>
-      </div>
-      <div className="flex gap-3 text-center">
-        {[
-          { label: 'Days', value: timeLeft.days },
-          { label: 'Hrs', value: timeLeft.hours },
-          { label: 'Mins', value: timeLeft.minutes },
-          { label: 'Secs', value: timeLeft.seconds },
-        ].map((item, index) => (
-          <div key={index} className="bg-black/20 px-3 py-2 rounded-lg backdrop-blur-sm min-w-[50px]">
-            <span className="block text-lg font-black leading-none mb-1">
+        <div className="flex items-center gap-1 shrink-0">
+          {units.map((item, index) => (
+            <span
+              key={index}
+              className="bg-black/20 px-1.5 py-0.5 rounded text-[11px] font-black tabular-nums"
+            >
               {String(item.value).padStart(2, '0')}
+              <span className="text-[9px] font-bold opacity-85 ml-0.5">{item.short}</span>
             </span>
-            <span className="text-[9px] font-bold uppercase tracking-widest opacity-75">
-              {item.label}
-            </span>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* Desktop Full Banner */}
+      <div className="hidden md:flex bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white p-4 rounded-xl shadow-md flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="bg-white/20 p-2 rounded-full animate-pulse">
+            <Hourglass className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h4 className="font-extrabold uppercase text-xs tracking-wider">Application Closing Soon</h4>
+            <p className="text-sm opacity-90">Hurry! Don&apos;t miss the deadline.</p>
+          </div>
+        </div>
+        <div className="flex gap-3 text-center">
+          {units.map((item, index) => (
+            <div key={index} className="bg-black/20 px-3 py-2 rounded-lg backdrop-blur-sm min-w-[50px]">
+              <span className="block text-lg font-black leading-none mb-1 tabular-nums">
+                {String(item.value).padStart(2, '0')}
+              </span>
+              <span className="text-[9px] font-bold uppercase tracking-widest opacity-75">
+                {item.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
