@@ -15,7 +15,6 @@ import {
   BookOpen,
   GraduationCap,
   TrendingUp,
-  History,
   Sparkles,
   ExternalLink,
 } from "lucide-react"
@@ -43,7 +42,7 @@ const placeholders = [
 
 const popularSearches = [
   "SSC CGL", "Railway Group D", "UPSC", "UP Police", "IBPS PO",
-  "Agniveer", "Bihar STET", "REET 2024", "MP Police", "CTET July",
+  "Agniveer", "Bihar STET", "BPSC", "MP Police", "CTET",
   "NEET UG", "JEE Mains", "Navy SSR", "SSC GD", "SBI Clerk"
 ]
 
@@ -123,7 +122,7 @@ const toDate = (date: any): Date => {
     const d = new Date(date);
     if (isNaN(d.getTime())) return new Date(0);
     return d;
-  } catch (e) {
+  } catch {
     return new Date(0);
   }
 };
@@ -146,7 +145,6 @@ export function HeroSearch({ updates }: HeroSearchProps) {
   const db = useFirestore()
   const router = useRouter()
 
-  // Keyword sets of 5
   const keywordSets = Array.from({ length: 3 }, (_, i) => popularSearches.slice(i * 5, (i + 1) * 5))
 
   useEffect(() => {
@@ -206,7 +204,7 @@ export function HeroSearch({ updates }: HeroSearchProps) {
   useEffect(() => {
     performSearch()
   }, [performSearch])
-  
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
@@ -247,58 +245,67 @@ export function HeroSearch({ updates }: HeroSearchProps) {
   }
 
   return (
-    <section className="bg-[#FF9933] text-slate-900 py-10 sm:py-14 lg:py-16 relative overflow-hidden">
+    <section className="bg-[#FF9933] text-slate-900 py-5 sm:py-12 lg:py-16 relative overflow-hidden">
       <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.05] pointer-events-none"></div>
-      
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="w-full text-center space-y-8">
-          <div className="flex flex-col items-center gap-4">
+
+      <div className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="w-full text-center space-y-3.5 sm:space-y-6">
+          <div className="flex flex-col items-center gap-1.5 sm:gap-3">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-[10px] sm:text-xs font-bold text-slate-900 backdrop-blur-sm"
+              className="flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/25 border border-white/35 text-[10px] sm:text-xs font-bold text-slate-900 backdrop-blur-sm"
             >
               <Sparkles className="size-3 text-[#002147]" />
-              Trusted by 50K+ Job Aspirants
+              Verified Sarkari Job Portal
             </motion.div>
-            
-            <motion.h1 
+
+            <motion.h1
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-3xl sm:text-5xl lg:text-6xl font-headline font-black tracking-tighter leading-tight w-full"
+              className="text-2xl sm:text-5xl lg:text-6xl font-headline font-black tracking-tight leading-tight w-full"
             >
-              F<span className="relative inline-block">ı<span className="absolute left-1/2 -translate-x-1/2 -top-[0.1em] flex h-[0.22em] w-[0.22em]"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span><span className="relative inline-flex rounded-full h-[0.22em] w-[0.22em] bg-red-600 shadow-[0_0_15px_rgba(220,38,38,1)]"></span></span></span>nd Your <span className="italic">Dream</span> Government Job
+              Find Your <span className="italic">Dream</span> Government Job
             </motion.h1>
-            
-            <motion.p 
+
+            <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-sm sm:text-base text-slate-900/70 font-bold max-w-2xl mx-auto"
+              className="text-xs sm:text-base text-slate-900/80 font-semibold max-w-2xl mx-auto px-2"
             >
-              Get real-time updates on latest jobs, exam results, and career opportunities.
+              Real-time updates on latest sarkari jobs, admit cards &amp; exam results.
             </motion.p>
           </div>
 
-          <div ref={searchContainerRef} className="relative max-w-3xl mx-auto px-2">
-            <form onSubmit={(e) => { e.preventDefault(); if(searchQuery.trim()) router.push(`/search?q=${encodeURIComponent(searchQuery)}`) }}>
-              <div className="relative rounded-xl border border-black/10 bg-white p-1 shadow-lg focus-within:shadow-xl transition-all">
+          <div ref={searchContainerRef} className="relative max-w-3xl mx-auto">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (searchQuery.trim()) router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+              }}
+            >
+              <div className="relative rounded-xl border border-black/10 bg-white p-1 shadow-md focus-within:shadow-xl transition-all">
                 <div className="flex items-center">
                   <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
+                    <Search className="absolute left-3 sm:left-4 top-1/2 size-4 sm:size-5 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       placeholder={placeholders[placeholderIndex]}
-                      className="h-12 w-full bg-transparent pl-11 pr-10 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none font-semibold"
+                      className="h-10 sm:h-12 w-full bg-transparent pl-9 sm:pl-11 pr-8 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:outline-none font-semibold"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onFocus={() => setIsDropdownOpen(true)}
                       onKeyDown={handleKeyDown}
                       autoComplete="off"
                     />
-                    <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                       {isLoading && <LoaderCircle className="animate-spin size-4 text-[#002147]" />}
                       {searchQuery && !isLoading && (
-                        <button type="button" onClick={() => setSearchQuery("")} className="p-1 hover:bg-slate-100 rounded-full transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery("")}
+                          className="p-1 hover:bg-slate-100 rounded-full transition-colors"
+                        >
                           <X className="size-4 text-slate-400" />
                         </button>
                       )}
@@ -306,19 +313,13 @@ export function HeroSearch({ updates }: HeroSearchProps) {
                   </div>
                   <Button
                     type="submit"
-                    className="h-10 px-6 ml-1 rounded-lg bg-[#002147] text-sm font-bold text-white hover:bg-[#00152e] transition-all hidden sm:flex items-center gap-2"
+                    className="h-9 sm:h-10 px-3.5 sm:px-6 ml-1 rounded-lg bg-[#002147] text-xs sm:text-sm font-bold text-white hover:bg-[#00152e] transition-all flex items-center gap-1.5 shrink-0"
                   >
-                    Search
-                    <ArrowRight className="size-4" />
+                    <span>Search</span>
+                    <ArrowRight className="size-3.5 sm:size-4 hidden sm:inline" />
                   </Button>
                 </div>
               </div>
-              <Button
-                type="submit"
-                className="w-full h-11 mt-2 rounded-lg bg-[#002147] text-sm font-bold text-white sm:hidden"
-              >
-                Search
-              </Button>
             </form>
 
             <AnimatePresence>
@@ -327,14 +328,14 @@ export function HeroSearch({ updates }: HeroSearchProps) {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 5 }}
-                  className="absolute top-full mt-2 w-full rounded-xl border border-slate-200 bg-white/98 backdrop-blur-md shadow-2xl z-[60] overflow-hidden"
+                  className="absolute top-full mt-2 w-full rounded-xl border border-slate-200 bg-white/98 backdrop-blur-md shadow-2xl z-[60] overflow-hidden text-left"
                 >
                   {results.length > 0 ? (
                     <div className="p-1">
                       <div className="px-3 py-2 border-b border-slate-50 flex items-center justify-between">
-                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                            <TrendingUp className="size-3" /> Search Results
-                         </span>
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                          <TrendingUp className="size-3" /> Search Results
+                        </span>
                       </div>
                       <ul className="py-1">
                         {results.map((item, index) => {
@@ -345,7 +346,7 @@ export function HeroSearch({ updates }: HeroSearchProps) {
                               <Link
                                 href={item.url}
                                 className={cn(
-                                  "flex items-center gap-3 px-3 py-2.5 transition-all text-sm",
+                                  "flex items-center gap-3 px-3 py-2 transition-all text-xs sm:text-sm",
                                   index === highlightedIndex ? "bg-[#002147] text-white" : "hover:bg-slate-50"
                                 )}
                                 onMouseMove={() => setHighlightedIndex(index)}
@@ -365,28 +366,36 @@ export function HeroSearch({ updates }: HeroSearchProps) {
                           )
                         })}
                       </ul>
-                      <Link href={`/search?q=${encodeURIComponent(searchQuery)}`} className="block w-full py-2 text-center text-xs font-bold text-[#002147] bg-slate-50 hover:bg-slate-100 transition-colors">
+                      <Link
+                        href={`/search?q=${encodeURIComponent(searchQuery)}`}
+                        className="block w-full py-2 text-center text-xs font-bold text-[#002147] bg-slate-50 hover:bg-slate-100 transition-colors"
+                      >
                         View All Results
                       </Link>
                     </div>
                   ) : debouncedSearchQuery && !isLoading ? (
-                    <div className="p-8 text-center">
+                    <div className="p-6 text-center">
                       <p className="text-sm font-bold text-slate-900">No matching updates found.</p>
                       <p className="text-xs text-slate-400 mt-1">Try searching for SSC, UPSC or Results.</p>
                     </div>
                   ) : updates && updates.length > 0 ? (
                     <div className="p-1">
-                      <p className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">Latest Updates</p>
+                      <p className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50">
+                        Latest Updates
+                      </p>
                       <ul className="py-1">
                         {updates.slice(0, 5).map((update, idx) => (
-                           <li key={idx}>
-                             <Link href={`/jobs/${update.slug}`} className="flex items-center gap-3 px-3 py-2.5 hover:bg-slate-50 transition-all text-sm">
-                               <div className="p-1.5 rounded-lg bg-orange-50 text-orange-600">
-                                 <Sparkles className="size-4" />
-                               </div>
-                               <p className="font-bold truncate text-slate-700">{update.title}</p>
-                             </Link>
-                           </li>
+                          <li key={idx}>
+                            <Link
+                              href={`/jobs/${update.slug}`}
+                              className="flex items-center gap-3 px-3 py-2 hover:bg-slate-50 transition-all text-xs sm:text-sm"
+                            >
+                              <div className="p-1.5 rounded-lg bg-orange-50 text-orange-600">
+                                <Sparkles className="size-4" />
+                              </div>
+                              <p className="font-bold truncate text-slate-700">{update.title}</p>
+                            </Link>
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -396,25 +405,26 @@ export function HeroSearch({ updates }: HeroSearchProps) {
             </AnimatePresence>
           </div>
 
-          <div className="flex flex-col items-center gap-3 pt-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-900/60 uppercase tracking-wider">
+          <div className="flex flex-col items-center gap-1.5 sm:gap-2.5 pt-0.5">
+            <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-bold text-slate-900/65 uppercase tracking-wider">
               <TrendingUp className="size-3" />
               Popular Searches
             </div>
-            <div className="flex flex-wrap justify-center gap-2 max-w-2xl px-4">
+            <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 max-w-2xl">
               <AnimatePresence mode="wait">
-                <motion.div 
+                <motion.div
                   key={setIndex}
-                  initial={{ opacity: 0, y: 5 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -5 }}
-                  className="flex flex-wrap justify-center gap-2"
+                  exit={{ opacity: 0, y: -4 }}
+                  className="flex flex-wrap justify-center gap-1.5 sm:gap-2"
                 >
                   {keywordSets[setIndex].map((term) => (
                     <button
                       key={term}
+                      type="button"
                       onClick={() => setSearchQuery(term)}
-                      className="px-4 py-1.5 rounded-lg bg-white/20 border border-white/40 text-xs font-bold text-slate-900 hover:bg-white/40 hover:scale-105 transition-all shadow-sm backdrop-blur-sm"
+                      className="px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-lg bg-white/25 border border-white/40 text-[11px] sm:text-xs font-bold text-slate-900 hover:bg-white/45 transition-all shadow-sm backdrop-blur-sm"
                     >
                       {term}
                     </button>
