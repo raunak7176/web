@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { Briefcase, Send, Youtube, Instagram, Facebook, Twitter, MessageSquare } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Send, Youtube, Instagram, Twitter, MessageSquare } from 'lucide-react';
 
 const footerLinks = {
   quickLinks: [
@@ -21,38 +20,42 @@ const footerLinks = {
     { name: 'Sitemap', href: '/sitemap' },
   ],
   community: [
-    { name: 'Telegram Channel', href: 'https://t.me/truejobsindia_official' },
-    { name: 'WhatsApp Updates', href: 'https://whatsapp.com/channel/0029Vb8MX401nozDwJ3qf22h' },
-    { name: 'YouTube', href: 'https://www.youtube.com/@truejobsindia' },
-    { name: 'Instagram', href: 'https://www.instagram.com/true_jobs_india' },
-    { name: 'Facebook', href: '#' },
-    { name: 'X (Twitter)', href: 'https://x.com/Official_true55' },
-  ],
-  socials: [
-    { icon: Instagram, href: 'https://www.instagram.com/true_jobs_india', label: 'Instagram' },
-    { icon: Facebook, href: '#', label: 'Facebook' },
-    { icon: Twitter, href: 'https://x.com/Official_true55', label: 'X' },
-    { icon: Youtube, href: 'https://www.youtube.com/@truejobsindia', label: 'YouTube' },
-    { icon: Send, href: 'https://t.me/truejobsindia_official', label: 'Telegram' },
-    { icon: MessageSquare, href: 'https://whatsapp.com/channel/0029Vb8MX401nozDwJ3qf22h', label: 'WhatsApp' },
+    { name: 'Telegram', href: 'https://t.me/truejobsindia_official', icon: Send },
+    { name: 'WhatsApp', href: 'https://whatsapp.com/channel/0029Vb8MX401nozDwJ3qf22h', icon: MessageSquare },
+    { name: 'YouTube', href: 'https://www.youtube.com/@truejobsindia', icon: Youtube },
+    { name: 'Instagram', href: 'https://www.instagram.com/true_jobs_india', icon: Instagram },
+    { name: 'X (Twitter)', href: 'https://x.com/Official_true55', icon: Twitter },
   ],
 };
 
 export function SiteFooter() {
   return (
-    <footer className="bg-foreground text-background">
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 py-16 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 py-8 sm:py-12 md:grid-cols-4">
+          {/* Brand Summary */}
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="inline-block text-lg sm:text-xl font-bold tracking-tight">
+              <span style={{ color: '#FF9933' }}>True</span>{' '}
+              <span className="text-white">Jobs</span>{' '}
+              <span style={{ color: '#138808' }}>India</span>
+            </Link>
+            <p className="mt-2 text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xs">
+              Fast &amp; verified updates on latest Sarkari Naukri, Admit Cards, Results, and Exam Notifications.
+            </p>
+          </div>
+
+          {/* Quick Links */}
           <div>
-            <h4 className="font-headline text-base font-semibold text-gray-300">
+            <h4 className="font-headline text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
               Quick Links
             </h4>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-3 space-y-2">
               {footerLinks.quickLinks.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-sm text-gray-400 hover:text-primary"
+                    className="text-xs sm:text-sm text-slate-400 hover:text-orange-400 transition-colors"
                   >
                     {link.name}
                   </Link>
@@ -61,16 +64,17 @@ export function SiteFooter() {
             </ul>
           </div>
 
+          {/* Resources */}
           <div>
-            <h4 className="font-headline text-base font-semibold text-gray-300">
+            <h4 className="font-headline text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
               Resources
             </h4>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-3 space-y-2">
               {footerLinks.resources.map((link) => (
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-sm text-gray-400 hover:text-primary"
+                    className="text-xs sm:text-sm text-slate-400 hover:text-orange-400 transition-colors"
                     target={link.href.endsWith('.xml') ? '_blank' : undefined}
                   >
                     {link.name}
@@ -79,44 +83,53 @@ export function SiteFooter() {
               ))}
             </ul>
           </div>
-          <div>
-            <h4 className="font-headline text-base font-semibold text-gray-300">
-              Community
+
+          {/* Community */}
+          <div className="col-span-2 md:col-span-1">
+            <h4 className="font-headline text-xs sm:text-sm font-bold uppercase tracking-wider text-white">
+              Join Community
             </h4>
-            <ul className="mt-4 space-y-3">
-              {footerLinks.community.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
+            <div className="mt-3 flex flex-wrap gap-2 md:flex-col md:gap-2">
+              {footerLinks.community.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-gray-400 hover:text-primary"
+                    className="inline-flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs sm:text-sm text-slate-300 hover:bg-white/10 hover:text-orange-400 transition-colors md:bg-transparent md:px-0 md:py-0"
                   >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.name}</span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-700 py-6 sm:flex-row">
-          <p className="text-center text-xs text-gray-500 sm:text-left">
+        {/* Bottom Copyright Bar (extra pb-20 on mobile so bottom nav doesn't overlap) */}
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-5 pb-20 lg:pb-6 sm:flex-row">
+          <p className="text-center text-xs text-slate-500 sm:text-left">
             © {new Date().getFullYear()} True Jobs India. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
-            {footerLinks.socials.map((social) => (
-              <a
-                key={social.label}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.label}
-                className="text-gray-500 hover:text-primary"
-              >
-                <social.icon className="h-5 w-5" />
-              </a>
-            ))}
+            {footerLinks.community.map((social) => {
+              const Icon = social.icon;
+              return (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  className="text-slate-500 hover:text-orange-400 transition-colors"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
