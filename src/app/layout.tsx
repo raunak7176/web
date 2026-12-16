@@ -26,13 +26,15 @@ const inter = Inter({
 const siteConfig = {
   name: 'True Jobs India',
   url: 'https://truejobsindia.com',
-  title:
-    'सरकारी नौकरी का सबसे भरोसेमंद साथी | Government Job Portal',
+  title: 'Latest Sarkari Naukri, Results & Admit Card',
   description:
-    "True Jobs India - India's most trusted government job portal. 50,000+ active sarkari naukri listings, admit cards, results & exam updates. 100% free for all students.",
+    'True Jobs India - Latest Sarkari Naukri 2027, Government Jobs, Bihar & State Govt Vacancies, Admit Cards, Results, Answer Keys & Syllabus. Fast & verified updates for students.',
   keywords: [
     'sarkari naukri',
+    'sarkari naukri 2026',
     'government jobs',
+    'bihar govt jobs',
+    'bpsc',
     'ssc',
     'railway',
     'upsc',
@@ -40,9 +42,11 @@ const siteConfig = {
     'state government jobs',
     'admit card',
     'result',
-    'sarkari result'
+    'answer key',
+    'syllabus',
+    'sarkari result',
   ],
-  logo: '/icon.png', // Local path use kiya
+  logo: '/icon.png',
   social: {
     twitter: 'https://x.com/Official_true55',
     youtube: 'https://www.youtube.com/@truejobsindia',
@@ -62,6 +66,10 @@ export const metadata: Metadata = {
   keywords: siteConfig.keywords,
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
+  robots: {
+    index: true,
+    follow: true,
+  },
 
   verification: {
     google: 'nPgGrRbCJkb9AJDOukPE95jOdtQo_m43siCYeLDkQ1Q',
@@ -76,7 +84,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: `/logo.png`, 
+        url: '/logo.png',
         width: 1200,
         height: 630,
         alt: siteConfig.name,
@@ -87,16 +95,15 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteConfig.name} - ${siteConfig.title}`,
     description: siteConfig.description,
-    images: [`/logo.png`], 
+    images: ['/logo.png'],
     creator: '@Official_true55',
   },
-  // Yahan changes kiye gaye hain
   icons: {
-    icon: '/icon.png', 
+    icon: '/icon.png',
     shortcut: '/icon.png',
     apple: '/icon.png',
   },
-  manifest: `/site.webmanifest`,
+  manifest: '/site.webmanifest',
 };
 
 export const viewport: Viewport = {
