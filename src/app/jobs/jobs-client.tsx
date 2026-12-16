@@ -67,40 +67,41 @@ export function JobsClient({ initialData }: JobsClientProps) {
   }, [initialData, searchTerm, selectedCategory]);
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-20">
+    <div className="bg-slate-50 min-h-screen pb-16">
       {/* HERO SECTION */}
-      <div className="bg-primary pt-16 pb-32 text-primary-foreground relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none"></div>
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-accent/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-secondary/20 rounded-full blur-3xl"></div>
+      <div className="bg-primary pt-5 pb-12 md:pt-12 md:pb-24 text-primary-foreground relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-secondary/20 rounded-full blur-3xl" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-bold uppercase tracking-widest mb-6">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-2.5 sm:mb-4">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
                 </span>
                 Live Updates
               </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-headline font-extrabold tracking-tight mb-4 leading-tight">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-headline font-extrabold tracking-tight mb-1.5 sm:mb-3 leading-tight">
                 Latest Government <span className="text-accent italic">Jobs</span> 2026
               </h1>
-              <p className="text-lg md:text-xl text-primary-foreground/80 font-medium max-w-xl">
-                Explore thousands of active vacancies across Indian government departments. Verified, updated, and ready for you.
+              <p className="text-xs sm:text-base md:text-lg text-primary-foreground/80 font-medium max-w-xl">
+                Verified sarkari vacancies across Central &amp; State government departments.
               </p>
             </div>
+
             <div className="hidden lg:block">
-              <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6 flex items-center gap-6">
+              <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-5 flex items-center gap-6">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-white">500+</p>
-                  <p className="text-xs text-primary-foreground/60 uppercase font-bold tracking-wider">New Jobs</p>
+                  <p className="text-2xl font-bold text-white">{initialData.length}</p>
+                  <p className="text-[11px] text-primary-foreground/60 uppercase font-bold tracking-wider">Active Jobs</p>
                 </div>
-                <div className="w-px h-10 bg-white/10"></div>
+                <div className="w-px h-9 bg-white/10" />
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-white">50+</p>
-                  <p className="text-xs text-primary-foreground/60 uppercase font-bold tracking-wider">Depts</p>
+                  <p className="text-2xl font-bold text-white">Daily</p>
+                  <p className="text-[11px] text-primary-foreground/60 uppercase font-bold tracking-wider">Verified</p>
                 </div>
               </div>
             </div>
@@ -108,24 +109,24 @@ export function JobsClient({ initialData }: JobsClientProps) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 relative z-20">
-        {/* MODERN FORMAL SEARCH SECTION */}
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-          <div className="p-1 md:p-1.5 bg-slate-50/50">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 -mt-8 md:-mt-14 relative z-20">
+        {/* COMPACT SEARCH & FILTER BAR */}
+        <div className="bg-white rounded-xl md:rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+          <div className="p-2 md:p-2 bg-slate-50/50">
             <form className="flex flex-col lg:flex-row items-stretch gap-2" onSubmit={(e) => e.preventDefault()}>
               <div className="relative flex-1 group">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 size-5 transition-colors group-focus-within:text-primary" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 size-4 md:size-5 transition-colors group-focus-within:text-primary" />
                 <Input
-                  placeholder="Search by Job Title, Authority, or Keywords..."
-                  className="h-14 pl-12 rounded-xl bg-white border-transparent focus:border-primary/20 focus:ring-4 focus:ring-primary/5 text-base font-medium placeholder:text-slate-400 transition-all"
+                  placeholder="Search by Job Title, Authority, or Keyword..."
+                  className="h-10 md:h-12 pl-10 md:pl-11 rounded-lg md:rounded-xl bg-white border-slate-200/80 focus:border-primary/30 text-sm md:text-base font-medium placeholder:text-slate-400 transition-all"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2 lg:w-2/5">
+              <div className="grid grid-cols-2 sm:flex gap-2 lg:w-2/5">
                 <Select onValueChange={setSelectedCategory} defaultValue="all">
-                  <SelectTrigger className="h-14 px-5 rounded-xl bg-white border-transparent focus:border-primary/20 focus:ring-4 focus:ring-primary/5 text-slate-700 font-semibold transition-all">
+                  <SelectTrigger className="h-10 md:h-12 px-3 md:px-4 rounded-lg md:rounded-xl bg-white border-slate-200/80 text-xs sm:text-sm text-slate-700 font-semibold transition-all">
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl border-slate-200 shadow-xl">
@@ -144,7 +145,10 @@ export function JobsClient({ initialData }: JobsClientProps) {
                   </SelectContent>
                 </Select>
 
-                <Button type="submit" className="h-14 px-8 rounded-xl bg-slate-900 text-white font-bold text-base hover:bg-black transition-all hover:shadow-lg active:scale-[0.98]">
+                <Button
+                  type="submit"
+                  className="h-10 md:h-12 px-4 md:px-7 rounded-lg md:rounded-xl bg-slate-900 text-white font-bold text-xs sm:text-sm md:text-base hover:bg-black transition-all active:scale-[0.98]"
+                >
                   Find Jobs
                 </Button>
               </div>
@@ -153,36 +157,27 @@ export function JobsClient({ initialData }: JobsClientProps) {
         </div>
 
         {/* RESULTS HEADER */}
-        <div className="flex items-center justify-between mt-12 mb-8">
+        <div className="flex items-center justify-between mt-5 mb-3 md:mt-10 md:mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Available Vacancies</h2>
-            <p className="text-muted-foreground text-sm font-medium">
-              Showing {filteredJobs.length} {filteredJobs.length === 1 ? 'position' : 'positions'} matching your search
+            <h2 className="text-lg md:text-2xl font-bold text-foreground">Available Vacancies</h2>
+            <p className="text-muted-foreground text-xs md:text-sm font-medium">
+              Showing {filteredJobs.length} {filteredJobs.length === 1 ? 'position' : 'positions'}
             </p>
-          </div>
-          <div className="hidden sm:flex items-center gap-2">
-            <div className="h-px w-12 bg-slate-200"></div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Scroll for more</span>
-            <div className="h-px w-12 bg-slate-200"></div>
           </div>
         </div>
 
         {filteredJobs && filteredJobs.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {filteredJobs.map((rawJob) => {
               const job = normalizeJobData(rawJob);
-              return (
-                <UpdateCard
-                  key={job.id}
-                  item={job}
-                  category="jobs"
-                />
-              );
+              return <UpdateCard key={job.id} item={job} category="jobs" />;
             })}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-3xl border border-dashed">
-            <p className="text-muted-foreground font-medium">No jobs found matching your criteria. Please adjust your filters or check back later.</p>
+          <div className="text-center py-12 bg-white rounded-2xl border border-dashed">
+            <p className="text-sm text-muted-foreground font-medium">
+              No jobs found matching your criteria. Please adjust your filters.
+            </p>
           </div>
         )}
       </div>
