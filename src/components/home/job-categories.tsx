@@ -47,14 +47,16 @@ const CategoryCard = ({
   return (
     <Link
       href={item.href}
-      className="group block rounded-xl border bg-white p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-green-50 hover:border-green-200"
+      className="group block rounded-xl border bg-white p-2.5 sm:p-5 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:bg-green-50 hover:border-green-200"
     >
-      <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex items-center justify-center size-14 rounded-full bg-primary/10 text-primary transition-colors">
-          <Icon className="h-7 w-7" />
+      <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-3">
+        <div className="flex items-center justify-center size-9 sm:size-14 rounded-full bg-primary/10 text-primary transition-colors">
+          <Icon className="h-4 w-4 sm:h-7 sm:w-7" />
         </div>
-        <h3 className="text-sm font-semibold text-foreground">{item.name}</h3>
-        <p className="text-xs font-medium text-muted-foreground">
+        <h3 className="text-xs sm:text-sm font-bold sm:font-semibold text-foreground leading-tight">
+          {item.name}
+        </h3>
+        <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">
           {count > 0 ? `${count} ${count === 1 ? 'Post' : 'Posts'}` : 'Explore'}
         </p>
       </div>
@@ -104,19 +106,21 @@ export function JobCategories({ initialCounts = {}, initialJobs = [] }: JobCateg
   useEffect(() => {
     const intervalId = setInterval(() => {
       setCurrentIndex((prev) => prev + 1);
-    }, 5000);
+    }, 4000);
     return () => clearInterval(intervalId);
   }, []);
 
   useEffect(() => {
     if (currentIndex >= animatedWords.length) {
-      setTimeout(() => {
+      const t1 = setTimeout(() => {
         setIsJumping(true);
         setCurrentIndex(0);
-        setTimeout(() => {
+        const t2 = setTimeout(() => {
           setIsJumping(false);
         }, 50);
+        return () => clearTimeout(t2);
       }, 500);
+      return () => clearTimeout(t1);
     }
   }, [currentIndex, animatedWords.length]);
 
@@ -133,30 +137,32 @@ export function JobCategories({ initialCounts = {}, initialJobs = [] }: JobCateg
     }, {} as Record<string, number>);
   }, [initialJobs]);
 
+  const translatePercent = (currentIndex * 100) / animatedWordsWithLoop.length;
+
   return (
-    <section className="bg-slate-50 py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center mb-12">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl flex items-center justify-center">
+    <section className="bg-slate-50 py-6 sm:py-14">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center mb-4 sm:mb-8">
+          <h2 className="text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-foreground flex items-center justify-center whitespace-nowrap">
             <span>Find Your&nbsp;</span>
-            <div className="relative h-10 w-64 overflow-hidden">
-              <div
-                className={`absolute left-0 top-0 ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
-                style={{ transform: `translateY(-${currentIndex * 2.5}rem)` }}
+            <span className="relative inline-block h-7 sm:h-10 w-36 sm:w-56 overflow-hidden align-middle text-left">
+              <span
+                className={`block ${isJumping ? '' : 'transition-transform duration-500 ease-in-out'}`}
+                style={{ transform: `translateY(-${translatePercent}%)` }}
               >
                 {animatedWordsWithLoop.map((item, index) => (
                   <Link
                     href={item.href}
                     key={`${item.text}-${index}`}
-                    className="h-10 text-primary flex items-center justify-center hover:underline"
+                    className="h-7 sm:h-10 text-primary flex items-center justify-start hover:underline whitespace-nowrap"
                   >
                     {item.text}
                   </Link>
                 ))}
-              </div>
-            </div>
+              </span>
+            </span>
           </h2>
-          <p className="mt-2 text-lg text-muted-foreground">
+          <p className="mt-1 sm:mt-2 text-xs sm:text-base text-muted-foreground">
             यहां से श्रेणी और विभाग के अनुसार नौकरियां खोजें
           </p>
         </div>
@@ -165,13 +171,13 @@ export function JobCategories({ initialCounts = {}, initialJobs = [] }: JobCateg
           <TabsList className="grid w-full grid-cols-2 p-1 h-auto rounded-xl ring-1 ring-black/5">
             <TabsTrigger
               value="category"
-              className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md"
+              className="py-1.5 sm:py-2.5 text-xs sm:text-sm font-bold rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md"
             >
               By Category
             </TabsTrigger>
             <TabsTrigger
               value="department"
-              className="py-2.5 rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md"
+              className="py-1.5 sm:py-2.5 text-xs sm:text-sm font-bold rounded-lg data-[state=active]:ring-2 data-[state=active]:ring-foreground data-[state=active]:shadow-md"
             >
               By Department
             </TabsTrigger>
@@ -179,9 +185,9 @@ export function JobCategories({ initialCounts = {}, initialJobs = [] }: JobCateg
 
           <TabsContent
             value="category"
-            className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500"
+            className="mt-3 sm:mt-6 data-[state=active]:animate-in data-[state=active]:fade-in-95 duration-300"
           >
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
               {categories.map((item) => (
                 <CategoryCard key={item.name} item={item} count={initialCounts[item.key] || 0} />
               ))}
@@ -190,9 +196,9 @@ export function JobCategories({ initialCounts = {}, initialJobs = [] }: JobCateg
 
           <TabsContent
             value="department"
-            className="mt-8 data-[state=active]:animate-in data-[state=active]:fade-in-95 data-[state=active]:slide-in-from-top-4 duration-500"
+            className="mt-3 sm:mt-6 data-[state=active]:animate-in data-[state=active]:fade-in-95 duration-300"
           >
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
               {departments.map((item) => (
                 <CategoryCard
                   key={item.name}
