@@ -15,7 +15,26 @@ export function toIsoDate(value: unknown): string | undefined {
       if (!isNaN(d.getTime())) return d.toISOString();
     }
   }
-  if (typeof value === 'string' || typeof value === 'number') {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+
+    // Handle Indian DD-MM-YYYY or DD/MM/YYYY format before native Date parsing
+    const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      const day = parseInt(dmyMatch[1], 10);
+      const month = parseInt(dmyMatch[2], 10);
+      const year = parseInt(dmyMatch[3], 10);
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        const d = new Date(Date.UTC(year, month - 1, day));
+        if (!isNaN(d.getTime())) return d.toISOString();
+      }
+    }
+
+    const d = new Date(trimmed);
+    if (!isNaN(d.getTime())) return d.toISOString();
+  }
+  if (typeof value === 'number') {
     const d = new Date(value);
     if (!isNaN(d.getTime())) return d.toISOString();
   }
@@ -207,7 +226,8 @@ export function buildJobPostingSchema(doc: Record<string, any>, url: string) {
   const rawLastDate =
     doc.lastDate ||
     doc.last_date ||
-    doc.dates?.find?.((d: any) => typeof d?.title === 'string' && d.title.toLowerCase().includes('last'))?.value;
+    doc.dates?.find?.((d: any) => typeof d?.title === 'string' && d.title.toLowerCase().includes('last'))?.value ||
+    doc.importantDates?.find?.((d: any) => typeof d?.title === 'string' && d.title.toLowerCase().includes('last'))?.date;
   const validThrough = toIsoDate(rawLastDate);
 
   const baseSalary = extractBaseSalary(doc);
@@ -216,7 +236,9 @@ export function buildJobPostingSchema(doc: Record<string, any>, url: string) {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: doc.title,
-    description: stripHtml(doc.shortInfo || doc.description || doc.title) || doc.title,
+    description:
+      stripHtml(doc.metaDescription || doc.meta_description || doc.shortInfo || doc.description || doc.title) ||
+      doc.title,
     datePosted,
     employmentType: doc.employmentType || 'FULL_TIME',
     hiringOrganization: {
